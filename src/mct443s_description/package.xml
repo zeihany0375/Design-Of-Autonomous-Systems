@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>mct443s_description</name>
+  <version>0.0.0</version>
+  <description>Robot geometry, wheel frames, and sensor mounts.</description>
+  <maintainer email="team@example.com">MCT443s project team</maintainer>
+  <license>License pending</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>mct443s_navigation</name>
+  <version>0.0.0</version>
+  <description>Perception, state estimation, task behavior, and motion control.</description>
+  <maintainer email="team@example.com">MCT443s project team</maintainer>
+  <license>License pending</license>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>
