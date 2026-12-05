@@ -1,0 +1,26 @@
+# ROS 2 workspace and Python build products
+/build/
+/install/
+/log/
+**/build/
+**/dist/
+**/*.egg-info/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Machine-specific settings and captures
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.db3
+*.mcap
+*.asv
+slprj/
+/validation/raw/
+/hardware/local/
