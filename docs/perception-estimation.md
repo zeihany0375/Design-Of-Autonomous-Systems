@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | B0 | Read-only baseline audit | Approved |
 | B1 | Foundation, synthetic sensors, ROS communication | Complete. Cross-process smoke test passed on the project host with Cyclone DDS. |
-| B2 | Lane detection | Pending |
+| B2 | Lane detection | Baseline implemented and verified on clean geometry and ROS transport. Full adjacent-lane visibility and low-light robustness remain open. |
 | B3 | Obstacle detection | Pending |
 | B4 | State estimation | Pending |
 | B5 | Visualization and validation | Pending |
@@ -13,7 +13,7 @@
 
 ## Fixture design
 
-The navigation package now declares the mock's runtime and test dependencies and registers only `b1_sensor_mock`. The `core` namespace is reserved for later ROS-independent algorithms. Fixture settings are immutable Python `Rig` defaults. Use `dataclasses.replace(Rig(), ...)` to vary settings in offline calls. Matplotlib is used only for the optional figure export.
+The navigation package now declares the mock's runtime and test dependencies and registers the independent `b1_sensor_mock`. The `core` namespace contains the ROS-independent lane detector. Fixture settings are immutable Python `Rig` defaults. Use `dataclasses.replace(Rig(), ...)` to vary settings in offline calls. Matplotlib is used only for the optional figure export.
 
 | Sensor | How the fixture works | Provenance and limits |
 | --- | --- | --- |
@@ -57,6 +57,8 @@ ros2 run mct443s_navigation b1_sensor_mock --ros-args \
 Use domain 91 for this independent test and confirm it is free on the subnet. Apply the same settings to both processes. Coordinate middleware, discovery settings and the domain ID before integrating with simulation or hardware. The mock publishes only under `/b1_mock/` plus `/tf_static` with prefixed frames. It is absent from production bringup. Camera and scan repeat static scenes. Wheel and IMU streams share an epoch and emit one two-second trajectory, then stop so freshness handling can be tested. Start subscribers first. Restart the mock to repeat the motion. The mock uses the local ROS clock by default and does not publish `/clock` or estimated/ground-truth odometry.
 
 See the [interface proposal](perception-interfaces.md) and [validation evidence](../validation/b1/README.md).
+
+See the [B2 lane detector](lane-detection.md) for design, parameters and validation.
 
 ## Coordination before integration
 

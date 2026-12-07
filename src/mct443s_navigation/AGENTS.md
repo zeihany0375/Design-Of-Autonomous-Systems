@@ -6,4 +6,4 @@
 - Coordinate with the owners before editing simulation, CAD, hardware, planning or control code.
 - At the end of each approved implementation stage, review the diff, update progress and record actual tests and limitations. Commit only stage-related files and push to feature/perception-estimation. Report the hash and URL or the specific Git failure. Never force-push, merge or push to main as part of this workflow.
 - Exclude build products, credentials, lab PDFs and large regenerable datasets.
-- Use professional, neutral engineering language. Omit AI assistant and development tool branding from commit messages, source comments, project documentation and validation reports. Follow any separately applicable academic disclosure requirements.
+- Use professional, neutral engineering language. Omit AI assistant and development tool branding from commit messages, source comments, project documentation, validation reports, generated figure titles and project filenames. Follow any separately applicable academic disclosure requirements.

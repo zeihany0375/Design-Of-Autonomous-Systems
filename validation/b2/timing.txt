@@ -1,0 +1,15 @@
+Platform: Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39
+Python: 3.12.3
+OpenCV: 4.13.0
+NumPy: 1.26.4
+Warm-up frames: 42
+Measured frames: 315
+Mean ms: 2.247
+Median ms: 2.251
+P95 ms: 3.493
+Maximum ms: 4.087
+Throughput from mean (Hz): 445.0
+Overlay only mean ms: 0.362
+Overlay only median ms: 0.366
+Overlay only P95 ms: 0.542
+Overlay only maximum ms: 0.646

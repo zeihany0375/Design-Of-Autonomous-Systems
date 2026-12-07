@@ -21,3 +21,7 @@ Streaming inputs use volatile best-effort keep-last 5 as the bench default. Conf
 | /lane_debug/image | Member B lane node. `sensor_msgs/msg/Image`, bgr8, preserve camera optical frame and source stamp. |
 
 Use reliable volatile keep-last 5 for lane, obstacle and odometry outputs and best-effort volatile depth 1 for debug images. Consumers expire observations using configured maximum ages based on confirmed sensor rates. Expired lane data are invalid, expired corridor data are unknown, and expired odometry is unavailable. B1 registers no custom messages and uses standard input messages for the mocks.
+
+## B2 development transport
+
+The shared production `/lane_info` contract remains a proposal. B2 exposes debug imagery on `/lane_debug/image` and an opt-in, temporary `std_msgs/msg/String` adapter on `/b2_dev/lane_info` for independent end-to-end verification. The JSON object has `header.stamp.sec`, `header.stamp.nanosec`, `header.frame_id`, `valid`, `lookahead_m`, `lanes` and a development-only `reason` string. The lane entries follow the table above. The adapter uses reliable volatile depth 5. On expiry it emits one invalid transition with the previous source header and an empty array. Geometry consumers should expire data even if they miss the transition. The adapter defaults to disabled. The B2 node does not advertise `/lane_info`.
