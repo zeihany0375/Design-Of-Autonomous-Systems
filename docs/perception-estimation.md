@@ -7,6 +7,7 @@
 | B2 | Lane detection | Baseline implemented and verified on clean geometry and ROS transport. Full adjacent-lane visibility and low-light robustness remain open. |
 | B2-R1 | Lookahead and camera visibility | Experiments complete. Nominal 1.55 m candidate awaits calibration and team review. Full transition coverage remains open. |
 | B2-R2 | Lighting robustness | Synthetic comparison complete. Fixed 40 meets the synthetic gates and awaits physical review. Production remains fixed 100. |
+| B2-R3 | ROS 2 latency and throughput | Bench investigation complete. Sustained throughput passed. Physical timing and controller deadline remain open. |
 | B3 | Obstacle detection | Pending |
 | B4 | State estimation | Pending |
 | B5 | Visualization and validation | Pending |
@@ -63,6 +64,7 @@ See the [interface proposal](perception-interfaces.md) and [validation evidence]
 See the [B2 lane detector](lane-detection.md) for design, parameters and validation.
 The [B2-R1 experiment](../validation/b2_refinement/lookahead/README.md) records the nominal lookahead sweep, calibration perturbations, and hypothetical camera comparisons.
 The [B2-R2 experiment](../validation/b2_refinement/lighting/README.md) records the lighting method comparison and decisions D15–D19.
+The [B2-R3 investigation](../validation/b2_refinement/performance/README.md) records ROS 2 timing, frame retention, clock behavior and decisions D20–D24.
 
 ## Coordination before integration
 

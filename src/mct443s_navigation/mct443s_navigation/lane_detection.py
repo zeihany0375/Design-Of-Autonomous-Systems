@@ -33,8 +33,9 @@ def rotation_matrix(q):
 
 
 class LaneDetection(Node):
-    def __init__(self):
+    def __init__(self, trace=None):
         super().__init__("lane_detection")
+        self.trace = trace
         self.config = LaneConfig(**{
             name: self.declare_parameter(name, value).value
             for name, value in asdict(LaneConfig()).items()
@@ -60,6 +61,9 @@ class LaneDetection(Node):
         info = message_filters.Subscriber(
             self, CameraInfo, self.declare_parameter("info_topic", "/camera/camera_info").value,
             qos_profile=qos_profile_sensor_data)
+        if trace:
+            image.registerCallback(lambda msg: trace("image", msg.header.stamp))
+            info.registerCallback(lambda msg: trace("info", msg.header.stamp))
         self.sync = message_filters.TimeSynchronizer([image, info], 5)
         self.sync.registerCallback(self.process)
         self.jump = self.get_clock().create_jump_callback(
@@ -90,6 +94,10 @@ class LaneDetection(Node):
                 self.publish(self.last_stamp.to_msg(), self.invalid("stale camera input"))
 
     def process(self, image, info):
+        trace = self.trace
+        source = image.header.stamp
+        if trace:
+            trace("start", source)
         try:
             stamp = Time.from_msg(image.header.stamp)
         except ValueError:
@@ -119,7 +127,11 @@ class LaneDetection(Node):
                     info.roi.width not in (0, image.width) or
                     info.roi.height not in (0, image.height)):
                 raise ValueError("camera calibration does not match image")
+            if trace:
+                trace("converted", source)
             transform = self.buffer.lookup_transform(self.base, image.header.frame_id, stamp).transform
+            if trace:
+                trace("tf_done", source)
             t = transform.translation
             camera = GroundCamera(np.reshape(info.k, (3, 3)), rotation_matrix(transform.rotation),
                                   [t.x, t.y, t.z])
@@ -131,14 +143,29 @@ class LaneDetection(Node):
                 raise ValueError("invalid camera distortion coefficients")
             if np.any(coefficients):
                 frame = cv2.undistort(frame, camera.k, coefficients)
+            if trace:
+                trace("prepared", source)
             result = detect(frame, camera, self.config, evidence if self.debug else None)
+            if trace:
+                trace("core_done", source)
         except (ValueError, TransformException, CvBridgeError, cv2.error) as error:
             result = self.invalid(str(error))
+        if trace:
+            trace("geometry_start", source)
         self.publish(image.header.stamp, result)
+        if trace:
+            trace("geometry_done", source)
         if self.debug and frame is not None:
-            msg = self.bridge.cv2_to_imgmsg(overlay(frame, result, evidence, camera, self.config), "bgr8")
+            rendered = overlay(frame, result, evidence, camera, self.config)
+            if trace:
+                trace("overlay_done", source)
+            msg = self.bridge.cv2_to_imgmsg(rendered, "bgr8")
+            if trace:
+                trace("debug_converted", source)
             msg.header = image.header
             self.debug.publish(msg)
+        if trace:
+            trace("end", source)
 
 
 def main():
