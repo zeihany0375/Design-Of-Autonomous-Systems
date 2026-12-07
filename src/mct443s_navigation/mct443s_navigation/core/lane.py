@@ -194,8 +194,16 @@ def detect(image, camera, config=LaneConfig(), evidence=None):
         gray, roi, raw, mask = preprocess(image, config)
     except ValueError as error:
         return LaneResult(config.lookahead_m, reason=str(error))
+    samples = [] if evidence is not None else None
+    result = detect_mask(mask, camera, config, samples)
+    if evidence is not None:
+        evidence.update(gray=gray, roi=roi, raw=raw, mask=mask, candidates=samples)
+    return result
+
+
+def detect_mask(mask, camera, config, candidates=None):
+    """Fit lane geometry from a uint8 binary mask with the ROI already applied."""
     boundaries = []
-    candidates = []
     contours = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]
     for contour in contours:
         pixels, points, line = [], np.empty((0, 2)), None
@@ -218,9 +226,7 @@ def detect(image, camera, config=LaneConfig(), evidence=None):
                             line = None
                     if line is not None:
                         boundaries.append(line)
-        if evidence is not None:
+        if candidates is not None:
             candidates.append((contour, pixels, points, line))
     lanes = pair(boundaries, config)
-    if evidence is not None:
-        evidence.update(gray=gray, roi=roi, raw=raw, mask=mask, candidates=candidates)
     return LaneResult(config.lookahead_m, lanes, "" if lanes else "no supported boundary pair")
