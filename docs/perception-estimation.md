@@ -3,7 +3,7 @@
 | Stage | Scope | Progress |
 | --- | --- | --- |
 | B0 | Read-only baseline audit | Approved |
-| B1 | Foundation, synthetic sensors, ROS communication | Fixtures implemented. Cross-process DDS verification remains open. |
+| B1 | Foundation, synthetic sensors, ROS communication | Complete. Cross-process smoke test passed on the project host with Cyclone DDS. |
 | B2 | Lane detection | Pending |
 | B3 | Obstacle detection | Pending |
 | B4 | State estimation | Pending |
@@ -24,7 +24,7 @@ The navigation package now declares the mock's runtime and test dependencies and
 
 References include the [supplied LD06 datasheet](https://www.debix.io/Uploads/Temp/file/20220921/LDrobot_LD06_Datasheet.pdf) (unavailable during this audit, so the fixture uses the supplied B1 nominal values), the [Bosch BMI160 datasheet](https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi160-ds000.pdf) and the [exported URDF](../URDF_Files_Autonomous/urdf/URDF_Files_Autonomous.urdf).
 
-Lab 1 motivates the separate publishers, typed ROS messages and installed console script. Lab 3 motivates the intrinsics, extrinsics and calibrated image pair. Localization Lab 1 motivates reproducible noise models and separate prediction/measurement data for later fusion. Localization Lab 2 motivates using a static TF chain and explicit axle/base transforms. Jazzy supports these tests directly. The mocks replace the Harmonic bridge in this test path, so bridge behavior is an integration check.
+Lab 1 motivates the separate publishers, typed ROS messages and installed console script. Lab 3 motivates the intrinsics, extrinsics and calibrated image pair. Localization Lab 1 motivates reproducible noise models and separate prediction/measurement data for later fusion. Localization Lab 2 motivates using a static TF chain and explicit axle/base transforms. Jazzy supports these tests directly. The implementation environment lacked `rosdep`. The mocks replace the Harmonic bridge in this test path, so bridge behavior is an integration check.
 
 ## Run from the repository root
 
@@ -35,11 +35,17 @@ PYTHONPATH=src/mct443s_navigation python3 -m pytest -q src/mct443s_navigation/te
 # Representative figures and geometry, with Matplotlib available
 PYTHONPATH=src/mct443s_navigation python3 -m mct443s_navigation.fixtures.render_report validation/b1
 
-# Jazzy build and local ROS transport check
+# Install the Jazzy Cyclone DDS middleware if it is absent
+sudo apt install ros-jazzy-rmw-cyclonedds-cpp
+
+# Build and source the workspace
 source /opt/ros/jazzy/setup.bash
 colcon build --packages-select mct443s_navigation
 source install/local_setup.bash
-export ROS_DOMAIN_ID=91 ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+# Use the project host's verified configuration for independent tests
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export ROS_DOMAIN_ID=91
+export ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET
 ros2 pkg executables mct443s_navigation
 python3 src/mct443s_navigation/test/ros_smoke.py
 
@@ -48,7 +54,7 @@ ros2 run mct443s_navigation b1_sensor_mock --ros-args \
   -p camera_scene:=two_lanes -p lidar_scene:=multiple -p motion_scene:=rotation
 ```
 
-Use an unused ROS domain. The mock publishes only under `/b1_mock/` plus `/tf_static` with prefixed frames. It is absent from production bringup. Camera and scan repeat static scenes. Wheel and IMU streams share an epoch and emit one two-second trajectory, then stop so freshness handling can be tested. Start subscribers first. Restart the mock to repeat the motion. The mock uses the local ROS clock by default and does not publish `/clock` or estimated/ground-truth odometry.
+Use domain 91 for this independent test and confirm it is free on the subnet. Apply the same settings to both processes. Coordinate middleware, discovery settings and the domain ID before integrating with simulation or hardware. The mock publishes only under `/b1_mock/` plus `/tf_static` with prefixed frames. It is absent from production bringup. Camera and scan repeat static scenes. Wheel and IMU streams share an epoch and emit one two-second trajectory, then stop so freshness handling can be tested. Start subscribers first. Restart the mock to repeat the motion. The mock uses the local ROS clock by default and does not publish `/clock` or estimated/ground-truth odometry.
 
 See the [interface proposal](perception-interfaces.md) and [validation evidence](../validation/b1/README.md).
 
