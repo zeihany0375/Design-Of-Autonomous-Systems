@@ -5,6 +5,7 @@
 | B0 | Read-only baseline audit | Approved |
 | B1 | Foundation, synthetic sensors, ROS communication | Complete. Cross-process smoke test passed on the project host with Cyclone DDS. |
 | B2 | Lane detection | Baseline implemented and verified on clean geometry and ROS transport. Full adjacent-lane visibility and low-light robustness remain open. |
+| B2-R1 | Lookahead and camera visibility | Experiments complete. Nominal 1.55 m candidate awaits calibration and team review. Full transition coverage remains open. |
 | B3 | Obstacle detection | Pending |
 | B4 | State estimation | Pending |
 | B5 | Visualization and validation | Pending |
@@ -59,6 +60,7 @@ Use domain 91 for this independent test and confirm it is free on the subnet. Ap
 See the [interface proposal](perception-interfaces.md) and [validation evidence](../validation/b1/README.md).
 
 See the [B2 lane detector](lane-detection.md) for design, parameters and validation.
+The [B2-R1 experiment](../validation/b2_refinement/lookahead/README.md) records the nominal lookahead sweep, calibration perturbations, and hypothetical camera comparisons.
 
 ## Coordination before integration
 
