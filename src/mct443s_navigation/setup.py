@@ -11,6 +11,9 @@ setup(
         ("share/" + package_name, ["package.xml"]),
     ],
     install_requires=["setuptools"],
+    entry_points={"console_scripts": [
+        "b1_sensor_mock = mct443s_navigation.fixtures.mock:main",
+    ]},
     zip_safe=True,
     maintainer="MCT443s project team",
     maintainer_email="team@example.com",
