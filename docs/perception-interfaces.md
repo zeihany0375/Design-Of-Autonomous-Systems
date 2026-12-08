@@ -25,3 +25,7 @@ Use reliable volatile keep-last 5 for lane, obstacle and odometry outputs and be
 ## B2 development transport
 
 The shared production `/lane_info` contract remains a proposal. B2 exposes debug imagery on `/lane_debug/image` and an opt-in, temporary `std_msgs/msg/String` adapter on `/b2_dev/lane_info` for independent end-to-end verification. The JSON object has `header.stamp.sec`, `header.stamp.nanosec`, `header.frame_id`, `valid`, `lookahead_m`, `lanes` and a development-only `reason` string. The lane entries follow the table above. The adapter uses reliable volatile depth 5. On expiry it emits one invalid transition with the previous source header and an empty array. Geometry consumers should expire data even if they miss the transition. The adapter defaults to disabled. The B2 node does not advertise `/lane_info`.
+
+## B3 development transport
+
+The shared production `/obstacle_info` contract remains pending. The node uses an opt-in reliable volatile depth-five JSON adapter on `/b3_dev/obstacle_info`. It preserves the scan source stamp and reports geometry in configured `base_link`. JSON uses `null` when `distance_valid=false`. Optional observation and per-scan cluster diagnostics are development fields. Stale observations transition to UNKNOWN with the previous source stamp. Unknown no-return semantics disallow interpreting infinity as observed free space. See the [B3 handover](obstacle-detection.md).
