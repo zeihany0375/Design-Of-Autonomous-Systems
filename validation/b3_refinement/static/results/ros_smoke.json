@@ -1,0 +1,27 @@
+{
+  "debug_off": {
+    "debug": false,
+    "scans": 11,
+    "matched": 11,
+    "input_hz": 9.904866824659518,
+    "confirmed_m": 1.4511337647825273,
+    "uncertain_m": 0.3782199880790682,
+    "after_confirmation_m": 0.3782199880790682,
+    "stale_check": true,
+    "missing_tf_check": true,
+    "markers_matched": 0
+  },
+  "debug_on": {
+    "debug": true,
+    "scans": 11,
+    "matched": 11,
+    "input_hz": 9.889831284896841,
+    "confirmed_m": 1.4511337647825273,
+    "uncertain_m": 0.3782199880790682,
+    "after_confirmation_m": 0.3782199880790682,
+    "stale_check": true,
+    "missing_tf_check": true,
+    "markers_matched": 11
+  },
+  "debug_geometry_equivalence": true
+}

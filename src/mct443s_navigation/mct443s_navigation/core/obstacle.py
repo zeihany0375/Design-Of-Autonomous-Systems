@@ -108,6 +108,12 @@ class Result:
     clearance: float = float("nan")
     surface: tuple | None = None
     overlap: bool = False
+    uncertain_clearance: float = float("nan")
+    uncertain_surface: tuple | None = None
+
+    @property
+    def uncertain_distance_valid(self):
+        return self.uncertain_surface is not None
 
     @property
     def distance_valid(self):
@@ -284,6 +290,7 @@ class Confirmation:
         candidates = [c for c in evidence.clusters if c.surface is not None]
         strong = [c for c in candidates if c.strong]
         weak = []
+        uncertain_surface = None
         for cluster in candidates:
             if not cluster.strong:
                 count = max((n for point, n in self.weak
@@ -292,12 +299,16 @@ class Confirmation:
                 weak.append((cluster.surface, count))
                 if count >= cfg.weak_scans:
                     strong.append(cluster)
+                elif uncertain_surface is None or cluster.surface[0] < uncertain_surface[0]:
+                    uncertain_surface = cluster.surface
         self.weak = weak
+        uncertain = (max(0., uncertain_surface[0]-cfg.front), uncertain_surface
+                     ) if uncertain_surface is not None else (float("nan"), None)
         if strong:
             self.blocked, self.clear_count = True, 0
             nearest = min(strong, key=lambda cluster: cluster.surface[0])
             return Result(State.BLOCKED, max(0., nearest.surface[0]-cfg.front),
-                          nearest.surface, nearest.overlap)
+                          nearest.surface, nearest.overlap, *uncertain)
         if evidence.state == State.CLEAR:
             self.clear_count += 1
             if self.clear_count >= cfg.clear_scans:
@@ -305,4 +316,4 @@ class Confirmation:
                 return Result(State.CLEAR)
             return Result(State.BLOCKED if self.blocked else State.UNKNOWN)
         self.clear_count = 0
-        return Result()
+        return Result(uncertain_clearance=uncertain[0], uncertain_surface=uncertain[1])

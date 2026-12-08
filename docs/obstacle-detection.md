@@ -51,3 +51,7 @@ The configurable watchdog defaults to 0.30 s and emits one UNKNOWN invalidation 
 - [ROS adapter](../src/mct443s_navigation/mct443s_navigation/obstacle_detection.py) binds scan, TF, clock, watchdog and JSON transport. Field names in the core configuration are also startup ROS parameters.
 - [Marker builder](../src/mct443s_navigation/mct443s_navigation/obstacle_debug.py) renders an independent visualization of the latest evidence.
 - [Analytic scenes](../src/mct443s_navigation/mct443s_navigation/fixtures/obstacle_cases.py) generate labeled collision surfaces and moving scans. [Offline tests](../src/mct443s_navigation/test/test_obstacle.py) and [bench scripts](../validation/b3/) verify the implementation.
+
+## B3-R1 static refinement
+
+The [static robustness report](../validation/b3_refinement/static/README.md) records D45–D49, resolution and supported-segment experiments, declared uncertainty bounds, and the archived comparison. The production classifier retains point intersection and the existing thresholds. Debug and development geometry can report a nearer unconfirmed measured point separately from the fresh confirmed clearance. Experimental segment crossings, qualification gates and bounds are excluded from the production classifier. Schedule the deskewing investigation after B4 validates time-aligned pose estimates and LD06 ray timing.
