@@ -76,3 +76,7 @@ The [B3 validation report](../validation/b3/README.md) retains the original geom
 | State estimation and perception | Schedule motion compensation and scan deskewing after B4 provides validated, time-aligned state estimates and scan timing is verified. |
 
 B4 state estimation is the next development stage and has not started.
+
+## B3-R2 refinement
+
+Offline moving-scan correction uses each original ray time to transform its origin, direction and measured point into a common reference body. The detector shares the existing hit, grouping, coverage and confirmation rules. The operational ROS node continues to use its single-pose scan path. The exact-motion and causal M2 comparisons recovered all three archived moving-scan false CLEAR outcomes. Sparse sampling still caused false CLEAR, including a new result at the scan-end reference. Production no-return semantics remain unknown. Gazebo and physical adoption require verified driver time, mount, state transport, latency and planner policies. [B3-R2 evidence and handover](../validation/b3_refinement/deskew/README.md).
