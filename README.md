@@ -7,6 +7,8 @@ Course project workspace for designing, simulating, and testing an autonomous gr
 
 This repository is a starter scaffold. The ROS 2 package metadata and layout are in place. The team will add the robot model, worlds, drivers, navigation nodes, and executable launch files.
 
+[Simulation integration — Member A handover](docs/MEMBER_A_HANDOVER.md)
+
 ## Repository layout
 
 | Path | Purpose |
@@ -32,8 +34,6 @@ source install/setup.bash
 ```
 
 The package list should contain the five names in the table. Once the team adds runtime dependencies, record the tested ROS 2 and simulator versions here, then add their installation and launch commands. See the [bringup plan](src/mct443s_bringup/launch/README.md) for the intended simulation and hardware entry points.
-
-The [simulation integration plan](docs/simulation-plan.md) records the proposed Gazebo baseline, ROS topic directions, and first integration checks.
 
 ## Submission
 
