@@ -36,3 +36,7 @@ B3-R1 adds development-only `uncertain_obstacle_present`, `uncertain_clearance_v
 ## B4 implementation
 
 `state_estimation` uses `/joint_states` and `/imu/data` with source-time IMU TF. The independent graph publishes `/b4_dev/odom` in prefixed frames and `/b4_dev/diagnostics`. Standard `Odometry` pose uses the parent frame and twist uses the body child frame. Positive lateral velocity is left, including the axle offset contribution during rotation. TF is opt-in. Production mode, TF ownership, timestamp deadlines and downstream responses remain integration decisions. Diagnostic validity takes precedence over cached pose or twist. Unavailable forward velocity requires an explicit unavailable state. See the [B4 handover](state-estimation.md).
+
+## B3-R2 timing findings
+
+The experimental Cartesian representation retains ray index, original measured range, corrected origin and corrected direction. It has no shared ROS topic or message. Any integration proposal must confirm the physical first-ray acquisition stamp, per-ray increment and ordering, no-return encoding, clock and mount. State source stamps and state publication availability are distinct requirements. [B3-R2 handover](../validation/b3_refinement/deskew/README.md).

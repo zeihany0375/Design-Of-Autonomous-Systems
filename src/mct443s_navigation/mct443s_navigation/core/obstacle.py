@@ -175,8 +175,9 @@ def inside(points, box):
 
 
 def ray_box(origin, rays, box):
+    origin = np.asarray(origin)
     x0, x1, y0, y1 = box
-    lo, hi = np.array([x0, y0])-origin[:2], np.array([x1, y1])-origin[:2]
+    lo, hi = np.array([x0, y0])-origin[..., :2], np.array([x1, y1])-origin[..., :2]
     directions = rays[:, :2]
     parallel = abs(directions) < 1e-12
     safe = np.where(parallel, 1., directions)
@@ -215,7 +216,19 @@ def inspect(scan, rotation, origin, config=Config()):
         rays = rays_in_base(scan.angle_min+scan.angle_increment*np.arange(n), rotation, origin)
     except (ValueError, TypeError, OverflowError):
         return Evidence(reason="invalid scan metadata or transform")
-    origin = np.asarray(origin, float)
+    return inspect_geometry(scan, ranges, rays, origin,
+                            abs(np.linalg.det(np.asarray(rotation)[:2, :2])) > 1e-3, config)
+
+
+def inspect_geometry(scan, ranges, rays, origin, planar, config, *, grouping_points=None, timing=None):
+    """Evaluate prepared ray geometry using the standard B3 evidence rules.
+
+    Rays retain scan index and measured-range parameterization. The origin may
+    be common or supplied per ray. Callers validate scan metadata and geometry.
+    """
+    step = abs(scan.angle_increment)
+    n = len(rays)
+    origin = np.broadcast_to(np.asarray(origin, float), rays.shape)
     hit = np.isfinite(ranges) & (ranges >= scan.range_min) & (ranges <= scan.range_max) & (ranges > 0)
     at_max = np.isclose(ranges, scan.range_max, rtol=0, atol=1e-6)
     no_return = np.zeros(len(ranges), bool)
@@ -225,14 +238,18 @@ def inspect(scan, rotation, origin, config=Config()):
         no_return |= at_max
     hit &= ~at_max
     indices = np.flatnonzero(hit)
-    points = origin + rays[indices]*ranges[indices, None]
+    points = origin[indices] + rays[indices]*ranges[indices, None]
     free = np.full(n, -np.inf)
     free[:len(ranges)] = np.where(hit, np.nextafter(ranges, 0),
                                   np.where(no_return, scan.range_max, -np.inf))
+    if timing is not None:
+        timing("point_transform")
     overlap = inside(points, config.footprint)
     relevant = inside(points, config.corridor) | overlap
     clusters = []
-    for part in groups(indices, points, ranges, scan, config):
+    if timing is not None:
+        timing("corridor_intersection")
+    for part in groups(indices, points if grouping_points is None else grouping_points[indices], ranges, scan, config):
         xyz = points[part]
         candidates = part[relevant[part]]
         surface = None
@@ -246,14 +263,19 @@ def inspect(scan, rotation, origin, config=Config()):
                                 (float(low[0]), float(high[0]), float(low[1]), float(high[1])),
                                 float(ranges[indices[part]].min()), surface, bool(overlap[part].any()),
                                 len(part)-int(repeated) >= config.strong_points))
+    if timing is not None:
+        timing("clustering")
     fractions, gap, unknown = coverage(scan, rays, origin, free, config)
     entry, _, in_corridor = ray_box(origin, rays, config.corridor)
-    ends = origin + rays[unknown & in_corridor]*entry[unknown & in_corridor, None]
+    masked = unknown & in_corridor
+    ends = origin[masked] + rays[masked]*entry[masked, None]
+    if timing is not None:
+        timing("free_space_coverage")
     if any(c.surface is not None and c.strong for c in clusters):
         state, reason = State.BLOCKED, "strong return"
     elif any(c.surface is not None for c in clusters):
         state, reason = State.UNKNOWN, "weak return"
-    elif (step <= config.max_clear_step_rad and abs(np.linalg.det(np.asarray(rotation)[:2, :2])) > 1e-3
+    elif (step <= config.max_clear_step_rad and planar
           and min(fractions) >= config.coverage_fraction and gap <= config.unknown_gap_rad):
         state, reason = State.CLEAR, "observed corridor"
     else:

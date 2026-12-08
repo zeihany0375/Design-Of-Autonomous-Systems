@@ -71,3 +71,7 @@ Paired synthetic tests distinguish missing measurements, sensor-specific suspici
 ## B4-R3 refinement
 
 Exact-time queries and the existing SE(2) interval support passed mathematical checks, including rejection across the original 60 ms unsupported gap. The archived maximum near-100 ms yaw failure and a separate exact-duration figure-eight failure remain. Offline batched queries reduced computation in matched workloads, but actual publication timing limits causal scan coverage. No covariance candidate established operational relative uncertainty across abrupt turns, bias steps and common slip. A separately authorized synthetic investigation can use complete causal support and retain the uncertainty and reliability limitations. Gazebo and physical readiness remain blocked by verified sensor timing, integration and characterization. The existing M2 and development history transport remain in service without changes. [Validation and B3-R2 handover](../validation/b4_refinement/motion_history/README.md).
+
+## B3-R2 consumer experiment
+
+The offline deskew study uses existing M2 source stamps and alignment-release events through causal snapshots. Midpoint, source-first and end references were compared. Complete history and the experimental B4-R2 NOMINAL indication do not certify relative accuracy. The study made no estimator or history interface change. Any integrated consumer needs a reviewed epoch, availability and failure policy. [B3-R2 results](../validation/b3_refinement/deskew/README.md).
