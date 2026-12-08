@@ -11,6 +11,7 @@
 | B3 | Obstacle detection | Independently implemented and experimentally investigated. Physical deployment acceptance remains open. [Final B3 report and handover](obstacle-detection.md). |
 | B3-R1 | Static observability and uncertainty | Evaluated. Existing classification retained. Added separate unconfirmed distance to development output. |
 | B4 | State estimation | Implemented and evaluated independently. Provisional M2 selected. Nominal accuracy and physical/system acceptance remain open. [State estimation handover](state-estimation.md). |
+| B4-R1 | Gyroscope integration and nominal accuracy | Archived failures reproduced and traced primarily to gyro sampling of abrupt rate transitions. M2 bench defaults retained. [Refinement evidence](../validation/b4_refinement/nominal_accuracy/README.md). |
 | After B4 | LiDAR deskewing investigation | Pending separate authorization, validated relative motion and confirmed scan timing. |
 | B5 | Visualization and validation | Pending |
 | B6 | Member A integration | Pending |
