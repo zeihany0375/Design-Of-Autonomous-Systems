@@ -9,7 +9,9 @@
 | B2-R2 | Lighting robustness | Synthetic comparison complete. Fixed 40 meets the synthetic gates and awaits physical review. Production remains fixed 100. |
 | B2-R3 | ROS 2 latency and throughput | Bench investigation complete. Sustained throughput passed. Physical timing and controller deadline remain open. |
 | B3 | Obstacle detection | Implemented and independently evaluated. Full obstacle envelope and physical integration remain open. [B3 report](obstacle-detection.md). |
+| B3-R1 | Static observability and uncertainty | Evaluated. Existing classification retained. Added separate unconfirmed distance to development output. |
 | B4 | State estimation | Pending |
+| After B4 | LiDAR deskewing investigation | Pending validated state estimates and scan timing. |
 | B5 | Visualization and validation | Pending |
 | B6 | Member A integration | Pending |
 | B7 | Final validation and handover | Pending |

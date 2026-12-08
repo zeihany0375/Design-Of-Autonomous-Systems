@@ -20,6 +20,7 @@ from visualization_msgs.msg import MarkerArray
 
 from .core.obstacle import Config, Confirmation, Evidence, Result, Scan, inspect
 from .obstacle_debug import markers
+from .obstacle_transport import uncertain_fields
 
 
 def rotation_matrix(q):
@@ -127,6 +128,7 @@ class ObstacleDetection(Node):
                        nearest_clearance_m=result.clearance if result.distance_valid else None,
                        footprint_overlap=result.overlap, surface=result.surface,
                        coverage=evidence.coverage, unknown_gap_rad=evidence.unknown_gap_rad)
+        payload.update(uncertain_fields(result))
         if scan:
             payload.update(scan_time=scan.scan_time if np.isfinite(scan.scan_time) else None,
                            time_increment=scan.time_increment if np.isfinite(scan.time_increment) else None)

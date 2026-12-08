@@ -1,0 +1,69 @@
+{
+  "reviewed_commit": "b85fab4e42d81c0a14eaf936474d92a1d9d0613b",
+  "baseline": {
+    "front": 0.15,
+    "rear": -0.12,
+    "left": 0.115,
+    "right": -0.115,
+    "left_margin": 0.04,
+    "right_margin": 0.04,
+    "horizon": 4.0,
+    "gap_mode": "range",
+    "fixed_gap": 0.06,
+    "gap_base": 0.03,
+    "gap_scale": 2.0,
+    "max_gap": 0.18,
+    "strong_points": 3,
+    "weak_scans": 2,
+    "clear_scans": 3,
+    "association_m": 0.12,
+    "coverage_fraction": 1.0,
+    "unknown_gap_rad": 0.0,
+    "bands": 4,
+    "max_clear_step_rad": 0.02618,
+    "no_return": "inf",
+    "stale_s": 0.3
+  },
+  "selected_segment": {
+    "length": 0.05,
+    "range_jump": 0.025,
+    "min_cosine": 0.85
+  },
+  "selected_uncertainty": {
+    "mode": "directional",
+    "range_m": 0.005,
+    "translation_m": 0.005,
+    "yaw_rad": 0.004363323129985824,
+    "beam_rad": 0.0017453292519943296
+  },
+  "steps_deg": [
+    0.4,
+    0.6,
+    0.8,
+    1.0,
+    1.2
+  ],
+  "widths_m": [
+    0.01,
+    0.02,
+    0.03,
+    0.04,
+    0.05,
+    0.075,
+    0.1,
+    0.2
+  ],
+  "distances_m": [
+    0.1,
+    0.25,
+    0.5,
+    1.0,
+    1.5,
+    2.0,
+    3.0,
+    4.0
+  ],
+  "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "numpy": "1.26.4"
+}

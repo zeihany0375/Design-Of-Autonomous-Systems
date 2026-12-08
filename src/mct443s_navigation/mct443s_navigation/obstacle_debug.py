@@ -36,5 +36,8 @@ def markers(stamp, frame, config, result, evidence):
     if result.distance_valid:
         add(Marker.POINTS, (1., 1., 1., 1.), [result.surface], size=.05)
         label += f" {result.clearance:.2f} m"
+    if result.uncertain_distance_valid:
+        add(Marker.POINTS, (1., .65, .1, 1.), [result.uncertain_surface], size=.05)
+        label += f" | weak {result.uncertain_clearance:.2f} m"
     add(Marker.TEXT_VIEW_FACING, (1., 1., 1., 1.), size=.10, text=label).pose.position.z = .27
     return MarkerArray(markers=entries)

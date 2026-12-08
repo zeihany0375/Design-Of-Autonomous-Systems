@@ -29,3 +29,5 @@ The shared production `/lane_info` contract remains a proposal. B2 exposes debug
 ## B3 development transport
 
 The shared production `/obstacle_info` contract remains pending. The node uses an opt-in reliable volatile depth-five JSON adapter on `/b3_dev/obstacle_info`. It preserves the scan source stamp and reports geometry in configured `base_link`. JSON uses `null` when `distance_valid=false`. Optional observation and per-scan cluster diagnostics are development fields. Stale observations transition to UNKNOWN with the previous source stamp. Unknown no-return semantics disallow interpreting infinity as observed free space. See the [B3 handover](obstacle-detection.md).
+
+B3-R1 adds development-only `uncertain_obstacle_present`, `uncertain_clearance_valid`, `nearest_uncertain_clearance_m`, `uncertain_surface` and `uncertain_evidence_source`. They describe the nearest unconfirmed measured corridor or footprint point from the current scan. The distance and surface are null when unavailable. Confirmed clearance retains its original semantics when a nearer uncertain point is also present.
