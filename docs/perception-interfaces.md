@@ -40,3 +40,7 @@ B3-R1 adds development-only `uncertain_obstacle_present`, `uncertain_clearance_v
 ## B3-R2 timing findings
 
 The experimental Cartesian representation retains ray index, original measured range, corrected origin and corrected direction. It has no shared ROS topic or message. Any integration proposal must confirm the physical first-ray acquisition stamp, per-ray increment and ordering, no-return encoding, clock and mount. State source stamps and state publication availability are distinct requirements. [B3-R2 handover](../validation/b3_refinement/deskew/README.md).
+
+## B5 development graph
+
+The [B5 interface inventory](../validation/b5/HANDOVER.md#implemented-development-interfaces) records the actual development topics, payloads, QoS, timestamps and validity semantics under `/b5_demo/`. Shared production contracts remain open for coordination.
