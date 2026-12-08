@@ -17,6 +17,7 @@
 | B3-R2 | Synthetic LiDAR deskewing | Offline investigation complete. Archived motion-induced misses recovered. Zero false CLEAR, relative uncertainty and physical readiness remain open. [Deskew evidence](../validation/b3_refinement/deskew/README.md). |
 | B5 | Visualization and validation | Concurrent synthetic demonstration and recovery audit. See the [B5 report](../validation/b5/README.md) and [integration handover](../validation/b5/HANDOVER.md). |
 | B5-R1 | Clock synchronization and concurrent runtime stability | Short system-time concurrency improved with separate camera observation. Recurrent host clock divergence blocks sustained qualification. Guarded stationary clock jumps recovered. See the [runtime study](../validation/b5_refinement/runtime_stability/README.md) and [B6 runtime supplement](../validation/b5_refinement/runtime_stability/HANDOVER.md). |
+| B6-P | Standalone simulation integration preparation | Installed launch, reviewed YAML, input checker and external-input smoke. See the [simulation integration guide](SIMULATION_INTEGRATION.md). |
 | B6 | Member A integration | Pending |
 | B7 | Final validation and handover | Pending |
 
