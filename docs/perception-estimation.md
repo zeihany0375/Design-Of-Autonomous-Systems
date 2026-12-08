@@ -4,11 +4,11 @@
 | --- | --- | --- |
 | B0 | Read-only baseline audit | Approved |
 | B1 | Foundation, synthetic sensors, ROS communication | Complete. Cross-process smoke test passed on the project host with Cyclone DDS. |
-| B2 | Lane detection | Baseline implemented and verified on clean geometry and ROS transport. Full adjacent-lane visibility and low-light robustness remain open. |
+| B2 | Lane detection | Independently implemented and validated. Final system acceptance pending integration. [Final report and handover](lane-detection-handover.md). |
 | B2-R1 | Lookahead and camera visibility | Experiments complete. Nominal 1.55 m candidate awaits calibration and team review. Full transition coverage remains open. |
 | B2-R2 | Lighting robustness | Synthetic comparison complete. Fixed 40 meets the synthetic gates and awaits physical review. Production remains fixed 100. |
 | B2-R3 | ROS 2 latency and throughput | Bench investigation complete. Sustained throughput passed. Physical timing and controller deadline remain open. |
-| B3 | Obstacle detection | Pending |
+| B3 | Obstacle detection | Next stage. Pending authorization to start. |
 | B4 | State estimation | Pending |
 | B5 | Visualization and validation | Pending |
 | B6 | Member A integration | Pending |
