@@ -13,6 +13,7 @@
 | B4 | State estimation | Implemented and evaluated independently. Provisional M2 selected. Nominal accuracy and physical/system acceptance remain open. [State estimation handover](state-estimation.md). |
 | B4-R1 | Gyroscope integration and nominal accuracy | Archived failures reproduced and traced primarily to gyro sampling of abrupt rate transitions. M2 bench defaults retained. [Refinement evidence](../validation/b4_refinement/nominal_accuracy/README.md). |
 | B4-R2 | Sensor reliability, bias and covariance | Offline comparison complete. M2 retained and diagnostic-only evidence proposed for review. Bias-step coverage and physical readiness remain open. [Reliability evidence](../validation/b4_refinement/reliability/README.md). |
+| B4-R3 | Exact-time motion history and relative uncertainty | Offline evaluation complete. Conditional synthetic readiness only. Original accuracy gates and physical timing/uncertainty remain open. [History evidence](../validation/b4_refinement/motion_history/README.md). |
 | After B4 | LiDAR deskewing investigation | Pending separate authorization, validated relative motion and confirmed scan timing. |
 | B5 | Visualization and validation | Pending |
 | B6 | Member A integration | Pending |
