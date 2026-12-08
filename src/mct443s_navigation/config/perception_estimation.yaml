@@ -1,0 +1,83 @@
+# Reviewed B2/B3/B4 defaults. Routing and publication switches come from the launch arguments.
+/**/lane_detection:
+  ros__parameters:
+    threshold: 100
+    roi_top: 0.08
+    roi_bottom: 1.0
+    opening: 0
+    closing: 0
+    floor_z: -0.0155
+    min_x: 0.18
+    max_x: 1.8
+    lookahead_m: 1.1
+    lane_width: 0.4
+    tape_width: 0.019
+    width_convention: center_to_center
+    width_tolerance: 0.055
+    heading_tolerance: 0.12
+    min_area: 12.0
+    min_bins: 4
+    bin_width: 0.045
+    min_span: 0.16
+    max_residual: 0.015
+    max_tape_width_ratio: 2.2
+    max_extrapolation: 0.06
+    max_age_s: 0.25
+/**/obstacle_detection:
+  ros__parameters:
+    front: 0.15
+    rear: -0.12
+    left: 0.115
+    right: -0.115
+    left_margin: 0.04
+    right_margin: 0.04
+    horizon: 4.0
+    gap_mode: range
+    fixed_gap: 0.06
+    gap_base: 0.03
+    gap_scale: 2.0
+    max_gap: 0.18
+    strong_points: 3
+    weak_scans: 2
+    clear_scans: 3
+    association_m: 0.12
+    coverage_fraction: 1.0
+    unknown_gap_rad: 0.0
+    bands: 4
+    max_clear_step_rad: 0.02618
+    no_return: unknown
+    stale_s: 0.3
+    include_clusters: false
+    include_timing: false
+/**/state_estimation:
+  ros__parameters:
+    radius_left: 0.034
+    radius_right: 0.034
+    track: 0.1885
+    offset: 0.057226
+    left_sign: -1
+    right_sign: 1
+    wrapped: false
+    max_wheel_rate: 40.0
+    max_interval: 0.1
+    wheel_sigma_m: 0.00015
+    ticks: 0
+    method: M2
+    alpha: 0.7
+    calibration_s: 2.0
+    bias_policy: stationary
+    gyro_gap: 0.025
+    q_rate: 5.0
+    q_bias: 1.0e-06
+    q_speed: 1.0
+    wheel_weight_variance: 1.0
+    gyro_weight_variance: 1.0
+    disagreement_gate: 9.0
+    adapt_limit: 0.95
+    alignment_wait_s: 0.02
+    wheel_stale_s: 0.1
+    imu_stale_s: 0.05
+    left_joint: Left_Wheel_Joint
+    right_joint: Right_Wheel_Joint
+    publish_diagnostics: true
+    enable_history_queries: false
