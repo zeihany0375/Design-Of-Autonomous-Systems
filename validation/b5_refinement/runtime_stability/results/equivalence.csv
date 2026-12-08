@@ -1,0 +1,7 @@
+topic,independent,concurrent,matched,compare_start_s,matched_compared,equivalent,differing,peak_numeric_delta,scenario,independent_only,concurrent_only,expected_hz,additional_field_diffs,operating_state_diffs,max_twist_covariance_delta
+lane_info,270,270,270,0.0,270,270,0,0.0,S01,0,0,30,0,,
+obstacle_info,90,90,90,0.0,90,90,0,0.0,S01,0,0,10,0,,
+odom,449,449,449,2.5,325,325,0,2.758553031565261e-07,S01,0,0,50,52,0,1.3002040664418903e-09
+lane_info,270,270,270,0.0,270,270,0,0.0,S02,0,0,30,0,,
+obstacle_info,90,90,90,0.0,90,90,0,0.0,S02,0,0,10,0,,
+odom,449,449,449,2.5,325,325,0,3.3002854116052915e-07,S02,0,0,50,0,0,4.547482724583107e-15
