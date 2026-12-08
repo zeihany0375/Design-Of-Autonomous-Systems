@@ -52,6 +52,27 @@ The configurable watchdog defaults to 0.30 s and emits one UNKNOWN invalidation 
 - [Marker builder](../src/mct443s_navigation/mct443s_navigation/obstacle_debug.py) renders an independent visualization of the latest evidence.
 - [Analytic scenes](../src/mct443s_navigation/mct443s_navigation/fixtures/obstacle_cases.py) generate labeled collision surfaces and moving scans. [Offline tests](../src/mct443s_navigation/test/test_obstacle.py) and [bench scripts](../validation/b3/) verify the implementation.
 
-## B3-R1 static refinement
+## Final B3 status and integration handover
 
-The [static robustness report](../validation/b3_refinement/static/README.md) records D45–D49, resolution and supported-segment experiments, declared uncertainty bounds, and the archived comparison. The production classifier retains point intersection and the existing thresholds. Debug and development geometry can report a nearer unconfirmed measured point separately from the fresh confirmed clearance. Experimental segment crossings, qualification gates and bounds are excluded from the production classifier. Schedule the deskewing investigation after B4 validates time-aligned pose estimates and LD06 ray timing.
+B3 is independently implemented and experimentally investigated. Physical deployment acceptance remains open. The approved B3-F configuration retains the existing classification algorithm and default parameters, including measured-point corridor intersection and `no_return=unknown` until the physical driver convention is verified. Supported-segment interpolation, directional uncertainty classification and resolution qualification remain offline experiments. Confirmed clearance and the separately reported nearest uncertain measurement retain their distinct development-output semantics. The proposed shared production message awaits approval.
+
+| Finding | Reviewed result |
+| --- | --- |
+| Original static recall and false CLEAR | **300/337** physical blockers returned BLOCKED. Of **37 false CLEAR** outcomes, **eight** blockers produced no returns and **29** produced returns only outside the corridor. |
+| Supported segments | Recovered **zero** archived misses. |
+| Directional uncertainty | Reduced false CLEAR from **37 to 8** by changing 29 outcomes to UNKNOWN. It confirmed no additional blockers and reduced correct CLEAR availability from **98.7% to 77.3%**. |
+| Nearest uncertain evidence | The focused ROS check verified **1.451 m confirmed** and **0.378 m uncertain** clearance in the same scan. The second consistent scan promoted the nearer return. Missing TF and staleness invalidated the distances, and debug publication preserved the geometry. |
+| Regression | B3-R1 reported **81 offline tests passing**. B3-F reran the same suite and passed **81 of 81**. The production classifier and configuration matched the reviewed B3-R1 commit. |
+
+The [B3 validation report](../validation/b3/README.md) retains the original geometry, timing and motion evidence. The [B3-R1 report](../validation/b3_refinement/static/README.md) records decisions D45–D49, the experimental settings, the archived comparison, and reproduction commands. Both archives are preserved.
+
+### Open integration tasks
+
+| Owners | Outstanding work |
+| --- | --- |
+| Hardware, modeling and Member A | Measure physical LD06 range and angular uncertainty, verify driver no-return encoding and scan timing, and calibrate the actual footprint and sensor mount. |
+| Perception and integration | Measure physical obstacle dimensions and the detection envelope. Keep the zero-false-CLEAR requirement and continuous clearance accuracy near corridor boundaries open. Benchmark the target computer under the integrated sensor workload. |
+| Planning and control | Agree how to respond to UNKNOWN and nearer uncertain evidence. Validate lane-aware occupancy and swept-path safety. Agree on the shared production message before adoption. |
+| State estimation and perception | Schedule motion compensation and scan deskewing after B4 provides validated, time-aligned state estimates and scan timing is verified. |
+
+B4 state estimation is the next development stage and has not started.
