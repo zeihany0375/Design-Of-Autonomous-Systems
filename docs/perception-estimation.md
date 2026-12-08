@@ -16,6 +16,7 @@
 | B4-R3 | Exact-time motion history and relative uncertainty | Offline evaluation complete. Conditional synthetic readiness only. Original accuracy gates and physical timing/uncertainty remain open. [History evidence](../validation/b4_refinement/motion_history/README.md). |
 | B3-R2 | Synthetic LiDAR deskewing | Offline investigation complete. Archived motion-induced misses recovered. Zero false CLEAR, relative uncertainty and physical readiness remain open. [Deskew evidence](../validation/b3_refinement/deskew/README.md). |
 | B5 | Visualization and validation | Concurrent synthetic demonstration and recovery audit. See the [B5 report](../validation/b5/README.md) and [integration handover](../validation/b5/HANDOVER.md). |
+| B5-R1 | Clock synchronization and concurrent runtime stability | Short system-time concurrency improved with separate camera observation. Recurrent host clock divergence blocks sustained qualification. Guarded stationary clock jumps recovered. See the [runtime study](../validation/b5_refinement/runtime_stability/README.md) and [B6 runtime supplement](../validation/b5_refinement/runtime_stability/HANDOVER.md). |
 | B6 | Member A integration | Pending |
 | B7 | Final validation and handover | Pending |
 
