@@ -1,0 +1,17 @@
+sensor,phase,output,state,count
+camera,before,lane_info,VALID,10
+camera,interruption,lane_info,INVALID,1
+camera,recovery,lane_info,VALID,15
+scan,before,obstacle_info,0,3
+scan,interruption,obstacle_info,0,2
+scan,recovery,obstacle_info,0,4
+imu,before,diagnostics,VALID,7
+imu,interruption,diagnostics,DEGRADED,14
+imu,recovery,diagnostics,VALID,11
+wheel,before,diagnostics,VALID,7
+wheel,interruption,diagnostics,INVALID,13
+wheel,interruption,diagnostics,VALID,1
+wheel,recovery,diagnostics,INVALID,10
+camera_tf,before,lane_info,VALID,10
+camera_tf,interruption,lane_info,INVALID,21
+camera_tf,recovery,lane_info,VALID,15

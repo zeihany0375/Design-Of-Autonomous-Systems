@@ -15,7 +15,7 @@
 | B4-R2 | Sensor reliability, bias and covariance | Offline comparison complete. M2 retained and diagnostic-only evidence proposed for review. Bias-step coverage and physical readiness remain open. [Reliability evidence](../validation/b4_refinement/reliability/README.md). |
 | B4-R3 | Exact-time motion history and relative uncertainty | Offline evaluation complete. Conditional synthetic readiness only. Original accuracy gates and physical timing/uncertainty remain open. [History evidence](../validation/b4_refinement/motion_history/README.md). |
 | B3-R2 | Synthetic LiDAR deskewing | Offline investigation complete. Archived motion-induced misses recovered. Zero false CLEAR, relative uncertainty and physical readiness remain open. [Deskew evidence](../validation/b3_refinement/deskew/README.md). |
-| B5 | Visualization and validation | Pending |
+| B5 | Visualization and validation | Concurrent synthetic demonstration and recovery audit. See the [B5 report](../validation/b5/README.md) and [integration handover](../validation/b5/HANDOVER.md). |
 | B6 | Member A integration | Pending |
 | B7 | Final validation and handover | Pending |
 
@@ -73,4 +73,6 @@ The [B2-R3 investigation](../validation/b2_refinement/performance/README.md) rec
 
 ## Coordination before integration
 
-Member A should confirm camera model, calibration, optical and LiDAR mounts, ground plane, scan timing and no-return behavior, ROS bridge QoS and clock, wheel signs in forward motion, and separate truth/odometry roles. Confirm encoder resolution and wrapping, effective wheel radius, footprint, and IMU rate, noise and bias with modeling or hardware. Planning and control should approve the lane measurement convention, sign and lane ordering, distance reference, forward corridor, update deadlines, and handling of unknown or stale data before custom interfaces are implemented.
+The selected physical camera is the official Raspberry Pi Camera Module V2 with the Sony IMX219. Its nominal manufacturer horizontal FOV is 62.2°. Physical capture provisionally targets 640 × 480 at 30 FPS. The reviewed synthetic configuration uses the existing 640 × 480 camera matrix and 60° horizontal FOV. Measure effective FOV after selecting the driver mode, crop and scaling. The [B5 camera checklist](../validation/b5/HANDOVER.md#physical-camera-calibration-checklist) records the remaining measurements.
+
+Member A should confirm calibration, optical and LiDAR mounts, ground plane, scan timing and no-return behavior, ROS bridge QoS and clock, wheel signs in forward motion, and separate truth/odometry roles. Confirm encoder resolution and wrapping, effective wheel radius, footprint, and IMU rate, noise and bias with modeling or hardware. Planning and control should approve the lane measurement convention, sign and lane ordering, distance reference, forward corridor, update deadlines, and handling of unknown or stale data before custom interfaces are implemented.

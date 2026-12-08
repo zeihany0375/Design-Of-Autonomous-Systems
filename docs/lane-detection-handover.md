@@ -123,3 +123,7 @@ python3 -B -m pytest -q -p no:cacheprovider src/mct443s_navigation/test \
 The linked experiment reports provide the commands to regenerate their individual evidence. B2-F changes documentation only.
 
 Finalization regression on 8 December 2026 **passed all 43 offline tests**. Production source, camera configuration and archived validation artifacts matched the reviewed commit. The ROS, timing and geometry results above are from the linked B2 evidence.
+
+## Confirmed physical camera
+
+The selected module is the official Raspberry Pi Camera Module V2 with the Sony IMX219. The nominal manufacturer horizontal FOV is 62.2°. The provisional physical processing mode is 640 × 480 at 30 FPS. The B2 regression still uses synthetic 60° horizontal FOV, its existing intrinsics and URDF-derived extrinsics, threshold 100, 1.10 m lookahead and disabled morphology. Measure the effective field of view, intrinsics, principal point, distortion and mounting for the selected physical mode before using its calibration. [Manufacturer specifications](https://www.raspberrypi.com/documentation/accessories/camera.html#hardware-specifications) · [B5 characterization checklist](../validation/b5/HANDOVER.md#physical-camera-calibration-checklist)
