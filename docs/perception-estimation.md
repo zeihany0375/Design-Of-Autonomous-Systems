@@ -8,7 +8,7 @@
 | B2-R1 | Lookahead and camera visibility | Experiments complete. Nominal 1.55 m candidate awaits calibration and team review. Full transition coverage remains open. |
 | B2-R2 | Lighting robustness | Synthetic comparison complete. Fixed 40 meets the synthetic gates and awaits physical review. Production remains fixed 100. |
 | B2-R3 | ROS 2 latency and throughput | Bench investigation complete. Sustained throughput passed. Physical timing and controller deadline remain open. |
-| B3 | Obstacle detection | Next stage. Pending authorization to start. |
+| B3 | Obstacle detection | Implemented and independently evaluated. Full obstacle envelope and physical integration remain open. [B3 report](obstacle-detection.md). |
 | B4 | State estimation | Pending |
 | B5 | Visualization and validation | Pending |
 | B6 | Member A integration | Pending |
