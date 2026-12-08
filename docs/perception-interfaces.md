@@ -31,3 +31,8 @@ The shared production `/lane_info` contract remains a proposal. B2 exposes debug
 The shared production `/obstacle_info` contract remains pending. The node uses an opt-in reliable volatile depth-five JSON adapter on `/b3_dev/obstacle_info`. It preserves the scan source stamp and reports geometry in configured `base_link`. JSON uses `null` when `distance_valid=false`. Optional observation and per-scan cluster diagnostics are development fields. Stale observations transition to UNKNOWN with the previous source stamp. Unknown no-return semantics disallow interpreting infinity as observed free space. See the [B3 handover](obstacle-detection.md).
 
 B3-R1 adds development-only `uncertain_obstacle_present`, `uncertain_clearance_valid`, `nearest_uncertain_clearance_m`, `uncertain_surface` and `uncertain_evidence_source`. They describe the nearest unconfirmed measured corridor or footprint point from the current scan. The distance and surface are null when unavailable. Confirmed clearance retains its original semantics when a nearer uncertain point is also present.
+
+
+## B4 implementation
+
+`state_estimation` uses `/joint_states` and `/imu/data` with source-time IMU TF. The independent graph publishes `/b4_dev/odom` in prefixed frames and `/b4_dev/diagnostics`. Standard `Odometry` pose uses the parent frame and twist uses the body child frame. Positive lateral velocity is left, including the axle offset contribution during rotation. TF is opt-in. Production mode, TF ownership, timestamp deadlines and downstream responses remain integration decisions. Diagnostic validity takes precedence over cached pose or twist. Unavailable forward velocity requires an explicit unavailable state. See the [B4 handover](state-estimation.md).
