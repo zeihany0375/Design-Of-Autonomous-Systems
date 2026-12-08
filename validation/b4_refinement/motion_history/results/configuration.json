@@ -1,0 +1,11 @@
+{
+  "starting_commit": "fc5415b0da9abbd625a1388d3f47a83d2a444ae8",
+  "wheel_hz": 50,
+  "imu_hz": 100,
+  "delivery_ms": 2,
+  "scan_rays": 450,
+  "reliability_threshold": 6.0,
+  "relative_limit_mm": 10.0,
+  "relative_limit_deg": 0.5,
+  "rule_E": "BLOCKED"
+}

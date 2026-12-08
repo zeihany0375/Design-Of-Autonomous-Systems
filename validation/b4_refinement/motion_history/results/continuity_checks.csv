@@ -1,0 +1,19 @@
+case,actual,expected,passed
+stored point before gap,True,True,True
+stored point after gap,True,True,True
+full support rejects internal gap,False,False,True
+out of range lower,False,False,True
+out of range upper,False,False,True
+duplicate begins new epoch,1,1,True
+out of order begins new epoch,1,1,True
+two second eviction,False,False,True
+explicit reset precondition,True,True,True
+explicit reset,False,False,True
+backward clock callback precondition,True,True,True
+backward clock callback,False,False,True
+forward clock callback precondition,True,True,True
+forward clock callback,False,False,True
+encoder_discontinuity invalid even after fresh increment,False,False,True
+encoder_discontinuity clears history,0,0,True
+encoder_reset invalid even after fresh increment,False,False,True
+encoder_reset clears history,0,0,True
