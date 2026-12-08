@@ -10,8 +10,8 @@
 | B2-R3 | ROS 2 latency and throughput | Bench investigation complete. Sustained throughput passed. Physical timing and controller deadline remain open. |
 | B3 | Obstacle detection | Independently implemented and experimentally investigated. Physical deployment acceptance remains open. [Final B3 report and handover](obstacle-detection.md). |
 | B3-R1 | Static observability and uncertainty | Evaluated. Existing classification retained. Added separate unconfirmed distance to development output. |
-| B4 | State estimation | Next development stage. Pending authorization to start. |
-| After B4 | LiDAR deskewing investigation | Pending validated state estimates and scan timing. |
+| B4 | State estimation | Implemented and evaluated independently. Provisional M2 selected. Nominal accuracy and physical/system acceptance remain open. [State estimation handover](state-estimation.md). |
+| After B4 | LiDAR deskewing investigation | Pending separate authorization, validated relative motion and confirmed scan timing. |
 | B5 | Visualization and validation | Pending |
 | B6 | Member A integration | Pending |
 | B7 | Final validation and handover | Pending |

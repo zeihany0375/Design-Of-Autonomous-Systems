@@ -15,6 +15,7 @@ setup(
         "b1_sensor_mock = mct443s_navigation.fixtures.mock:main",
         "lane_detection = mct443s_navigation.lane_detection:main",
         "obstacle_detection = mct443s_navigation.obstacle_detection:main",
+        "state_estimation = mct443s_navigation.state_estimation:main",
     ]},
     zip_safe=True,
     maintainer="MCT443s project team",
