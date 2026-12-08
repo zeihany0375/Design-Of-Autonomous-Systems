@@ -1,0 +1,334 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This URDF was automatically created by SolidWorks to URDF Exporter! Originally created by Stephen Brawner (brawner@gmail.com)
+     Commit Version: 1.6.0-4-g7f85cfe  Build Version: 1.6.7995.38578
+     For more information, please see http://wiki.ros.org/sw_urdf_exporter -->
+<robot
+  name="URDF_Files_Autonomous">
+  <material name="body_blue">
+    <color rgba="0.529411765 0.815686275 0.992156863 1" />
+  </material>
+  <material name="wheel_blue">
+    <color rgba="0.180392157 0.227450980 0.619607843 1" />
+  </material>
+  <link name="base_footprint" />
+
+<joint name="base_footprint_joint" type="fixed">
+  <parent link="base_footprint" />
+  <child link="base_link" />
+  <origin xyz="0.057226 0 0.0155" rpy="0 0 0" />
+</joint>
+  <link
+    name="base_link">
+    <!-- Inventor's 1.387 kg assembly inertia, with the four fixed 0.01 kg
+         attachments subtracted at their joint origins. Inertia is about this
+         link's center of mass, in the base_link axes (kg m^2). -->
+    <inertial>
+      <origin
+        xyz="-0.01253923 0.00027624 0.02503061"
+        rpy="0 0 0" />
+      <mass
+        value="1.347" />
+      <inertia
+        ixx="0.00274196662"
+        ixy="-0.0000234115694"
+        ixz="0.0000698621929"
+        iyy="0.00267840166"
+        iyz="-0.0000219424566"
+        izz="0.00433817254" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://mct443s_description/meshes/base_link.STL" />
+      </geometry>
+      <material name="body_blue" />
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://mct443s_description/meshes/base_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <link
+    name="Right_Wheel_Link">
+    <!-- Inventor inertia about the wheel center of gravity; kg mm^2 to kg m^2. -->
+    <inertial>
+      <origin
+        xyz="0.000575 0.000040 0"
+        rpy="0 0 0" />
+      <mass
+        value="0.035" />
+      <inertia
+        ixx="0.000015386"
+        ixy="0"
+        ixz="0"
+        iyy="0.000025786"
+        iyz="0"
+        izz="0.000015387" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://mct443s_description/meshes/Right_Wheel_Link.STL" />
+      </geometry>
+      <material name="wheel_blue" />
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://mct443s_description/meshes/Right_Wheel_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Right_Wheel_Joint"
+    type="continuous">
+    <origin
+      xyz="-0.057226 -0.09425 0.0185"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="Right_Wheel_Link" />
+    <axis
+      xyz="0 1 0" />
+  </joint>
+  <link
+    name="Left_Wheel_Link">
+    <!-- Inventor inertia about the wheel center of gravity; kg mm^2 to kg m^2. -->
+    <inertial>
+      <origin
+        xyz="0.000575 -0.000040 0"
+        rpy="0 0 0" />
+      <mass
+        value="0.035" />
+      <inertia
+        ixx="0.000015386"
+        ixy="0"
+        ixz="0"
+        iyy="0.000025786"
+        iyz="0"
+        izz="0.000015387" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://mct443s_description/meshes/Left_Wheel_Link.STL" />
+      </geometry>
+      <material name="wheel_blue" />
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://mct443s_description/meshes/Left_Wheel_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Left_Wheel_Joint"
+    type="continuous">
+    <origin
+      xyz="-0.057226 0.09425 0.0185"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="Left_Wheel_Link" />
+    <axis
+      xyz="0 1 0" />
+  </joint>
+  <link
+    name="Castor_Wheel_Link">
+    <!-- Fixed 10 g attachment: centered at its joint origin with a small,
+         positive inertia (uniform-sphere approximation, 5 mm radius). -->
+    <inertial>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <mass
+        value="0.01" />
+      <inertia
+        ixx="0.0000001"
+        ixy="0"
+        ixz="0"
+        iyy="0.0000001"
+        iyz="0"
+        izz="0.0000001" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.0045" />
+      </geometry>
+      <material name="wheel_blue" />
+    </visual>
+    <!-- The caster CAD mesh is empty. Show the mount between the ball and chassis. -->
+    <visual name="castor_mount">
+      <origin xyz="0 0 0.007" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.0025" length="0.010" />
+      </geometry>
+      <material name="castor_mount_gray">
+        <color rgba="0.5 0.5 0.5 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.0045" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Castor_Wheel_Joint"
+    type="fixed">
+    <origin
+      xyz="0.068075 0 -0.011"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="Castor_Wheel_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Camera_Link">
+    <!-- Fixed 10 g attachment; same small-inertia approximation as the castor. -->
+    <inertial>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <mass
+        value="0.01" />
+      <inertia
+        ixx="0.0000001"
+        ixy="0"
+        ixz="0"
+        iyy="0.0000001"
+        iyz="0"
+        izz="0.0000001" />
+    </inertial>
+  </link>
+  <joint
+    name="Camera_Joint"
+    type="fixed">
+    <origin
+      xyz="0.10125 0 0.044742"
+      rpy="0 0.32412 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="Camera_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link name="camera_optical_frame" />
+  <joint name="camera_optical_joint" type="fixed">
+    <parent link="Camera_Link" />
+    <child link="camera_optical_frame" />
+    <origin xyz="0 0 0" rpy="-1.5707963267948966 0 -1.5707963267948966" />
+  </joint>
+  <link
+    name="IMU_Link">
+    <!-- Fixed 10 g attachment; same small-inertia approximation as the castor. -->
+    <inertial>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <mass
+        value="0.01" />
+      <inertia
+        ixx="0.0000001"
+        ixy="0"
+        ixz="0"
+        iyy="0.0000001"
+        iyz="0"
+        izz="0.0000001" />
+    </inertial>
+  </link>
+  <joint
+    name="IMU_Joint"
+    type="fixed">
+    <origin
+      xyz="-0.00057449 0.00023966 0.07543"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="IMU_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="LiDAR_Link">
+    <!-- Fixed 10 g attachment; same small-inertia approximation as the castor. -->
+    <inertial>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <mass
+        value="0.01" />
+      <inertia
+        ixx="0.0000001"
+        ixy="0"
+        ixz="0"
+        iyy="0.0000001"
+        iyz="0"
+        izz="0.0000001" />
+    </inertial>
+  </link>
+  <joint
+    name="LiDAR_Joint"
+    type="fixed">
+    <origin
+      xyz="0.07822 0 0.1003"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="LiDAR_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <gazebo>
+  <plugin filename="gz-sim-diff-drive-system"
+          name="gz::sim::systems::DiffDrive">
+    <left_joint>Left_Wheel_Joint</left_joint>
+    <right_joint>Right_Wheel_Joint</right_joint>
+    <wheel_separation>0.1885</wheel_separation>
+    <wheel_radius>0.034</wheel_radius>
+    <topic>/mct443s/cmd_vel</topic>
+  </plugin>
+  <plugin filename="gz-sim-joint-state-publisher-system"
+        name="gz::sim::systems::JointStatePublisher">
+  <joint_name>Left_Wheel_Joint</joint_name>
+  <joint_name>Right_Wheel_Joint</joint_name>
+  <topic>/mct443s/joint_states</topic>
+  <update_rate>50</update_rate>
+  </plugin>
+</gazebo>
+</robot>

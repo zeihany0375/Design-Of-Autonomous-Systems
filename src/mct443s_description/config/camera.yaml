@@ -1,0 +1,5 @@
+width: 640
+height: 480
+update_rate_hz: 30.0
+horizontal_fov_deg: 60.0
+pixel_format: R8G8B8
