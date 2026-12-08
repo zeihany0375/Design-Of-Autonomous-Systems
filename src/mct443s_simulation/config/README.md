@@ -1,3 +1,5 @@
 # Simulator configuration
 
-Place the `ros_gz_bridge` YAML and simulator-specific parameters here. The bridge configuration should pair the Gazebo topic names with the ROS interfaces listed in the [simulation integration plan](../../../docs/simulation-plan.md). Keep shared navigation tuning in `mct443s_bringup/config/`.
+`bridge.yaml` maps Gazebo Transport endpoints to ROS topics. `gazebo_perception.yaml` supplies the parameter overrides for the reviewed navigation checkout and the `base_footprint` integration frame. `simulation.rviz` configures the optional visualization.
+
+See the [Gazebo simulation guide](../../../docs/gazebo-simulation.md) for frames, QoS, and the integration command.

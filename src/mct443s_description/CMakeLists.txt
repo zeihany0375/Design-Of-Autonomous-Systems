@@ -4,7 +4,7 @@ project(mct443s_description)
 find_package(ament_cmake REQUIRED)
 
 install(
-  DIRECTORY urdf meshes
+  DIRECTORY config urdf meshes
   DESTINATION share/${PROJECT_NAME}
 )
 
