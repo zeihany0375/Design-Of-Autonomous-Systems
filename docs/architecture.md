@@ -11,7 +11,7 @@ The following interfaces are proposed. Choose message types, frame IDs, units, t
 | Motion controller | Lane observations, target lane, and estimated state | Linear and angular motion command or agreed drive command |
 | Driver or simulator bridge | Agreed drive command and raw sensor readings | Drive actuation and ROS 2 sensor streams |
 
-Simulation and hardware can provide the agreed sensor and command interfaces so both reuse the navigation package. Use `mct443s_bringup` to select the backend and load parameters.
+Simulation and hardware can provide the agreed sensor and command interfaces so both reuse the navigation package. The course runner in `mct443s_simulation` selects the Gazebo world and starts the navigation nodes with simulation parameters.
 
 ## Task 2 behavior
 

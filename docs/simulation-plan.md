@@ -4,7 +4,7 @@ The proposed starting environment is Ubuntu 24.04 with ROS 2 Jazzy and Gazebo Ha
 
 ## Startup sequence
 
-1. `mct443s_bringup` selects Task 1 or Task 2 and passes the corresponding SDF world and spawn pose to `mct443s_simulation`.
+1. The course runner in `mct443s_simulation` selects Task 1 or Task 2 and configures the Gazebo world.
 2. The simulator launch starts Gazebo, publishes the robot model from `mct443s_description`, and spawns it once the world is ready.
 3. `ros_gz_bridge` connects the simulation clock and sensor streams to ROS 2 and sends drive commands to the robot. Navigation nodes use simulation time for simulated runs.
 4. Start by checking manual motion and sensor output in Task 1. Enable the shared navigation nodes after the drive and sensor interfaces are working.

@@ -2,7 +2,7 @@
 <package format="3">
   <name>mct443s_simulation</name>
   <version>0.0.0</version>
-  <description>Simulator worlds and startup for both navigation tasks.</description>
+  <description>Gazebo worlds, sensor bridges, and live course startup.</description>
   <maintainer email="team@example.com">MCT443s project team</maintainer>
   <license>License pending</license>
 
@@ -14,12 +14,16 @@
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
   <exec_depend>mct443s_description</exec_depend>
+  <exec_depend>mct443s_navigation</exec_depend>
   <exec_depend>nav_msgs</exec_depend>
   <exec_depend>python3-yaml</exec_depend>
   <exec_depend>rclpy</exec_depend>
   <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>ros2launch</exec_depend>
+  <exec_depend>ros2run</exec_depend>
   <exec_depend>ros_gz_bridge</exec_depend>
   <exec_depend>ros_gz_sim</exec_depend>
+  <exec_depend>rosgraph_msgs</exec_depend>
   <exec_depend>rviz2</exec_depend>
   <exec_depend>sensor_msgs</exec_depend>
   <exec_depend>std_msgs</exec_depend>

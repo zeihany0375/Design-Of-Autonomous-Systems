@@ -12,10 +12,9 @@ The simulation branch includes the robot description, both Gazebo worlds, sensor
 | Path | Purpose |
 | --- | --- |
 | [src/mct443s_description](src/mct443s_description/) | Robot geometry, wheel and sensor frames, and model assets |
-| [src/mct443s_simulation](src/mct443s_simulation/) | Task worlds and simulator-specific sensor and bridge setup |
+| [src/mct443s_simulation](src/mct443s_simulation/) | Task worlds, sensor bridges, and the live course launcher |
 | [src/mct443s_navigation](src/mct443s_navigation/) | Lane and obstacle detection, state estimation, task behavior, and control |
 | [src/mct443s_hardware](src/mct443s_hardware/) | ROS 2 interface to sensors, encoders, and motor drivers |
-| [src/mct443s_bringup](src/mct443s_bringup/) | Top-level launch files and shared runtime configuration |
 | [hardware](hardware/) | Mechanical drawings, wiring, calibration, and any microcontroller firmware |
 | [validation](validation/) | Test cases and experimental run records |
 | [docs](docs/) | Architecture, report outline, team responsibilities, and submission checklist |
@@ -31,7 +30,7 @@ colcon build --base-paths src
 source install/setup.bash
 ```
 
-The package list should contain the five names in the table. For the live autonomous courses, follow the [Gazebo course guide](docs/live-gazebo-courses.md), including the reviewed navigation checkout.
+For the live autonomous courses, follow the [Gazebo course guide](docs/live-gazebo-courses.md), including the reviewed navigation checkout.
 
 The [simulation integration plan](docs/simulation-plan.md) records the proposed Gazebo baseline, ROS topic directions, and first integration checks.
 
