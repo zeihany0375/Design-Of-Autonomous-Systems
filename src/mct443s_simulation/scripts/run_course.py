@@ -149,6 +149,8 @@ class CourseLaunch(Node):
             raise RuntimeError("Build the reviewed perception package from the handover workspace.")
         config = self.perception_config()
         world_file = self.world_file(args.scene_broadcaster)
+        if args.scene_broadcaster is not None:
+            print(f"Gazebo scene plugin override: {args.scene_broadcaster}", flush=True)
         camera = self.description / "config/camera_mono.yaml"
 
         self.start("perception", "ros2", "launch", "mct443s_navigation", "perception_estimation.launch.py",
@@ -198,7 +200,10 @@ def parse_args():
     parser.add_argument("course", choices=COURSE_SPEEDS)
     parser.add_argument("--headless", action="store_true", help="Run without opening a Gazebo window.")
     parser.add_argument("--speed", type=float, help="Forward speed in m/s.")
-    parser.add_argument("--scene-broadcaster", type=Path, help="Optional path to a compatible scene plugin.")
+    parser.add_argument(
+        "--scene-broadcaster", type=Path, default=os.getenv("MCT443S_SCENE_BROADCASTER"),
+        help="Path to a compatible scene plugin. Defaults to MCT443S_SCENE_BROADCASTER.",
+    )
     args = parser.parse_args()
     if args.speed is None:
         args.speed = COURSE_SPEEDS[args.course]
