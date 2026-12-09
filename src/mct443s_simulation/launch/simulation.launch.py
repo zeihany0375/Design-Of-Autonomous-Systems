@@ -23,10 +23,11 @@ from launch_ros.parameter_descriptions import ParameterValue
 
 def robot_nodes(context, description_share):
     world = LaunchConfiguration("world").perform(context)
-    # The Task 2 track starts at x=-5 on a floor whose top is z=0.04.
-    spawn_x, spawn_y, spawn_z = (
-        ("-5", "-0.20", "0.07") if world == "task2" else ("0", "0", "0.03")
-    )
+    # Both 10 m tracks are centered at the world origin.
+    spawn_x, spawn_y, spawn_z = {
+        "task1": ("-5", "0", "0.03"),
+        "task2": ("-5", "-0.20", "0.07"),
+    }.get(world, ("0", "0", "0.03"))
     config_paths = {
         name: str(Path(LaunchConfiguration(name).perform(context)).expanduser().resolve())
         for name in ("camera_config", "lidar_config", "imu_config")
@@ -72,7 +73,8 @@ def generate_launch_description():
     description_share = Path(get_package_share_directory("mct443s_description"))
     partition = LaunchConfiguration("gz_partition")
     world = LaunchConfiguration("world")
-    world_file = PathJoinSubstitution([str(package_share / "worlds"), [world, ".sdf"]])
+    default_world_file = PathJoinSubstitution([str(package_share / "worlds"), [world, ".sdf"]])
+    world_file = LaunchConfiguration("world_file")
 
     gazebo_server = ExecuteProcess(
         cmd=["gz", "sim", "-s", "-r", world_file],
@@ -108,6 +110,10 @@ def generate_launch_description():
         DeclareLaunchArgument(
             "world", default_value="empty", choices=["empty", "task1", "task2"],
             description="Gazebo world to load.",
+        ),
+        DeclareLaunchArgument(
+            "world_file", default_value=default_world_file,
+            description="Optional SDF override for the selected world.",
         ),
         DeclareLaunchArgument(
             "camera_config", default_value=str(description_share / "config" / "camera.yaml"),

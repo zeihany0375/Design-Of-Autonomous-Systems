@@ -14,4 +14,9 @@ install(
   RENAME sensor_measurements
 )
 
+install(
+  PROGRAMS scripts/task1_lane_test.py scripts/task2_lane_test.py
+  DESTINATION lib/${PROJECT_NAME}
+)
+
 ament_package()
