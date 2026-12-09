@@ -1,5 +1,7 @@
 # Simulation integration — Member A handover
 
+This handover records the original perception delivery and pinned checkout. For the combined workspace and live courses, use the [Gazebo course guide](live-gazebo-courses.md).
+
 ## 1. Handover summary
 
 Member B provides camera lane detection (B2), LiDAR obstacle detection (B3), and M2 encoder–IMU state estimation (B4) under one standalone ROS 2 launch. The delivery includes the central parameter YAML, a passive input compatibility checker, two RViz views, and an external-input smoke test. Independent development and synthetic integration preparation are complete. Integration with Member A's Gazebo world and bridge awaits interface review.
