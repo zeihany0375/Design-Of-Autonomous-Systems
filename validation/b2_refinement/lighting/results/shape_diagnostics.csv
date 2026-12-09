@@ -1,0 +1,31 @@
+split,case,method,contours,fitted_widths_mm
+archive,two_lanes,fixed_100,3,"[26.93, 19.37, 26.93]"
+archive,two_lanes,fixed_40,3,"[26.93, 19.37, 26.93]"
+archive,two_lanes,otsu,3,"[26.93, 19.37, 26.93]"
+archive,two_lanes,mean_31_15,3,"[26.93, 19.92, 26.93]"
+archive,two_lanes,gaussian_51_10,3,"[26.93, 19.83, 26.93]"
+archive,two_lanes,conditional_otsu_100_0_0,3,"[26.93, 19.37, 26.93]"
+archive,uneven_light,fixed_100,2,"[21.61, 21.61]"
+archive,uneven_light,fixed_40,2,"[21.61, 21.61]"
+archive,uneven_light,otsu,2,[21.61]
+archive,uneven_light,mean_31_15,2,"[21.61, 21.61]"
+archive,uneven_light,gaussian_51_10,2,"[21.61, 21.61]"
+archive,uneven_light,conditional_otsu_100_0_0,2,"[21.61, 21.61]"
+held_out,shadow_1,fixed_100,2,"[22.96, 20.59]"
+held_out,shadow_1,fixed_40,2,"[22.96, 20.59]"
+held_out,shadow_1,otsu,2,[22.96]
+held_out,shadow_1,mean_31_15,4,"[22.96, 20.59]"
+held_out,shadow_1,gaussian_51_10,4,"[22.96, 20.59]"
+held_out,shadow_1,conditional_otsu_100_0_0,2,"[22.96, 20.59]"
+held_out,noise_40,fixed_100,341,"[23.42, 20.72]"
+held_out,noise_40,fixed_40,275,"[2.03, 22.94]"
+held_out,noise_40,otsu,17698,"[0.0, 1.83, 23.89]"
+held_out,noise_40,mean_31_15,15022,"[0.0, 0.0, 0.0, 0.0, 1.85, 23.09, 20.5]"
+held_out,noise_40,gaussian_51_10,11466,"[0.0, 0.0, 0.0, 0.45, 0.0, 0.0, 1.29, 0.0, 0.0, 0.0, 0.87, 0.91, 0.0, 1.02, 1.35, 1.29, 0.0, 23.09, 0.0, 20.57, 3.54]"
+held_out,noise_40,conditional_otsu_100_0_0,341,"[23.42, 20.72]"
+held_out,negative_tile,fixed_100,0,[]
+held_out,negative_tile,fixed_40,0,[]
+held_out,negative_tile,otsu,2,[]
+held_out,negative_tile,mean_31_15,2,[]
+held_out,negative_tile,gaussian_51_10,2,[]
+held_out,negative_tile,conditional_otsu_100_0_0,0,[]

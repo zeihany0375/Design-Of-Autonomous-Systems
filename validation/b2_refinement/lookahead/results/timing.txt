@@ -1,0 +1,6 @@
+Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39 | Python 3.12.3 | OpenCV 4.13.0 | NumPy 1.26.4
+12 warm-up frames per group. Core calls exclude diagnostic evidence and rendering.
+E01_sweep: 1035 calls, mean 2.806 ms, median 2.650 ms, P95 3.720 ms, max 6.109 ms
+production_baseline: 207 calls, mean 2.858 ms, median 2.678 ms, P95 3.766 ms, max 4.460 ms
+nominal_optimized: 207 calls, mean 2.840 ms, median 2.691 ms, P95 3.787 ms, max 4.618 ms
+hypothetical_best: 207 calls, mean 3.592 ms, median 3.591 ms, P95 4.063 ms, max 8.432 ms

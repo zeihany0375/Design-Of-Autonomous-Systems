@@ -1,0 +1,283 @@
+{
+  "image": {
+    "status": "PASS",
+    "topic": "/b6p_external/camera/image_raw",
+    "expected_type": "sensor_msgs/msg/Image",
+    "publishers": [
+      {
+        "node": "/b5_demo/feed_optical",
+        "type": "sensor_msgs/msg/Image",
+        "reliability": "BEST_EFFORT",
+        "durability": "VOLATILE",
+        "compatibility": "WARNING"
+      }
+    ],
+    "samples": 150,
+    "receive_hz": 30.02,
+    "age_ms": [
+      11.781,
+      50.25
+    ],
+    "frames": [
+      "b5_demo/camera_optical"
+    ],
+    "issues": [],
+    "latest": {
+      "encoding": "bgr8",
+      "size": [
+        640,
+        480
+      ]
+    },
+    "observed_range_encodings": null
+  },
+  "camera_info": {
+    "status": "PASS",
+    "topic": "/b6p_external/camera/camera_info",
+    "expected_type": "sensor_msgs/msg/CameraInfo",
+    "publishers": [
+      {
+        "node": "/b5_demo/feed_optical",
+        "type": "sensor_msgs/msg/CameraInfo",
+        "reliability": "BEST_EFFORT",
+        "durability": "VOLATILE",
+        "compatibility": "WARNING"
+      }
+    ],
+    "samples": 150,
+    "receive_hz": 30.02,
+    "age_ms": [
+      11.781,
+      50.25
+    ],
+    "frames": [
+      "b5_demo/camera_optical"
+    ],
+    "issues": [],
+    "latest": {
+      "size": [
+        640,
+        480
+      ],
+      "K": [
+        554.2562584220408,
+        0.0,
+        319.5,
+        0.0,
+        554.2562584220408,
+        239.5,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "distortion_model": "plumb_bob"
+    },
+    "observed_range_encodings": null
+  },
+  "scan": {
+    "status": "PASS",
+    "topic": "/b6p_external/scan",
+    "expected_type": "sensor_msgs/msg/LaserScan",
+    "publishers": [
+      {
+        "node": "/b5_demo/feed_optical",
+        "type": "sensor_msgs/msg/LaserScan",
+        "reliability": "BEST_EFFORT",
+        "durability": "VOLATILE",
+        "compatibility": "WARNING"
+      }
+    ],
+    "samples": 50,
+    "receive_hz": 10.0,
+    "age_ms": [
+      106.79,
+      116.917
+    ],
+    "frames": [
+      "b5_demo/lidar"
+    ],
+    "issues": [],
+    "latest": {
+      "ranges": 450,
+      "angle_min": -3.1415927410125732,
+      "angle_max": 3.1276299953460693,
+      "angle_increment": 0.013962633907794952,
+      "range_min": 0.019999999552965164,
+      "range_max": 12.0,
+      "scan_time": 0.10000000149011612,
+      "time_increment": 0.00022222222469281405
+    },
+    "observed_range_encodings": {
+      "+inf": 22050,
+      "-inf": 0,
+      "nan": 0,
+      "finite_outside_range": 0
+    }
+  },
+  "joint": {
+    "status": "PASS",
+    "topic": "/b6p_external/joint_states",
+    "expected_type": "sensor_msgs/msg/JointState",
+    "publishers": [
+      {
+        "node": "/b5_demo/feed_motion",
+        "type": "sensor_msgs/msg/JointState",
+        "reliability": "BEST_EFFORT",
+        "durability": "VOLATILE",
+        "compatibility": "WARNING"
+      }
+    ],
+    "samples": 250,
+    "receive_hz": 50.03,
+    "age_ms": [
+      11.772,
+      11.997
+    ],
+    "frames": [
+      "b5_demo/base_link"
+    ],
+    "issues": [],
+    "latest": {
+      "names": [
+        "Left_Wheel_Joint",
+        "Right_Wheel_Joint"
+      ],
+      "positions": 2,
+      "velocities": 0
+    },
+    "observed_range_encodings": null
+  },
+  "imu": {
+    "status": "PASS",
+    "topic": "/b6p_external/imu/data",
+    "expected_type": "sensor_msgs/msg/Imu",
+    "publishers": [
+      {
+        "node": "/b5_demo/feed_motion",
+        "type": "sensor_msgs/msg/Imu",
+        "reliability": "BEST_EFFORT",
+        "durability": "VOLATILE",
+        "compatibility": "WARNING"
+      }
+    ],
+    "samples": 500,
+    "receive_hz": 100.08,
+    "age_ms": [
+      6.771,
+      12.034
+    ],
+    "frames": [
+      "b5_demo/imu"
+    ],
+    "issues": [],
+    "latest": {
+      "angular_velocity": [
+        -0.0072021407711865965,
+        0.0009059726166056657,
+        0.028901605929049543
+      ],
+      "linear_acceleration": [
+        0.04164057865080296,
+        0.00990019753051777,
+        9.765244168028316
+      ],
+      "orientation_available": false,
+      "angular_velocity_covariance": [
+        6.4e-05,
+        0.0,
+        0.0,
+        0.0,
+        6.4e-05,
+        0.0,
+        0.0,
+        0.0,
+        6.4e-05
+      ],
+      "linear_acceleration_covariance": [
+        0.0006250000000000001,
+        0.0,
+        0.0,
+        0.0,
+        0.0006250000000000001,
+        0.0,
+        0.0,
+        0.0,
+        0.0006250000000000001
+      ],
+      "orientation_covariance": [
+        -1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "observed_range_encodings": null
+  },
+  "camera_pairing": {
+    "status": "PASS",
+    "exact_matches": 150,
+    "mismatched_metadata": 0,
+    "interior_unmatched": 0
+  },
+  "image_tf": {
+    "status": "PASS",
+    "checked": 5,
+    "failures": []
+  },
+  "scan_tf": {
+    "status": "PASS",
+    "checked": 5,
+    "failures": []
+  },
+  "imu_tf": {
+    "status": "PASS",
+    "checked": 5,
+    "failures": []
+  },
+  "clock": {
+    "status": "PASS",
+    "publishers": 1,
+    "observed": 1000,
+    "advancing": true
+  },
+  "tf_authorities": {
+    "status": "BLOCKED",
+    "duplicates": [],
+    "observed": {
+      "b5_demo/base_link": [
+        [
+          "b6p_smoke/odom",
+          "",
+          "/tf"
+        ]
+      ],
+      "b5_demo/camera_optical": [
+        [
+          "b5_demo/base_link",
+          "",
+          "/tf_static"
+        ]
+      ],
+      "b5_demo/imu": [
+        [
+          "b5_demo/base_link",
+          "",
+          "/tf_static"
+        ]
+      ],
+      "b5_demo/lidar": [
+        [
+          "b5_demo/base_link",
+          "",
+          "/tf_static"
+        ]
+      ]
+    },
+    "note": "Observed direct child authorities. Confirm configured intermediate and odometry owners with Member A."
+  }
+}

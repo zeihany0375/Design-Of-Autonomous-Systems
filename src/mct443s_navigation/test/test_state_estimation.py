@@ -1,0 +1,120 @@
+import numpy as np
+import pytest
+
+from mct443s_navigation.core.estimation import Estimator, Settings, correct, integrate_filter
+from mct443s_navigation.core.inertial import Imu
+from mct443s_navigation.core.kinematics import Geometry, arc, base_pose
+from mct443s_navigation.core.motion_history import History, Motion
+from mct443s_navigation.core.sensor_alignment import Alignment
+from mct443s_navigation.fixtures.estimation_cases import recording
+
+
+def sample(time, rate):
+    return Imu(time, rate, np.array([0., 0., 9.81]), .0001)
+
+
+def fused(method, alpha=.7):
+    estimator = Estimator(settings=Settings(method=method, alpha=alpha))
+    estimator.cal.valid = True
+    estimator.cal.bias = .01
+    estimator.step(1., [0., 0.])
+    for i in range(1, 21):
+        end = 1. + i*.02
+        samples = [sample(end-.02, .32), sample(end, .34)]
+        motion = estimator.step(end, [-.15*i, .11*i], (.0066, 2e-8, samples))
+    return estimator, motion
+
+
+@pytest.mark.parametrize(("alpha", "endpoint"), [(0., "M1"), (1., "M2")])
+def test_fixed_fusion_reduces_to_endpoint(alpha, endpoint):
+    _, actual = fused("M3", alpha)
+    _, expected = fused(endpoint)
+    np.testing.assert_allclose(actual.pose, expected.pose, atol=1e-12)
+    np.testing.assert_allclose(actual.twist, expected.twist, atol=1e-12)
+
+
+@pytest.mark.parametrize("method", [f"M{i}" for i in range(1, 7)])
+def test_covariances_and_validity(method):
+    estimator, motion = fused(method)
+    assert motion.status == "VALID" and motion.valid
+    for matrix in (motion.pose_cov, motion.twist_cov):
+        np.testing.assert_allclose(matrix, matrix.T, atol=1e-12)
+        assert np.linalg.eigvalsh(matrix).min() >= -1e-12
+    if method == "M4":
+        assert .05 <= estimator.evidence["gyro_weight"] <= .95
+    if method in ("M5", "M6"):
+        assert estimator.evidence["nis"] >= 0.
+        assert 1 <= estimator.evidence["inflation"] <= 20.
+
+
+def test_joseph_update_matches_scalar_posterior():
+    x, p, residual, nis, gain = correct(np.array([1.]), np.array([[4.]]),
+                                        np.array([3.]), np.array([[1.]]), np.array([[2.]]))
+    assert x[0] == pytest.approx(7/3)
+    assert p[0, 0] == pytest.approx(4/3)
+    assert residual[0] == 2.
+    assert nis == pytest.approx(2/3)
+    assert gain[0, 0] == pytest.approx(2/3)
+
+
+@pytest.mark.parametrize("omega", [0., 1e-9, -.9])
+def test_filter_jacobian_by_finite_differences(omega):
+    x = np.array([.3, .1, .4, .25, omega, .02])
+    _, jac, _ = integrate_filter(x, .02)
+    basis = np.eye(len(x))*1e-6
+    numerical = np.column_stack([(integrate_filter(x+d, .02)[0] -
+                                 integrate_filter(x-d, .02)[0])/2e-6 for d in basis])
+    np.testing.assert_allclose(jac, numerical, atol=1e-9)
+
+
+def test_alignment_wait_fallback_and_latched_wheel_loss():
+    estimator = Estimator(settings=Settings(method="M2"))
+    align = Alignment(estimator)
+    estimator.cal.valid = True
+    assert align.wheel(1., [0., 0.], 1.)
+    assert not align.drain(1.)
+    assert align.imu(sample(1., .1), 1.)
+    assert align.imu(sample(1.01, .1), 1.01)
+    assert align.wheel(1.02, [-.1, .1], 1.02)
+    assert not align.wheel(1.02, [-.1, .1], 1.02)
+    assert not align.drain(1.022)
+    assert align.imu(sample(1.02, .1), 1.024)
+    assert not align.imu(sample(1.015, .1), 1.024)
+    assert align.drain(1.024)[0][0].status == "VALID"
+    assert align.wheel(1.04, [-.2, .2], 1.04)
+    assert align.drain(1.06)[0][0].status == "DEGRADED"
+    assert not align.drain(1.15)
+    assert not estimator.continuous and estimator.status == "INVALID"
+    assert align.wheel(1.16, [-.3, .3], 1.16)
+    assert not align.drain(1.16)
+    assert align.wheel(1.18, [-.4, .4], 1.18)
+    assert not align.drain(1.20)[0][0].valid
+    assert estimator.history.query(1.18) is None
+    align.reset()
+    assert estimator.status == "INITIALIZING" and estimator.continuous
+
+
+def test_history_interpolates_rigid_motion_and_rejects_gaps():
+    geometry = Geometry()
+    history = History()
+    initial = np.array([-geometry.offset, 0., 0.])
+    for stamp, fraction in [(1., 0.), (1.02, 1.), (1.07, 3.5)]:
+        axle, _, _ = arc(initial, .01*fraction, .06*fraction)
+        pose, _ = base_pose(axle, geometry.offset)
+        history.add(Motion(stamp, pose, np.zeros(3), np.eye(3), np.eye(3), "VALID", "M1", True))
+    axle, _, _ = arc(initial, .005, .03)
+    np.testing.assert_allclose(history.query(1.01), base_pose(axle, geometry.offset)[0], atol=1e-12)
+    assert history.between(1., 1.02) is not None
+    assert history.query(1.05) is None and history.between(1.02, 1.07) is None
+    assert history.query(.99) is None and history.query(1.08) is None
+
+
+def test_fixture_repeats_seed_and_truth_stays_independent_of_sensor_faults():
+    original = recording("curve", 42)
+    repeat = recording("curve", 42)
+    faulty = recording("curve", 42, slip=(.2, .1), gyro_fault=.3)
+    np.testing.assert_array_equal(original.targets, faulty.targets)
+    for first, second in zip(original.events, repeat.events):
+        assert first[:3] == second[:3]
+        if first[1] == "wheel":
+            np.testing.assert_array_equal(first[3], second[3])

@@ -1,0 +1,42 @@
+{
+  "index": 0,
+  "score": [
+    0.16722409594310067,
+    0.16839389460081883,
+    0.17484769240629447
+  ],
+  "options": [
+    {
+      "threshold": 6.0,
+      "persistence_s": 0.08,
+      "recovery_s": 0.16,
+      "timing_s": 0.003,
+      "min_weight": 0.15,
+      "slew_per_s": 4.0
+    },
+    {
+      "threshold": 9.0,
+      "persistence_s": 0.12,
+      "recovery_s": 0.16,
+      "timing_s": 0.003,
+      "min_weight": 0.15,
+      "slew_per_s": 4.0
+    },
+    {
+      "threshold": 12.0,
+      "persistence_s": 0.2,
+      "recovery_s": 0.2,
+      "timing_s": 0.003,
+      "min_weight": 0.15,
+      "slew_per_s": 4.0
+    }
+  ],
+  "operational": "unchanged M2",
+  "truth": {
+    "fault_active": "scheduled injection window; severity scored separately",
+    "severe_rate_error_radps": 0.1,
+    "stationary_speed_mps": 0.002,
+    "stationary_rate_radps": 0.005
+  },
+  "starting_commit": "e02ee59b76a911a4a231d83d52dc2c9d2fe67f24"
+}

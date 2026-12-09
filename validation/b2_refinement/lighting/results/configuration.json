@@ -1,0 +1,169 @@
+{
+  "baseline": "06f5149c7daeeb9c7c9b076449da6d586dd314ee",
+  "preceding": "0104b0c987126b2d6521486a45e4fcfccbf71a65",
+  "rig": {
+    "axle_offset": 0.057226,
+    "track": 0.1885,
+    "radii": [
+      0.034,
+      0.034
+    ],
+    "wheel_signs": [
+      -1,
+      1
+    ],
+    "camera_xyz": [
+      0.10125,
+      0,
+      0.044742
+    ],
+    "camera_pitch": 0.32412,
+    "lidar_xyz": [
+      0.07822,
+      0,
+      0.1003
+    ],
+    "imu_xyz": [
+      -0.00057449,
+      0.00023966,
+      0.07543
+    ],
+    "scan_size": 450,
+    "scan_hz": 10,
+    "scan_min": 0.02,
+    "scan_max": 12,
+    "width": 640,
+    "height": 480,
+    "hfov_deg": 60,
+    "camera_hz": 30,
+    "base_height": 0.0155,
+    "lane_width": 0.4,
+    "tape_width": 0.019,
+    "lane_width_convention": "center_to_center",
+    "front": 0.15,
+    "rear": -0.12,
+    "footprint_width": 0.23,
+    "margin": 0.04,
+    "horizon": 4,
+    "wheel_hz": 50,
+    "imu_hz": 100,
+    "ticks_per_turn": 0,
+    "wrap_wheels": false,
+    "gyro_bias": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "accel_bias": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "gyro_noise": 0.0,
+    "accel_noise": 0.0
+  },
+  "detector": {
+    "threshold": 100,
+    "roi_top": 0.08,
+    "roi_bottom": 1.0,
+    "opening": 0,
+    "closing": 0,
+    "floor_z": -0.0155,
+    "min_x": 0.18,
+    "max_x": 1.8,
+    "lookahead_m": 1.1,
+    "lane_width": 0.4,
+    "tape_width": 0.019,
+    "width_convention": "center_to_center",
+    "width_tolerance": 0.055,
+    "heading_tolerance": 0.12,
+    "min_area": 12.0,
+    "min_bins": 4,
+    "bin_width": 0.045,
+    "min_span": 0.16,
+    "max_residual": 0.015,
+    "max_tape_width_ratio": 2.2,
+    "max_extrapolation": 0.06
+  },
+  "limits": [
+    0.03,
+    0.03,
+    0.03,
+    3.0
+  ],
+  "fixed_thresholds": [
+    40,
+    60,
+    80,
+    100,
+    120,
+    140
+  ],
+  "blocks": [
+    15,
+    31,
+    51,
+    71
+  ],
+  "subtraction_constants": [
+    3,
+    5,
+    10,
+    15
+  ],
+  "conditional_gate": {
+    "foreground_min": 0.65,
+    "floor_p90_max": 100,
+    "percentile_gap_min": 12
+  },
+  "selected": [
+    {
+      "key": "fixed_100",
+      "mode": "fixed",
+      "threshold": 100,
+      "block": 0,
+      "subtraction": 0,
+      "alternative": "otsu"
+    },
+    {
+      "key": "fixed_40",
+      "mode": "fixed",
+      "threshold": 40,
+      "block": 0,
+      "subtraction": 0,
+      "alternative": "otsu"
+    },
+    {
+      "key": "otsu",
+      "mode": "otsu",
+      "threshold": 100,
+      "block": 0,
+      "subtraction": 0,
+      "alternative": "otsu"
+    },
+    {
+      "key": "mean_31_15",
+      "mode": "mean",
+      "threshold": 100,
+      "block": 31,
+      "subtraction": 15,
+      "alternative": "otsu"
+    },
+    {
+      "key": "gaussian_51_10",
+      "mode": "gaussian",
+      "threshold": 100,
+      "block": 51,
+      "subtraction": 10,
+      "alternative": "otsu"
+    },
+    {
+      "key": "conditional_otsu_100_0_0",
+      "mode": "conditional",
+      "threshold": 100,
+      "block": 0,
+      "subtraction": 0,
+      "alternative": "otsu"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+topic,independent,concurrent,matched,compare_start_s,matched_compared,equivalent,differing,peak_numeric_delta
+lane_info,1830,1830,1830,0.0,1830,1569,261,0.0
+obstacle_info,610,610,610,0.0,610,594,16,0.0
+odom,3050,2425,2425,2.5,2425,252,2173,0.014918081720965193
