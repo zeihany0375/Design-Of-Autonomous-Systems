@@ -1,0 +1,46 @@
+{
+  "reviewed_baseline": "a189ba3540c239f16ee4634c8ea05828c043b328",
+  "python": "3.12.3",
+  "numpy": "1.26.4",
+  "selected": {
+    "window_s": 2.0,
+    "integration": "trap"
+  },
+  "alternate": [
+    1.0,
+    "trap"
+  ],
+  "alternative_rule": [
+    2.0,
+    "left"
+  ],
+  "configs": [
+    [
+      2.0,
+      "trap"
+    ],
+    [
+      1.0,
+      "trap"
+    ],
+    [
+      3.0,
+      "trap"
+    ],
+    [
+      2.0,
+      "left"
+    ],
+    [
+      2.0,
+      "right"
+    ]
+  ],
+  "development_mean_scores": [
+    1.5731025812751591,
+    1.5980656284965065,
+    1.941892506035071,
+    1.9009280452916277,
+    1.966759446081495
+  ]
+}

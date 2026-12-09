@@ -1,0 +1,52 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Global Options:
+    Fixed Frame: base_link
+    Background Color: 38; 42; 49
+    Frame Rate: 30
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Ground grid
+      Enabled: true
+      Plane Cell Count: 14
+      Cell Size: 0.5
+    - Class: rviz_default_plugins/TF
+      Name: Sensor frames
+      Enabled: true
+      Show Names: false
+    - Class: rviz_default_plugins/LaserScan
+      Name: Raw LiDAR samples
+      Enabled: true
+      Style: Points
+      Size (Pixels): 4
+      Topic:
+        Value: /scan
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+    - Class: rviz_default_plugins/Image
+      Name: Lane geometry and validity overlay
+      Enabled: true
+      Topic:
+        Value: /perception/debug/lane
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Footprint, corridor and obstacle evidence
+      Enabled: true
+      Topic:
+        Value: /perception/debug/obstacles
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Name: Robot relative
+      Scale: 110
+      X: 1.75
+      Y: 0
+Window Geometry:
+  Width: 1250
+  Height: 800

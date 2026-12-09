@@ -1,0 +1,22 @@
+{
+  "baseline": "508f3f6370749ec07bbc8991a86fc77b55555999",
+  "acquired_stamp": "Host ROS system time immediately before camera publish",
+  "stale_policy_s": 0.25,
+  "measured_scene_slots": 6,
+  "pause_target_s": 0.65,
+  "recovery_window_s": 1.0,
+  "geometry_acceptance_m_m_deg": [
+    0.03,
+    0.03,
+    3.0
+  ],
+  "profiles": [
+    "debug_active",
+    "debug_idle",
+    "debug_off",
+    "rate_10",
+    "rate_20",
+    "threshold_40",
+    "untraced"
+  ]
+}

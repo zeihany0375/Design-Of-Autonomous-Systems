@@ -1,0 +1,79 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Global Options:
+    Fixed Frame: b5_demo/odom
+    Background Color: 38; 42; 49
+    Frame Rate: 30
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Ground grid
+      Enabled: true
+      Plane Cell Count: 24
+      Cell Size: 0.5
+    - Class: rviz_default_plugins/TF
+      Name: Estimated and sensor frames
+      Enabled: true
+      Show Names: true
+    - Class: rviz_default_plugins/LaserScan
+      Name: LiDAR samples
+      Enabled: true
+      Style: Points
+      Size (Pixels): 3
+      Topic:
+        Value: /b5_demo/scan
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+    - Class: rviz_default_plugins/Image
+      Name: Lane detector overlay
+      Enabled: true
+      Topic:
+        Value: /b5_demo/lane_debug/image
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+    - Class: rviz_default_plugins/Image
+      Name: Raw camera image
+      Enabled: false
+      Topic:
+        Value: /b5_demo/camera/image_raw
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Footprint, corridor and obstacle evidence
+      Enabled: true
+      Topic:
+        Value: /b5_demo/obstacle_debug
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/Path
+      Name: Estimated path
+      Enabled: true
+      Color: 40; 214; 171
+      Line Style: Lines
+      Topic:
+        Value: /b5_demo/estimated_path
+    - Class: rviz_default_plugins/Path
+      Name: Independent reference path
+      Enabled: true
+      Color: 255; 170; 60
+      Line Style: Lines
+      Topic:
+        Value: /b5_demo/reference_path
+    - Class: rviz_default_plugins/Odometry
+      Name: Estimated odometry
+      Enabled: true
+      Topic:
+        Value: /b5_demo/odom
+      Keep: 1
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Name: Top-down
+      Scale: 55
+      X: 2
+      Y: 0
+Window Geometry:
+  Width: 1300
+  Height: 850

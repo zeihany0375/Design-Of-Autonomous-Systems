@@ -1,0 +1,49 @@
+sensor,phase,output,state,count,reason,first_arrival_s,first_source_age_ms
+camera,before,lane_info,VALID,9,,3.195691505,29.024839
+camera,interruption,lane_info,INVALID,1,stale camera input,3.765952505,299.285839
+camera,interruption,lane_info,VALID,1,,3.500376329,33.709663
+camera,recovery,lane_info,VALID,14,,4.235443071,35.443071
+scan,before,obstacle_info,0,3,inadequate corridor coverage,4.704506347,104.506347
+scan,interruption,obstacle_info,0,1,inadequate corridor coverage,5.006244565,106.244565
+scan,interruption,obstacle_info,0,1,stale scan,5.245036772,345.036772
+scan,recovery,obstacle_info,0,4,inadequate corridor coverage,5.804072418,104.072418
+imu,before,diagnostics,VALID,6,,6.218118738,0.653221
+imu,interruption,diagnostics,DEGRADED,14,wheel fallback or gyroscope calibration,6.523710602,0.571824
+imu,interruption,diagnostics,VALID,1,,6.518270139,0.697985
+imu,recovery,diagnostics,DEGRADED,1,wheel fallback or gyroscope calibration,7.218380051,0.787455
+imu,recovery,diagnostics,VALID,10,,7.229841701,1.054158
+wheel,before,diagnostics,VALID,6,,7.718288007,0.756886
+wheel,interruption,diagnostics,INVALID,11,stale encoder stream,8.118370159,0.763973
+wheel,interruption,diagnostics,VALID,2,,8.018357527,0.745019
+wheel,recovery,diagnostics,INVALID,9,local pose continuity lost; reset required,8.71832583,0.753538
+wheel,recovery,diagnostics,INVALID,1,missing or invalid wheel interval,8.668204635,0.72158
+camera_tf,before,lane_info,VALID,10,,11.096963705,30.297039
+camera_tf,interruption,lane_info,INVALID,1,"Lookup would require extrapolation into the future.  Requested time 1796749289.803980 but the latest data is at time 1796749289.770647, when looking up transform from frame [b5_demo/camera_optical] to frame [b5_demo/base_link]",11.429770309,29.770309
+camera_tf,interruption,lane_info,INVALID,1,"Lookup would require extrapolation into the future.  Requested time 1796749289.837313 but the latest data is at time 1796749289.770647, when looking up transform from frame [b5_demo/camera_optical] to frame [b5_demo/base_link]",11.461718092,28.384759
+camera_tf,interruption,lane_info,INVALID,1,"Lookup would require extrapolation into the future.  Requested time 1796749289.870647 but the latest data is at time 1796749289.770647, when looking up transform from frame [b5_demo/camera_optical] to frame [b5_demo/base_link]",11.492825328,26.158662
+camera_tf,interruption,lane_info,INVALID,1,"Lookup would require extrapolation into the future.  Requested time 1796749289.903980 but the latest data is at time 1796749289.770647, when looking up transform from frame [b5_demo/camera_optical] to frame [b5_demo/base_link]",11.515074044,15.074044
+camera_tf,interruption,lane_info,INVALID,1,"Lookup would require extrapolation into the future.  Requested time 1796749289.937313 but the latest data is at time 1796749289.770647, when looking up transform from frame [b5_demo/camera_optical] to frame [b5_demo/base_link]",11.562559736,29.226403
+camera_tf,interruption,lane_info,INVALID,1,"Lookup would require extrapolation into the future.  Requested time 1796749289.970647 but the latest data is at time 1796749289.770647, when looking up transform from frame [b5_demo/camera_optical] to frame [b5_demo/base_link]",11.592593716,25.92705
+camera_tf,interruption,lane_info,INVALID,1,"Lookup would require extrapolation into the future.  Requested time 1796749290.003980 but the latest data is at time 1796749289.770647, when looking up transform from frame [b5_demo/camera_optical] to frame [b5_demo/base_link]",11.625449476,25.449476
+camera_tf,interruption,lane_info,INVALID,1,"Lookup would require extrapolation into the future.  Requested time 1796749290.037313 but the latest data is at time 1796749289.770647, when looking up transform from frame [b5_demo/camera_optical] to frame [b5_demo/base_link]",11.659360092,26.026759
+camera_tf,interruption,lane_info,INVALID,1,"Lookup would require extrapolation into the future.  Requested time 1796749290.070647 but the latest data is at time 1796749289.770647, when looking up transform from frame [b5_demo/camera_optical] to frame [b5_demo/base_link]",11.696041264,29.374598
+camera_tf,interruption,lane_info,INVALID,1,"Lookup would require extrapolation into the future.  Requested time 1796749290.103980 but the latest data is at time 1796749289.770647, when looking up transform from frame [b5_demo/camera_optical] to frame [b5_demo/base_link]",11.726701979,26.701979
+camera_tf,interruption,lane_info,INVALID,1,"Lookup would require extrapolation into the future.  Requested time 1796749290.137313 but the latest data is at time 1796749289.770647, when looking up transform from frame [b5_demo/camera_optical] to frame [b5_demo/base_link]",11.758044796,24.711463
+camera_tf,interruption,lane_info,INVALID,1,"Lookup would require extrapolation into the future.  Requested time 1796749290.170647 but the latest data is at time 1796749289.770647, when looking up transform from frame [b5_demo/camera_optical] to frame [b5_demo/base_link]",11.793749927,27.083261
+camera_tf,interruption,lane_info,INVALID,1,"Lookup would require extrapolation into the future.  Requested time 1796749290.203980 but the latest data is at time 1796749289.770647, when looking up transform from frame [b5_demo/camera_optical] to frame [b5_demo/base_link]",11.826565493,26.565493
+camera_tf,interruption,lane_info,INVALID,1,"Lookup would require extrapolation into the future.  Requested time 1796749290.237314 but the latest data is at time 1796749289.770647, when looking up transform from frame [b5_demo/camera_optical] to frame [b5_demo/base_link]",11.862580626,29.247293
+camera_tf,interruption,lane_info,INVALID,1,"Lookup would require extrapolation into the future.  Requested time 1796749290.270647 but the latest data is at time 1796749289.770647, when looking up transform from frame [b5_demo/camera_optical] to frame [b5_demo/base_link]",11.897403576,30.73691
+camera_tf,interruption,lane_info,INVALID,1,"Lookup would require extrapolation into the future.  Requested time 1796749290.303980 but the latest data is at time 1796749289.770647, when looking up transform from frame [b5_demo/camera_optical] to frame [b5_demo/base_link]",11.91739136,17.39136
+camera_tf,interruption,lane_info,INVALID,1,"Lookup would require extrapolation into the future.  Requested time 1796749290.337313 but the latest data is at time 1796749289.770647, when looking up transform from frame [b5_demo/camera_optical] to frame [b5_demo/base_link]",11.961206174,27.872841
+camera_tf,interruption,lane_info,INVALID,1,"Lookup would require extrapolation into the future.  Requested time 1796749290.370647 but the latest data is at time 1796749289.770647, when looking up transform from frame [b5_demo/camera_optical] to frame [b5_demo/base_link]",11.992357183,25.690517
+camera_tf,interruption,lane_info,INVALID,1,"Lookup would require extrapolation into the future.  Requested time 1796749290.403980 but the latest data is at time 1796749289.770647, when looking up transform from frame [b5_demo/camera_optical] to frame [b5_demo/base_link]",12.027096078,27.096078
+camera_tf,interruption,lane_info,INVALID,1,"Lookup would require extrapolation into the future.  Requested time 1796749290.437313 but the latest data is at time 1796749289.770647, when looking up transform from frame [b5_demo/camera_optical] to frame [b5_demo/base_link]",12.057869462,24.536129
+camera_tf,interruption,lane_info,INVALID,1,"Lookup would require extrapolation into the future.  Requested time 1796749290.470647 but the latest data is at time 1796749289.770647, when looking up transform from frame [b5_demo/camera_optical] to frame [b5_demo/base_link]",12.090672901,24.006235
+camera_tf,recovery,lane_info,VALID,15,,12.127424857,27.424857
+combined,before,lane_info,VALID,10,,9.70382385,37.157184
+combined,interruption,lane_info,INVALID,1,stale camera input,10.26588342,299.216754
+combined,recovery,lane_info,VALID,15,,10.735305707,35.305707
+combined,before,obstacle_info,0,3,inadequate corridor coverage,9.7048768,104.8768
+combined,interruption,obstacle_info,0,1,inadequate corridor coverage,10.003727633,103.727633
+combined,interruption,obstacle_info,0,1,stale scan,10.245413627,345.413627
+combined,recovery,obstacle_info,0,4,inadequate corridor coverage,10.803884206,103.884206

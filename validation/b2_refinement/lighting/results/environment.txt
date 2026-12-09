@@ -1,0 +1,2 @@
+Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39 | Python 3.12.3 | OpenCV 4.13.0 | NumPy 1.26.4
+OpenCV threads: 1; each method warmed on 117 frames, then four timed passes.
