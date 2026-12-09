@@ -1,5 +1,7 @@
 # Simulation interface preparation
 
+The standalone profile accepts external inputs. For the combined checkout and its Gazebo-specific profile, see the [live course guide](live-gazebo-courses.md). The setup and results below record the original standalone delivery.
+
 Repository `zeihany0375/Design-Of-Autonomous-Systems`, branch `feature/perception-estimation`. The reviewed starting baseline is B5-R1 commit `809c93e17be7a6bda00cd187521858d39b1c1e9a`. The installed launch starts B2 lane detection, B3 obstacle detection and the B4 M2 estimator. Supply sensor data, sensor TF and the clock from an external source. Actual Gazebo integration awaits the [Member A interface agreement](SIMULATION_INTERFACE_AGREEMENT.md).
 
 ## Build and environment
