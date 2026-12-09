@@ -1,0 +1,284 @@
+{
+  "starting_commit": "e58e2eed6cc6e0791ad4b0e4acffcb75cdaf8434",
+  "reviewed": {
+    "b2": {
+      "threshold": 100,
+      "roi_top": 0.08,
+      "roi_bottom": 1.0,
+      "opening": 0,
+      "closing": 0,
+      "floor_z": -0.0155,
+      "min_x": 0.18,
+      "max_x": 1.8,
+      "lookahead_m": 1.1,
+      "lane_width": 0.4,
+      "tape_width": 0.019,
+      "width_convention": "center_to_center",
+      "width_tolerance": 0.055,
+      "heading_tolerance": 0.12,
+      "min_area": 12.0,
+      "min_bins": 4,
+      "bin_width": 0.045,
+      "min_span": 0.16,
+      "max_residual": 0.015,
+      "max_tape_width_ratio": 2.2,
+      "max_extrapolation": 0.06
+    },
+    "b3": {
+      "front": 0.15,
+      "rear": -0.12,
+      "left": 0.115,
+      "right": -0.115,
+      "left_margin": 0.04,
+      "right_margin": 0.04,
+      "horizon": 4.0,
+      "gap_mode": "range",
+      "fixed_gap": 0.06,
+      "gap_base": 0.03,
+      "gap_scale": 2.0,
+      "max_gap": 0.18,
+      "strong_points": 3,
+      "weak_scans": 2,
+      "clear_scans": 3,
+      "association_m": 0.12,
+      "coverage_fraction": 1.0,
+      "unknown_gap_rad": 0.0,
+      "bands": 4,
+      "max_clear_step_rad": 0.02618,
+      "no_return": "unknown",
+      "stale_s": 0.3
+    },
+    "b4": {
+      "method": "M2",
+      "alpha": 0.7,
+      "calibration_s": 2.0,
+      "bias_policy": "stationary",
+      "gyro_gap": 0.025,
+      "q_rate": 5.0,
+      "q_bias": 1e-06,
+      "q_speed": 1.0,
+      "wheel_weight_variance": 1.0,
+      "gyro_weight_variance": 1.0,
+      "disagreement_gate": 9.0,
+      "adapt_limit": 0.95
+    },
+    "wheel_geometry": {
+      "radius_left": 0.034,
+      "radius_right": 0.034,
+      "track": 0.1885,
+      "offset": 0.057226,
+      "left_sign": -1,
+      "right_sign": 1,
+      "wrapped": false,
+      "max_wheel_rate": 40.0,
+      "max_interval": 0.1,
+      "wheel_sigma_m": 0.00015,
+      "ticks": 0
+    },
+    "camera_stale_s": 0.25,
+    "estimator_time_s": {
+      "gyro_bracket": 0.025,
+      "alignment": 0.02,
+      "encoder_freshness": 0.1,
+      "imu_freshness": 0.05,
+      "history_duration": 2.0,
+      "history_gap": 0.04
+    }
+  },
+  "sources": {
+    "reviewed": "mct443s_navigation/core and reviewed ROS adapters",
+    "synthetic": "fixtures/model.py plus B5 replay quantization and noise",
+    "mounting": "exported URDF and nominal wheel mesh geometry",
+    "calibration": "B1/B2 synthetic camera intrinsics only"
+  },
+  "synthetic": {
+    "rig": {
+      "axle_offset": 0.057226,
+      "track": 0.1885,
+      "radii": [
+        0.034,
+        0.034
+      ],
+      "wheel_signs": [
+        -1,
+        1
+      ],
+      "camera_xyz": [
+        0.10125,
+        0,
+        0.044742
+      ],
+      "camera_pitch": 0.32412,
+      "lidar_xyz": [
+        0.07822,
+        0,
+        0.1003
+      ],
+      "imu_xyz": [
+        -0.00057449,
+        0.00023966,
+        0.07543
+      ],
+      "scan_size": 450,
+      "scan_hz": 10,
+      "scan_min": 0.02,
+      "scan_max": 12,
+      "width": 640,
+      "height": 480,
+      "hfov_deg": 60,
+      "camera_hz": 30,
+      "base_height": 0.0155,
+      "lane_width": 0.4,
+      "tape_width": 0.019,
+      "lane_width_convention": "center_to_center",
+      "front": 0.15,
+      "rear": -0.12,
+      "footprint_width": 0.23,
+      "margin": 0.04,
+      "horizon": 4,
+      "wheel_hz": 50,
+      "imu_hz": 100,
+      "ticks_per_turn": 600,
+      "wrap_wheels": false,
+      "gyro_bias": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "accel_bias": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "gyro_noise": 0.008,
+      "accel_noise": 0.025
+    },
+    "camera_intrinsic_matrix": [
+      [
+        554.2562584220408,
+        0.0,
+        319.5
+      ],
+      [
+        0.0,
+        554.2562584220408,
+        239.5
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "camera_distortion": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "sensor_rates_hz": {
+      "camera": 30,
+      "scan": 10,
+      "wheel": 50,
+      "imu": 100
+    },
+    "scan_rays": 450,
+    "gyro_yaw_bias_radps": 0.018,
+    "frame_names": {
+      "base_link": "b5_demo/base_link",
+      "odom": "b5_demo/odom",
+      "camera_optical": "b5_demo/camera_optical",
+      "lidar": "b5_demo/lidar",
+      "imu": "b5_demo/imu"
+    },
+    "input_topics": {
+      "camera": [
+        "camera/image_raw",
+        "camera/camera_info"
+      ],
+      "scan": [
+        "scan"
+      ],
+      "wheel": [
+        "joint_states"
+      ],
+      "imu": [
+        "imu/data"
+      ]
+    },
+    "no_return": "Unknown in regular B3. S05 diagnostic option uses known-free synthetic positive infinity."
+  },
+  "experimental": {
+    "lane_threshold": 40,
+    "lane_lookahead_m": 1.55,
+    "deskew": "offline only",
+    "automatic_sensor_switching": false,
+    "relative_covariance": "unqualified"
+  },
+  "physical": {
+    "camera": {
+      "identity": "Official Raspberry Pi Camera Module V2",
+      "sensor": "Sony IMX219",
+      "identity_status": "confirmed by project hardware selection",
+      "nominal_manufacturer": {
+        "megapixels": 8,
+        "sensor_resolution_px": [
+          3280,
+          2464
+        ],
+        "horizontal_fov_deg": 62.2,
+        "vertical_fov_deg": 48.8,
+        "focal_length_mm": 3.04,
+        "aperture": "F/2.0",
+        "pixel_pitch_um": 1.12,
+        "sensor_area_mm": [
+          3.68,
+          2.76
+        ],
+        "focus": "adjustable manual",
+        "interface": "CSI",
+        "approximate_module_dimensions_mm": [
+          25,
+          24,
+          9
+        ]
+      },
+      "provisional_processing": {
+        "resolution_px": [
+          640,
+          480
+        ],
+        "fps": 30
+      },
+      "pending": [
+        "Raspberry Pi camera-driver configuration and selected crop and scaling mode",
+        "effective capture-mode FOV",
+        "camera intrinsic matrix including principal point",
+        "lens distortion coefficients",
+        "physical mounting height, pitch, yaw and roll",
+        "focus adjustment",
+        "exposure and gain behavior",
+        "actual acquisition frequency",
+        "source timestamp semantics and image acquisition and delivery latency",
+        "physical lighting robustness"
+      ],
+      "manufacturer": "https://www.raspberrypi.com/documentation/accessories/camera.html#hardware-specifications",
+      "supplier": "https://www.ram-e-shop.com/ar/shop/rpi-v2-camera-raspberry-pi-camera-module-v2-official-8-mp-hd-imx219-official-6887"
+    },
+    "other_pending": [
+      "LD06 scan semantics and mount",
+      "wheel radii and track under load",
+      "encoder resolution and wrapping",
+      "IMU axes and noise",
+      "Raspberry Pi CPU, thermal and latency measurements"
+    ]
+  },
+  "integration_pending": [
+    "shared message approval",
+    "topic and frame ownership",
+    "clock and middleware agreement",
+    "stale and unknown response",
+    "latency budget"
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "image": {
+    "status": "BLOCKED",
+    "topic": "/camera/image_raw",
+    "expected_type": "sensor_msgs/msg/Image",
+    "publishers": [],
+    "samples": 0,
+    "receive_hz": null,
+    "age_ms": null,
+    "frames": [],
+    "issues": [],
+    "latest": {},
+    "observed_range_encodings": null
+  },
+  "camera_info": {
+    "status": "BLOCKED",
+    "topic": "/camera/camera_info",
+    "expected_type": "sensor_msgs/msg/CameraInfo",
+    "publishers": [],
+    "samples": 0,
+    "receive_hz": null,
+    "age_ms": null,
+    "frames": [],
+    "issues": [],
+    "latest": {},
+    "observed_range_encodings": null
+  },
+  "scan": {
+    "status": "BLOCKED",
+    "topic": "/scan",
+    "expected_type": "sensor_msgs/msg/LaserScan",
+    "publishers": [],
+    "samples": 0,
+    "receive_hz": null,
+    "age_ms": null,
+    "frames": [],
+    "issues": [],
+    "latest": {},
+    "observed_range_encodings": null
+  },
+  "joint": {
+    "status": "BLOCKED",
+    "topic": "/joint_states",
+    "expected_type": "sensor_msgs/msg/JointState",
+    "publishers": [],
+    "samples": 0,
+    "receive_hz": null,
+    "age_ms": null,
+    "frames": [],
+    "issues": [],
+    "latest": {},
+    "observed_range_encodings": null
+  },
+  "imu": {
+    "status": "BLOCKED",
+    "topic": "/imu/data",
+    "expected_type": "sensor_msgs/msg/Imu",
+    "publishers": [],
+    "samples": 0,
+    "receive_hz": null,
+    "age_ms": null,
+    "frames": [],
+    "issues": [],
+    "latest": {},
+    "observed_range_encodings": null
+  },
+  "camera_pairing": {
+    "status": "BLOCKED",
+    "exact_matches": 0,
+    "mismatched_metadata": 0,
+    "interior_unmatched": null
+  },
+  "image_tf": {
+    "status": "BLOCKED",
+    "checked": 0,
+    "failures": []
+  },
+  "scan_tf": {
+    "status": "BLOCKED",
+    "checked": 0,
+    "failures": []
+  },
+  "imu_tf": {
+    "status": "BLOCKED",
+    "checked": 0,
+    "failures": []
+  },
+  "clock": {
+    "status": "BLOCKED",
+    "publishers": 0,
+    "observed": 0,
+    "advancing": false
+  },
+  "tf_authorities": {
+    "status": "BLOCKED",
+    "duplicates": [],
+    "observed": {},
+    "note": "Observed direct child authorities. Confirm configured intermediate and odometry owners with Member A."
+  }
+}

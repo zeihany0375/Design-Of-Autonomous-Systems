@@ -1,0 +1,2 @@
+Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39 | Python 3.12.3 | OpenCV 4.13.0 | NumPy 1.26.4 | OpenCV threads 24
+Launch plan: Cyclone DDS, domain 91, SUBNET, OPENBLAS_NUM_THREADS=1.

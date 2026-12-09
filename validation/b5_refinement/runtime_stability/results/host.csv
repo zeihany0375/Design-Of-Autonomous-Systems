@@ -1,0 +1,7 @@
+probe,os,kernel,python,affinity_cpus,filesystem_free_bytes,network_ok,memory,load,blocked_before,blocked_after,middleware,ros_distribution,interfaces,default_ipv4_route
+postflight,Ubuntu 24.04.4 LTS,6.18.33.2-microsoft-standard-WSL2,3.12.3,24,969905102848,True,"{'MemTotal': '7976644 kB', 'MemAvailable': '6287392 kB', 'SwapTotal': '2097152 kB', 'SwapFree': '2097152 kB'}","[3.29736328125, 2.587890625, 1.8232421875]",0,0,"ros-jazzy-cyclonedds	0.10.5-1noble.20260225.142613
+ros-jazzy-rmw-cyclonedds-cpp	2.2.4-1noble.20261105.063358",jazzy,lo eth0 eth1 eth2 loopback0 eth3,True
+preflight,Ubuntu 24.04.4 LTS,6.18.33.2-microsoft-standard-WSL2,3.12.3,24,970018881536,True,"{'MemTotal': '7976644 kB', 'MemAvailable': '6338208 kB', 'SwapTotal': '2097152 kB', 'SwapFree': '2097152 kB'}","[0.701171875, 0.59716796875, 0.83984375]",0,0,"ros-jazzy-cyclonedds	0.10.5-1noble.20260225.142613
+ros-jazzy-rmw-cyclonedds-cpp	2.2.4-1noble.20261105.063358",jazzy,lo eth0 eth1 eth2 loopback0 eth3,True
+qualification,Ubuntu 24.04.4 LTS,6.18.33.2-microsoft-standard-WSL2,3.12.3,24,969904787456,True,"{'MemTotal': '7976644 kB', 'MemAvailable': '6318944 kB', 'SwapTotal': '2097152 kB', 'SwapFree': '2097152 kB'}","[2.54296875, 2.4609375, 1.80078125]",0,0,"ros-jazzy-cyclonedds	0.10.5-1noble.20260225.142613
+ros-jazzy-rmw-cyclonedds-cpp	2.2.4-1noble.20261105.063358",jazzy,lo eth0 eth1 eth2 loopback0 eth3,True

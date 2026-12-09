@@ -23,7 +23,7 @@ The launch accepts `world:=empty`, `world:=task1` and `world:=task2`. Use `headl
 
 ## Same-host perception check
 
-Build the separate navigation checkout at `653afcd56160c73a37d0685c803d7ba2e9dfe065` using the [Member A handover](https://github.com/zeihany0375/Design-Of-Autonomous-Systems/blob/f264a7095f2f18287b197afac763ed7651565c4e/docs/MEMBER_A_HANDOVER.md#3-quick-start).
+Build the three packages using the [combined workspace instructions](../README.md#build-the-workspace).
 
 For the WSL environment used here, put these settings in both terminals before launching any nodes. Use `LOCALHOST` for processes on the same host.
 
@@ -33,7 +33,7 @@ export FASTDDS_BUILTIN_TRANSPORTS='LARGE_DATA?max_msg_size=1MB&sockets_size=4MB&
 export OPENBLAS_NUM_THREADS=1
 ```
 
-From the sourced simulation checkout, use the monochrome profile for the Fast DDS check. The standard launch defaults to RGB. The monochrome profile keeps the 640 ? 480 resolution, 30 Hz simulation target and camera intrinsics.
+From the sourced simulation checkout, use the monochrome profile for the Fast DDS check. The standard launch defaults to RGB. The monochrome profile keeps the 640 × 480 resolution, 30 Hz simulation target and camera intrinsics.
 
 ```bash
 description_share="$(ros2 pkg prefix --share mct443s_description)"
@@ -41,7 +41,7 @@ ros2 launch mct443s_simulation simulation.launch.py world:=task2 \
   camera_config:="$description_share/config/camera_mono.yaml"
 ```
 
-In the navigation terminal, source the simulation install followed by the separate navigation install. Run the handover checker from the navigation checkout while the simulation is running.
+In the navigation terminal, source Jazzy and `install/setup.bash` from the combined checkout. Run the handover checker from that checkout while the simulation is running.
 
 ```bash
 timeout -s INT -k 3s 20s /usr/bin/python3 -B validation/integration/check_inputs.py \
@@ -56,7 +56,7 @@ ros2 launch mct443s_navigation perception_estimation.launch.py \
   obstacle_info_topic:=/perception/dev/obstacle_info
 ```
 
-Keep the robot stationary until `/perception/diagnostics` reports `VALID`. A world restart resets the simulation epoch. Restart the navigation nodes for a new run and repeat the stationary calibration. If M2 reports loss of local pose continuity with the robot stationary and streams settled, use the [handover reset procedure](https://github.com/zeihany0375/Design-Of-Autonomous-Systems/blob/f264a7095f2f18287b197afac763ed7651565c4e/docs/MEMBER_A_HANDOVER.md#14-startup-and-reset).
+Keep the robot stationary until `/perception/diagnostics` reports `VALID`. A world restart resets the simulation epoch. Restart the navigation nodes for a new run and repeat the stationary calibration. If M2 reports loss of local pose continuity with the robot stationary and streams settled, use the [handover reset procedure](MEMBER_A_HANDOVER.md#14-startup-and-reset).
 
 ## Simulator interfaces
 
@@ -69,19 +69,19 @@ Rates are based on simulation timestamps. Wall-clock delivery depends on the hos
 | `/scan` | `sensor_msgs/msg/LaserScan` | `LiDAR_Link` | 10 Hz |
 | `/imu/data` | `sensor_msgs/msg/Imu` | `IMU_Link` | 100 Hz |
 | `/joint_states` | `sensor_msgs/msg/JointState` | Empty header frame; wheel names identify the joints | 50 Hz |
-| `/clock` | `rosgraph_msgs/msg/Clock` | ? | Gazebo clock |
+| `/clock` | `rosgraph_msgs/msg/Clock` | — | Gazebo clock |
 | `/cmd_vel` | `geometry_msgs/msg/Twist` | Body velocity | Controller-defined |
 
-- The camera publishes matching image and calibration stamps at acquisition. At 640 ? 480, the simulated focal lengths are 554.26 px and the principal point is (320, 240) px. The optical transform follows right, down, forward.
-- The scan has 450 rays spaced 0.8? apart, starts at ??, and covers 0.02?12 m. Gazebo uses positive infinity for rays without a return. A scan is a single snapshot with zero time increment and a 0.10 s nominal scan period at the default update rate.
-- The IMU publishes m/s? and rad/s in `IMU_Link`. The resting Z acceleration is about 9.8 m/s?. The orientation-unavailable flag is `orientation_covariance[0] = -1`.
+- The camera publishes matching image and calibration stamps at acquisition. At 640 × 480, the simulated focal lengths are 554.26 px and the principal point is (320, 240) px. The optical transform follows right, down, forward.
+- The scan has 450 rays spaced 0.8° apart, starts at −π, and covers 0.02–12 m. Gazebo uses positive infinity for rays without a return. A scan is a single snapshot with zero time increment and a 0.10 s nominal scan period at the default update rate.
+- The IMU publishes m/s² and rad/s in `IMU_Link`. The resting Z acceleration is about 9.8 m/s². The orientation-unavailable flag is `orientation_covariance[0] = -1`.
 - Both `Left_Wheel_Joint` and `Right_Wheel_Joint` increase during simulated forward motion. Wheel radius is 0.034 m and separation is 0.1885 m.
 
 ## TF and odometry ownership
 
-The simulator's `robot_state_publisher` publishes the transform tree rooted at `base_footprint`. Its fixed edges include `base_footprint ? base_link`, `base_link ? Camera_Link ? camera_optical_frame`, `base_link ? LiDAR_Link` and `base_link ? IMU_Link`. The wheel transforms are published on `/tf`.
+The simulator's `robot_state_publisher` publishes the transform tree rooted at `base_footprint`. Its fixed edges include `base_footprint → base_link`, `base_link → Camera_Link → camera_optical_frame`, `base_link → LiDAR_Link` and `base_link → IMU_Link`. The wheel transforms are published on `/tf`.
 
-The integration launch command assigns `/odom` and `odom ? base_footprint` to M2. The configuration puts the estimator origin at the axle, uses positive forward signs for both encoders, and expresses the lane projection floor and obstacle footprint in `base_footprint`. Gazebo's pose stream `/world/task2/pose/info` is available on Gazebo Transport for independent validation. The ROS bridge routes the command velocity, clock and sensor streams. It has no odometry or ground-truth bridge.
+The integration launch command assigns `/odom` and `odom → base_footprint` to M2. The configuration puts the estimator origin at the axle, uses positive forward signs for both encoders, and expresses the lane projection floor and obstacle footprint in `base_footprint`. Gazebo's pose stream `/world/task2/pose/info` is available on Gazebo Transport for independent validation. The ROS bridge routes the command velocity, clock and sensor streams. It has no odometry or ground-truth bridge.
 
 ## Same-host validation
 
