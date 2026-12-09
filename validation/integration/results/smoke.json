@@ -1,0 +1,83 @@
+{
+  "parameters_sim": {
+    "obstacle_detection": true,
+    "state_estimation": true,
+    "lane_detection": true
+  },
+  "nodes": true,
+  "remapped_inputs": true,
+  "ground_truth_isolated": true,
+  "old_outputs_absent": true,
+  "dynamic_tf_publishers": [
+    "/b6p_smoke/state_estimation"
+  ],
+  "static_tf_publishers": [
+    "/b5_demo/feed_optical"
+  ],
+  "outputs": {
+    "diagnostics": 314,
+    "odom": 548,
+    "markers": 111,
+    "obstacle": 111,
+    "lane": 331,
+    "overlay": 329
+  },
+  "validated_outputs": {
+    "diagnostics": 181,
+    "obstacle": 110,
+    "lane": 329
+  },
+  "odom_tf_pairs": 548,
+  "dynamic_observed_gids": 0,
+  "sensor_tf": [
+    [
+      "b5_demo/base_link",
+      "b5_demo/camera_optical"
+    ],
+    [
+      "b5_demo/base_link",
+      "b5_demo/imu"
+    ],
+    [
+      "b5_demo/base_link",
+      "b5_demo/lidar"
+    ]
+  ],
+  "checker_exit": 2,
+  "input_checks": {
+    "image": "PASS",
+    "camera_info": "PASS",
+    "scan": "PASS",
+    "joint": "PASS",
+    "imu": "PASS",
+    "camera_pairing": "PASS",
+    "image_tf": "PASS",
+    "scan_tf": "PASS",
+    "imu_tf": "PASS",
+    "clock": "PASS",
+    "tf_authorities": "BLOCKED"
+  },
+  "simulation_shutdown": {
+    "forced": false,
+    "exit_codes": [
+      0,
+      0,
+      0,
+      0,
+      2
+    ]
+  },
+  "parameters_wall": {
+    "state_estimation": true,
+    "obstacle_detection": true,
+    "lane_detection": true
+  },
+  "disabled_publications": true,
+  "wall_shutdown": {
+    "forced": false,
+    "exit_codes": [
+      0
+    ]
+  },
+  "pass": true
+}

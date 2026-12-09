@@ -1,0 +1,79 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Global Options:
+    Fixed Frame: odom
+    Background Color: 38; 42; 49
+    Frame Rate: 30
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Ground grid
+      Enabled: true
+      Plane Cell Count: 24
+      Cell Size: 0.5
+    - Class: rviz_default_plugins/TF
+      Name: Estimated and sensor frames
+      Enabled: true
+      Show Names: true
+    - Class: rviz_default_plugins/LaserScan
+      Name: LiDAR samples
+      Enabled: true
+      Style: Points
+      Size (Pixels): 3
+      Topic:
+        Value: /scan
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+    - Class: rviz_default_plugins/Image
+      Name: Lane detector overlay
+      Enabled: true
+      Topic:
+        Value: /perception/debug/lane
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+    - Class: rviz_default_plugins/Image
+      Name: Raw camera image
+      Enabled: false
+      Topic:
+        Value: /camera/image_raw
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Footprint, corridor and obstacle evidence
+      Enabled: true
+      Topic:
+        Value: /perception/debug/obstacles
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/Path
+      Name: Estimated path
+      Enabled: false
+      Color: 40; 214; 171
+      Line Style: Lines
+      Topic:
+        Value: /perception/estimated_path
+    - Class: rviz_default_plugins/Path
+      Name: Independent reference path
+      Enabled: false
+      Color: 255; 170; 60
+      Line Style: Lines
+      Topic:
+        Value: /evaluation/reference_path
+    - Class: rviz_default_plugins/Odometry
+      Name: Estimated odometry
+      Enabled: true
+      Topic:
+        Value: /odom
+      Keep: 1
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Name: Odometry relative
+      Scale: 55
+      X: 2
+      Y: 0
+Window Geometry:
+  Width: 1300
+  Height: 850

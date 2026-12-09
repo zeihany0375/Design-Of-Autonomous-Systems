@@ -1,0 +1,5 @@
+case,shape_index,physical_clearance_m,isolated_surface_rays,visible_surface_rays,visible_corridor_rays,fully_occluded
+occluded,0,0.7999999999999999,7,7,7,False
+occluded,1,1.79,5,0,0,True
+touch,0,0.9500000000000001,14,14,0,False
+intrusion,0,0.8838562172233854,13,13,2,False

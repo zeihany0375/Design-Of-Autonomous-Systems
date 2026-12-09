@@ -7,6 +7,8 @@ Course project workspace for designing, simulating, and testing an autonomous gr
 
 The simulation branch includes the robot description, both Gazebo worlds, sensor bridges and live autonomous course tests.
 
+[Simulation integration — Member A handover](docs/MEMBER_A_HANDOVER.md)
+
 ## Repository layout
 
 | Path | Purpose |
@@ -31,8 +33,6 @@ source install/setup.bash
 ```
 
 For the live autonomous courses, follow the [Gazebo course guide](docs/live-gazebo-courses.md), including the reviewed navigation checkout.
-
-The [simulation integration plan](docs/simulation-plan.md) records the proposed Gazebo baseline, ROS topic directions, and first integration checks.
 
 ## Submission
 
