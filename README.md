@@ -5,7 +5,7 @@ Course project workspace for designing, simulating, and testing an autonomous gr
 - **Task 1** follows the center of a 10 m straight lane that is 40 cm wide.
 - **Task 2** starts in the right lane of a 10 m two-lane course. The robot detects the right-lane obstacle at 4 m and moves left, then detects the left-lane obstacle at 8 m and returns right. Live sensor detections trigger the lane changes.
 
-This repository is a starter scaffold. The ROS 2 package metadata and layout are in place. The team will add the robot model, worlds, drivers, navigation nodes, and executable launch files.
+The simulation branch includes the robot description, both Gazebo worlds, sensor bridges and live autonomous course tests.
 
 ## Repository layout
 
@@ -31,7 +31,7 @@ colcon build --base-paths src
 source install/setup.bash
 ```
 
-The package list should contain the five names in the table. Once the team adds runtime dependencies, record the tested ROS 2 and simulator versions here, then add their installation and launch commands. See the [bringup plan](src/mct443s_bringup/launch/README.md) for the intended simulation and hardware entry points.
+The package list should contain the five names in the table. For the live autonomous courses, follow the [Gazebo course guide](docs/live-gazebo-courses.md), including the reviewed navigation checkout.
 
 The [simulation integration plan](docs/simulation-plan.md) records the proposed Gazebo baseline, ROS topic directions, and first integration checks.
 

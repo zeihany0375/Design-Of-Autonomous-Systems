@@ -2,7 +2,9 @@
 
 The Gazebo Harmonic simulation for ROS 2 Jazzy lives in `mct443s_description` and `mct443s_simulation`. The description uses the chassis and drive-wheel meshes from the repository's CAD export. The simulation package contains both task worlds, the Gazebo launch, and ROS bridge settings.
 
-## Build and launch
+See [Run the live Gazebo courses](live-gazebo-courses.md) for the integrated workspace and autonomous runs.
+
+## Standalone simulator
 
 From this checkout's root, build the two simulation packages.
 
@@ -87,4 +89,4 @@ A short Task 2 run on ROS 2 Jazzy and Gazebo Harmonic used Fast DDS on domain 91
 
 M2 calibrated and reported `VALID`. Lane detection reported both right-lane boundaries. The obstacle detector reported the first box as blocked at 3.69 m of clearance from the front of its footprint. Both forward encoder deltas were +7.94 rad. Estimated forward displacement was 0.270 m versus 0.271 m from the Gazebo pose stream, and estimated positive yaw was 0.554 rad versus 0.553 rad from Gazebo. Loss of the simulated IMU stream produced the expected `DEGRADED` wheel fallback.
 
-The RGB profile retained matching camera stamps at the Gazebo source, while the Fast DDS checker observed missing image deliveries. Two startup trials did not reach the integration readiness criteria. One recorded lost M2 pose continuity before the successful run. These short checks qualify the described same-host configuration. Sustained DDS delivery, distributed discovery, repeatable startup and autonomous course execution require separate validation.
+The RGB profile retained matching camera stamps at the Gazebo source, while the Fast DDS checker observed missing image deliveries. Two startup trials did not reach the integration readiness criteria. One recorded lost M2 pose continuity before the successful run. These short checks qualify the described same-host configuration. These sensor checks preceded the autonomous runs described in the [live course guide](live-gazebo-courses.md).
