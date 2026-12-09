@@ -1,8 +1,5 @@
 # Simulation worlds
 
-Add one simulator world per task. The suggested names for Gazebo are `task1_lane_following.sdf` and `task2_obstacle_avoidance.sdf`.
-
-- Task 1 has one straight 10 m by 40 cm lane.
-- Task 2 has two straight 10 m by 40 cm lanes, with a right-lane start, a right-lane obstacle at 4 m, and a left-lane obstacle at 8 m.
-
-Use camera-visible black boundaries. Keep the reference obstacle positions in the world or scenario setup.
+- `empty.sdf` provides the flat plane for robot and sensor checks.
+- `task1.sdf` provides a single straight 10 m ? 0.40 m lane centered on the Gazebo plane. The robot starts facing +x at x = ?5 m, y = 0.
+- `task2.sdf` provides two 10 m ? 0.40 m lanes on a centered peach floor, with boxes at 4 m in the right lane and 8 m in the left lane. The launcher spawns the car at the start of the right lane, facing the finish.

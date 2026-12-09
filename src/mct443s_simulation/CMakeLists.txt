@@ -8,4 +8,15 @@ install(
   DESTINATION share/${PROJECT_NAME}
 )
 
+install(
+  PROGRAMS scripts/sensor_measurements.py
+  DESTINATION lib/${PROJECT_NAME}
+  RENAME sensor_measurements
+)
+
+install(
+  PROGRAMS scripts/task1_lane_test.py scripts/task2_lane_test.py
+  DESTINATION lib/${PROJECT_NAME}
+)
+
 ament_package()

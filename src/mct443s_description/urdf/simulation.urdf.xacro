@@ -1,0 +1,105 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="URDF_Files_Autonomous">
+  <xacro:include filename="URDF_Files_Autonomous.urdf" />
+
+  <!-- Match the URDF colors explicitly because SDFormat brightens implicit URDF materials. -->
+  <xacro:property name="body_color" value="0.529411765 0.815686275 0.992156863 1" />
+  <xacro:property name="wheel_color" value="0.180392157 0.227450980 0.619607843 1" />
+  <xacro:macro name="gazebo_visual_color" params="link rgba">
+    <gazebo reference="${link}">
+      <visual>
+        <material>
+          <ambient>${rgba}</ambient>
+          <diffuse>${rgba}</diffuse>
+        </material>
+      </visual>
+    </gazebo>
+  </xacro:macro>
+  <xacro:gazebo_visual_color link="base_link" rgba="${body_color}" />
+  <xacro:gazebo_visual_color link="Left_Wheel_Link" rgba="${wheel_color}" />
+  <xacro:gazebo_visual_color link="Right_Wheel_Link" rgba="${wheel_color}" />
+  <xacro:gazebo_visual_color link="Castor_Wheel_Link" rgba="${wheel_color}" />
+
+  <!-- Low tangential friction approximates a freely rolling ball caster. -->
+  <gazebo reference="Castor_Wheel_Link">
+    <mu1>0.02</mu1>
+    <mu2>0.02</mu2>
+  </gazebo>
+
+  <xacro:arg name="camera_config" default="$(find mct443s_description)/config/camera.yaml" />
+  <xacro:property name="camera_config_file" value="$(arg camera_config)" />
+  <xacro:property name="camera" value="${xacro.load_yaml(camera_config_file)}" />
+  <xacro:property name="horizontal_fov" value="${camera.horizontal_fov_deg * pi / 180.0}" />
+  <xacro:property name="focal_length" value="${camera.width / (2.0 * tan(horizontal_fov / 2.0))}" />
+  <xacro:arg name="lidar_config" default="$(find mct443s_description)/config/lidar.yaml" />
+  <xacro:property name="lidar_config_file" value="$(arg lidar_config)" />
+  <xacro:property name="lidar" value="${xacro.load_yaml(lidar_config_file)}" />
+  <xacro:property name="lidar_fov" value="${lidar.horizontal_fov_deg * pi / 180.0}" />
+  <!-- Gazebo includes both endpoints. For a full scan, omit the duplicate ray at +pi. -->
+  <xacro:property name="lidar_end_offset"
+                  value="${lidar_fov / lidar.samples if lidar.horizontal_fov_deg == 360.0 else 0.0}" />
+  <xacro:arg name="imu_config" default="$(find mct443s_description)/config/imu.yaml" />
+  <xacro:property name="imu_config_file" value="$(arg imu_config)" />
+  <xacro:property name="imu" value="${xacro.load_yaml(imu_config_file)}" />
+
+  <gazebo reference="Camera_Link">
+    <sensor name="front_camera" type="camera">
+      <topic>/mct443s/camera/image_raw</topic>
+      <update_rate>${camera.update_rate_hz}</update_rate>
+      <camera>
+        <camera_info_topic>/mct443s/camera/camera_info</camera_info_topic>
+        <optical_frame_id>camera_optical_frame</optical_frame_id>
+        <horizontal_fov>${horizontal_fov}</horizontal_fov>
+        <image>
+          <width>${camera.width}</width>
+          <height>${camera.height}</height>
+          <format>${camera.get('pixel_format', 'R8G8B8')}</format>
+        </image>
+        <clip>
+          <near>0.05</near>
+          <far>15.0</far>
+        </clip>
+        <lens>
+          <intrinsics>
+            <fx>${focal_length}</fx>
+            <fy>${focal_length}</fy>
+            <cx>${camera.width / 2.0}</cx>
+            <cy>${camera.height / 2.0}</cy>
+            <s>0</s>
+          </intrinsics>
+        </lens>
+      </camera>
+    </sensor>
+  </gazebo>
+
+  <gazebo reference="LiDAR_Link">
+    <sensor name="ld06" type="gpu_lidar">
+      <topic>/mct443s/scan</topic>
+      <update_rate>${lidar.update_rate_hz}</update_rate>
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>${lidar.samples}</samples>
+            <resolution>1</resolution>
+            <min_angle>${-lidar_fov / 2.0}</min_angle>
+            <max_angle>${lidar_fov / 2.0 - lidar_end_offset}</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>${lidar.range_min_m}</min>
+          <max>${lidar.range_max_m}</max>
+        </range>
+      </lidar>
+    </sensor>
+  </gazebo>
+
+  <gazebo reference="IMU_Link">
+    <sensor name="bmi160" type="imu">
+      <topic>/mct443s/imu/raw</topic>
+      <update_rate>${imu.update_rate_hz}</update_rate>
+      <imu>
+        <enable_orientation>false</enable_orientation>
+      </imu>
+    </sensor>
+  </gazebo>
+</robot>
