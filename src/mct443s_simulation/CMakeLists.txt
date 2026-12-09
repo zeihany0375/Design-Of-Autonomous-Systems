@@ -19,4 +19,10 @@ install(
   DESTINATION lib/${PROJECT_NAME}
 )
 
+install(
+  PROGRAMS scripts/run_course.py
+  DESTINATION lib/${PROJECT_NAME}
+  RENAME run_course
+)
+
 ament_package()
