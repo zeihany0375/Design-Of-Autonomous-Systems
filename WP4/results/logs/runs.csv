@@ -1,0 +1,7 @@
+date,bag,task,label,measured_in,T_finish_s,ey_rms_mm,ey_peak_mm,epsi_peak_deg,tape_contacts,collisions,sat_time_s,I_peak_A,I_rms_A,speed_ratio_est_true
+2026-12-10 15:09,task1_run1,1,"cam 50 ms, official run 1",Gazebo,7.65,0.7372,2.079,0.7789,0,0,1.07,1.133,0.2796,0.9943
+2026-12-10 15:10,task1_run2,1,"cam 50 ms, official run 2",Gazebo,7.65,0.5654,1.305,0.3752,0,0,1.11,1.133,0.279,0.9942
+2026-12-10 15:11,task1_run3,1,"cam 50 ms, official run 3",Gazebo,7.65,0.7496,1.952,0.471,0,0,1.06,1.119,0.279,0.9942
+2026-12-10 15:12,task2_run1,2,"cam 50 ms, official run 1",Gazebo,7.72,3.548,10.43,0.6727,0,0,2.19,1.119,0.2813,0.9940
+2026-12-10 15:13,task2_run2,2,"cam 50 ms, official run 2",Gazebo,7.72,3.521,9.972,0.907,0,0,2.29,1.133,0.2814,0.9941
+2026-12-10 15:13,task2_run3,2,"cam 50 ms, official run 3",Gazebo,7.72,3.101,9.384,0.8291,0,0,2.11,1.133,0.2809,0.9943
