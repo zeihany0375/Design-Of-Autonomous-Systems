@@ -32,8 +32,8 @@ from offline_sim import METRIC_ROWS  # noqa: E402
 TOPICS = ["/control/debug", "/sim/ground_truth", "/sim/motor_currents", "/planning/path_segments"]
 
 
-def read_bag(bag: Path) -> dict[str, list]:
-    """All messages of TOPICS as (bag time [s], message), bag time = sim time."""
+def read_bag(bag: Path, topics: list[str] = TOPICS) -> dict[str, list]:
+    """All messages of the given topics as (bag time [s], message); in Gazebo bags bag time = sim time."""
     import rosbag2_py
     from rclpy.serialization import deserialize_message
     from rosidl_runtime_py.utilities import get_message
@@ -41,7 +41,7 @@ def read_bag(bag: Path) -> dict[str, list]:
     reader = rosbag2_py.SequentialReader()
     reader.open(rosbag2_py.StorageOptions(uri=str(bag)), rosbag2_py.ConverterOptions("", ""))
     types = {t.name: get_message(t.type) for t in reader.get_all_topics_and_types()}
-    data: dict[str, list] = {topic: [] for topic in TOPICS}
+    data: dict[str, list] = {topic: [] for topic in topics}
     while reader.has_next():
         topic, raw, stamp = reader.read_next()
         if topic in data:

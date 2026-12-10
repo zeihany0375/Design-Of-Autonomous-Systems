@@ -1,7 +1,7 @@
 # robot_params.yaml - physical robot, motor and LQR design values (WP04).
 #
 # This is the ONE file to edit when the real robot is measured (see WP4/docs/hardware_kit.md).
-# After editing, regenerate the gains with:   ros2 run amr_control generate_gains
+# After editing, regenerate the gains with:   ros2 run amr_control generate_gains.py
 # Both gain generators (Python tools/generate_gains.py and MATLAB wp04_generateGains.m) read this file.
 # Format: flat "key: value  # meaning [unit], source". Use null for "not measured yet".
 
