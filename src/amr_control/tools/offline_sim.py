@@ -63,8 +63,9 @@ def lidar_detect(X: np.ndarray, estimate: np.ndarray, course, rule: LaneChangeRu
 
 def simulate(task: int, cam_delay: float = 0.05, cam_rate: float = 30.0, enc_delay: float = 0.01,
              act_delay: float = 0.01, y0: float = 0.0, psi0: float = 0.0, t_max: float = 30.0,
-             config_dir: Path | None = None) -> tuple[np.ndarray, dict]:
-    """One run. Returns the per-step log (rows as LOG_COLUMNS) and the metrics dict."""
+             config_dir: Path | None = None, return_path: bool = False):
+    """One run. Returns the per-step log (rows as LOG_COLUMNS) and the metrics dict
+    (and the final path the controller followed when return_path is True)."""
     course = course_for_task(task)
     core, P = load_core(config_dir, lane_centres=course.lanes, actuation_delay=act_delay)
     core.set_path(course.initial_segments())
@@ -134,7 +135,7 @@ def simulate(task: int, cam_delay: float = 0.05, cam_rate: float = 30.0, enc_del
     log = np.array(rows)
     metrics = run_metrics(log[:, 0], log[:, 1:4], log[:, 11], log[:, 12], log[:, 21] > 0.5, log[:, 22:24],
                           T_finish, P.Ts, course)
-    return log, metrics
+    return (log, metrics, core.path) if return_path else (log, metrics)
 
 
 METRIC_ROWS = [  # (key, label, unit, format)
