@@ -1,0 +1,12 @@
+# WP04 local ignores (the team's root .gitignore is not edited).
+# Archives and MATLAB data files are large binaries: keep them out of git.
+*.zip
+*.mat
+*.slxc
+slprj/
+# Build output
+build/
+install/
+log/
+__pycache__/
+*.py[cod]
