@@ -8,6 +8,7 @@ outputs motor voltages. **Status:** done and tested in MATLAB, Simulink, offline
 
 ## Start here
 
+0. [STEPS.md](STEPS.md): copy-paste commands to build, test and run everything, and where results are saved.
 1. [results/RESULTS.md](results/RESULTS.md): what was measured, in one table.
 2. [docs/control_design.md](docs/control_design.md): how the controller works and why (report chapter).
 3. [../src/amr_control/README.md](../src/amr_control/README.md): build and run the ROS 2 package.
@@ -18,6 +19,8 @@ outputs motor voltages. **Status:** done and tested in MATLAB, Simulink, offline
 
 | Path | What it is |
 |---|---|
+| [STEPS.md](STEPS.md) | copy-paste run and test steps, results locations, which files are the controller |
+| [run/](run/) | one script per test step (build/test, offline, Gazebo watch, Gazebo record + score, robot score) |
 | [WP04_PLAN.md](WP04_PLAN.md) | the approved plan, ticked off, with the environment check, assumptions and findings |
 | [WP04_INTERFACES.md](WP04_INTERFACES.md) | topic table, `/control/debug` layout, frames, timing, requests to other work packages |
 | [docs/control_design.md](docs/control_design.md) | report chapter: model, LQR, scheduling, feed-forward, latency compensation, limits, results |
@@ -25,6 +28,7 @@ outputs motor voltages. **Status:** done and tested in MATLAB, Simulink, offline
 | [results/RESULTS.md](results/RESULTS.md) | summary table, test groups, plot index |
 | [results/plots/](results/plots/) | all figures (PNG, 150 dpi) |
 | [results/logs/](results/logs/) | CSV logs with units in the column names |
+| `results/bags/` | recorded runs (ros2 bags), made by `run/4_gazebo_record.sh`, not in git |
 | [matlab/](matlab/) | MATLAB reference (table below) |
 | [.gitignore](.gitignore) | keeps archives, `.mat` files, Simulink caches and build output out of git |
 | `WP04_Simple/`, `WP02_Modeling/` | earlier controller studies and the WP02 model. Local reference only, not in git (large meshes) |

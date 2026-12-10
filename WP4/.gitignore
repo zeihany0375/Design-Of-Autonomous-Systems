@@ -11,3 +11,5 @@ log/
 __pycache__/
 *.py[cod]
 AMR_C1.slx
+# Recorded ros2 bags (large binary files): kept locally, never committed.
+results/bags/
