@@ -1,0 +1,2 @@
+# Shell scripts run in WSL bash: always LF line endings, also on a Windows checkout.
+*.sh text eol=lf

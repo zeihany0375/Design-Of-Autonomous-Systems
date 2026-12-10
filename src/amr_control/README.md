@@ -9,6 +9,8 @@ course tasks in 7.6–7.8 s with no tape contact
 
 ## Quick start (Gazebo, 3 commands)
 
+For step-by-step test scripts and where results are saved, see [WP4/STEPS.md](../../WP4/STEPS.md).
+
 ```
 cd ~/wp04_ws && colcon build --symlink-install --packages-select amr_control mct443s_description mct443s_simulation
 source install/setup.bash
