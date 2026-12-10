@@ -4,7 +4,8 @@
 * ``plot_run(...)``: 6-panel figure of one run (track with tapes and obstacles, e_y, e_psi, v vs v_ref,
   voltages, currents). Used by analyze_run.py (Gazebo) and by this script (offline Python).
 * ``python tools/make_plots.py``: regenerates the offline plots: both tasks, the MATLAB-vs-Python
-  overlay (needs test/data/ref_closed_loop_task*.csv from wp04_dumpReference.m) and the latency sweep.
+  overlay (needs test/data/ref_closed_loop_task*.csv from wp04_dumpReference.m), the latency sweep, and
+  the ControllerTest.m and Simulink figures (CSV written by MATLAB, which cannot export figures in batch mode).
 All PNGs are 150 dpi with titles, labelled axes with units, legends and grids.
 """
 
@@ -109,6 +110,7 @@ def offline_plots() -> None:
             overlay(task, log, np.loadtxt(ref_file, delimiter=",", skiprows=1))
     latency_sweep()
     controllertest_plots()
+    simulink_plots()
 
 
 def controllertest_plots() -> None:
@@ -126,6 +128,33 @@ def controllertest_plots() -> None:
         plot_run(run, course_for_task(task), f"Original ControllerTest.m, task {task}, gear 1:10.65 "
                  f"(own motor data, no added mass, no delays): T = {finish:.2f} s", RESULTS / "plots" /
                  f"controllertest_task{task}.png")
+
+
+def simulink_plots() -> None:
+    """Figures of the Simulink model AMR_C1 runs (CSV from WP4/matlab/wp04_runSimulink.m)."""
+    for task in (1, 2):
+        file = RESULTS / "logs" / f"simulink_task{task}.csv"
+        if not file.is_file():
+            print(f"{file.name} missing: run wp04_runSimulink in MATLAB first (plot skipped).")
+            continue
+        r = np.loadtxt(file, delimiter=",", skiprows=1)
+        fig, axes = plt.subplots(3, 1, figsize=(10, 8))
+        draw_course(axes[0], course_for_task(task))
+        axes[0].plot(r[:, 1], r[:, 2], "-", color=COLOURS["robot"], label="robot (true)")
+        axes[0].set(xlim=(-0.2, 11), ylim=(-0.5, 0.5), xlabel="x [m]", ylabel="y [m]", title="Track")
+        axes[1].plot(r[:, 0], r[:, 8] * 1e3, "-", color=COLOURS["robot"], label="e_y seen by the controller")
+        axes[1].set(xlabel="t [s]", ylabel="e_y [mm]", title="Lateral error (estimated pose)")
+        axes[2].plot(r[:, 0], r[:, 6], color=COLOURS["right"], label="V_R (right)")
+        axes[2].plot(r[:, 0], r[:, 7], color=COLOURS["left"], label="V_L (left)")
+        axes[2].set(xlabel="t [s]", ylabel="motor voltage [V]", title="Motor voltages")
+        for a in axes:
+            handles, labels = a.get_legend_handles_labels()
+            unique = dict(zip(labels, handles))
+            a.legend(unique.values(), unique.keys(), loc="upper right", ncol=4)
+        fig.suptitle(f"Simulink model AMR_C1, task {task} (identical to wp04_sim: max |dU| < 1e-4 V)", fontsize=12)
+        fig.tight_layout()
+        fig.savefig(RESULTS / "plots" / f"simulink_task{task}.png", dpi=150)
+        plt.close(fig)
 
 
 def overlay(task: int, python_log: np.ndarray, matlab_log: np.ndarray) -> None:

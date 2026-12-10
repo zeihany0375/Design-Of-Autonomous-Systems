@@ -10,3 +10,4 @@ install/
 log/
 __pycache__/
 *.py[cod]
+AMR_C1.slx
