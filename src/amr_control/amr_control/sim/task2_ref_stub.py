@@ -67,8 +67,9 @@ def nearest_in_lane(points_track: np.ndarray, rule: LaneChangeRule, x_lidar: flo
     L = rule.course.lidar
     ahead = points_track[:, 0] > max(x_lidar, rule.last_x + NEW_OBSTACLE_GAP)
     in_lane = np.abs(points_track[:, 1] - rule.target) < L["corridor"]
-    near = np.hypot(points_track[:, 0] - x_lidar, 0) <= L["range"]
-    hits = points_track[ahead & in_lane & near]
+    near = points_track[:, 0] - x_lidar <= L["range"]
+    on_course = points_track[:, 0] <= rule.course.stop_x  # walls and objects past the track end are ignored
+    hits = points_track[ahead & in_lane & near & on_course]
     if len(hits) == 0:
         return None
     front = hits[np.argmin(hits[:, 0])]
@@ -78,6 +79,7 @@ def nearest_in_lane(points_track: np.ndarray, rule: LaneChangeRule, x_lidar: flo
 def main() -> None:
     """ROS 2 node wrapper (imports rclpy here so the rule stays usable without ROS)."""
     import rclpy
+    import rclpy.executors
     from rclpy.node import Node
     from rclpy.qos import qos_profile_sensor_data
     from sensor_msgs.msg import LaserScan
@@ -133,7 +135,7 @@ def main() -> None:
     node = Task2RefStub()
     try:
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, rclpy.executors.ExternalShutdownException):
         pass
     finally:
         node.destroy_node()

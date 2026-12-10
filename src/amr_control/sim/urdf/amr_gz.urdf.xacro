@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!-- amr_gz.urdf.xacro - SIMULATION ONLY (WP04).
+     Wraps the team robot (mct443s_description/urdf/simulation.urdf.xacro: URDF, DiffDrive on
+     /mct443s/cmd_vel, joint states, camera, LiDAR, IMU) and adds one Gazebo system:
+     OdometryPublisher = true pose of the axle centre on /mct443s/ground_truth.
+     The ground truth feeds only the fake lane sensor and the run analysis, never the controller. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="URDF_Files_Autonomous">
+  <xacro:include filename="$(find mct443s_description)/urdf/simulation.urdf.xacro" />
+  <gazebo>
+    <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+      <odom_topic>/mct443s/ground_truth</odom_topic>
+      <odom_frame>world</odom_frame>
+      <robot_base_frame>base_footprint</robot_base_frame>
+      <odom_publish_frequency>100</odom_publish_frequency>
+      <dimensions>2</dimensions>
+    </plugin>
+  </gazebo>
+</robot>

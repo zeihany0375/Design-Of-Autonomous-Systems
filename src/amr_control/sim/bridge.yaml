@@ -1,0 +1,7 @@
+# bridge.yaml - WP04 extra Gazebo <-> ROS topics (simulation only). The team bridge
+# (mct443s_simulation/config/bridge.yaml) already carries /cmd_vel, /clock, /joint_states, camera, LiDAR, IMU.
+- ros_topic_name: /sim/ground_truth        # true axle-centre pose, Gazebo world frame [m, rad]
+  gz_topic_name: /mct443s/ground_truth
+  ros_type_name: nav_msgs/msg/Odometry
+  gz_type_name: gz.msgs.Odometry
+  direction: GZ_TO_ROS
