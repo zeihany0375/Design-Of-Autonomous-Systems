@@ -62,6 +62,7 @@
     max_interval: 0.1
     wheel_sigma_m: 0.00015
     ticks: 0
+    motion_noise_per_m: 0.0
     method: M2
     alpha: 0.7
     calibration_s: 2.0

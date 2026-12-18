@@ -25,7 +25,50 @@ The adapter rotates gyro and specific force into the body frame using source-tim
 
 In the filters, P describes state uncertainty, Q adds time-scaled random-walk uncertainty and R describes measurement uncertainty. Kalman correction uses residual `ν = z−Hx`, `S = HPHᵀ+R`, gain `K = PHᵀS⁻¹` and the Joseph covariance update `(I−KH)P(I−KH)ᵀ+KRKᵀ`. For [ω, bias], H has rows [1,0] and [1,1], giving rank two only while both measurements are informative. Large disagreement inflates both angular measurement variances by a bounded factor. This protects the bias update from some disturbances without proving which source is reliable.
 
-Encoder covariance starts from travel noise floors plus the difference of two quantization errors (step²/6) and transforms into distance and yaw covariance. Gyro covariance is rotated and integrated using trapezoidal weights, with a 0.01 rad/s standard-deviation fallback for unspecified covariance and a calibration-based white-noise floor. Bias uncertainty uses the stationary sample statistics and a floor. Arc and base-offset Jacobians propagate pose covariance, and the rigid-body twist Jacobian propagates the lateral velocity and its correlations. Covariance reflects the modelled disturbances and initial local origin. Effective calibration errors, sustained slip, correlated quantization and hardware vibration can make it too optimistic. Initial global pose, absolute heading and common-mode wheel slip are unobservable.
+Gyro covariance is rotated and integrated using trapezoidal weights, with a 0.01 rad/s standard-deviation fallback for unspecified covariance and a calibration-based white-noise floor. Bias uncertainty uses the stationary sample statistics and a floor. Arc and base-offset Jacobians propagate pose covariance, and the rigid-body twist Jacobian propagates the lateral velocity and its correlations. Initial global pose, absolute heading and common-mode wheel slip are unobservable.
+
+### Distance-dependent wheel uncertainty
+
+The baseline per-wheel displacement variance combines the existing fixed floor and a quantization term for the difference of two encoder positions. For wheel radius `r_i` and effective counts per wheel revolution `ticks`, the quantization variance is `(2π r_i / ticks)² / 6` when `ticks > 0`, and zero otherwise. The distance-dependent model uses the same signed wheel distances as the deterministic motion model.
+
+```text
+variance_i = wheel_sigma_m² + quantization_variance_i + motion_noise_per_m × |d_i|
+Σ_wheel = diag(variance_L, variance_R)
+Q_u = J Σ_wheel Jᵀ,  J = [[1/2, 1/2], [−1/track, 1/track]]
+```
+
+`wheel_sigma_m` and `d_i` are in metres. `motion_noise_per_m` has units m²/m (metres) and is shared by both wheels. It defaults to 0.0, which recovers the prior covariance. The provisional value `0.00001` adds about 3.16 mm of wheel displacement standard deviation over one metre under the independent-increment assumption. The added variance models uncertainty in how wheel rotation translates to robot motion. Encoder measurements enter the estimator as received. Additivity applies to the sum of individual wheel variances for monotonic travel and assumes independent increments and independent wheels.
+
+M1 and the wheel fallback propagate the full distance–yaw covariance. Fused M2 uses its distance variance and the gyro heading covariance. M3 and M4 scale wheel yaw variance by the squared wheel weight and the cross-covariance by the wheel weight. M4 also uses the wheel yaw variance to set its gyro weight. M5 divides the wheel yaw variance by the squared interval duration for its rate update and uses the wheel distance variance in pose propagation. It retains the existing approximation of distance–yaw correlation. M6 divides the full distance–yaw covariance by the squared interval duration for its correlated wheel-rate update. The corrected filter covariance then propagates through the arc, with one wheel observation per interval.
+
+To enable the experiment, copy the installed simulation `gazebo_perception.yaml` and edit these values under `/**/state_estimation` → `ros__parameters`. Use `ticks: 600` with the Batch 1 nominal or stress encoder profile. For a custom encoder resolution, enter the same effective count in both configurations. Use `ticks: 0` with unquantized encoders. The supplied Gazebo estimator configuration has `ticks: 0`, so the quantization covariance needs this explicit match when injection is enabled. The estimator uses `ticks` only to compute covariance.
+
+```yaml
+motion_noise_per_m: 0.00001
+ticks: 600
+```
+
+```bash
+ros2 launch mct443s_navigation perception_estimation.launch.py \
+  config_file:="$PWD/gazebo_motion.yaml" base_frame:=base_footprint \
+  odom_topic:=/odom publish_odom_tf:=true
+```
+
+Persistent slip, systematic radius or track errors, and correlated motion can invalidate the independent-increment model. The floor and the quantization approximation apply per interval, so their accumulated contributions depend on the sample rate. Adjacent encoder differences share a quantized position and can have correlated errors. Batch 1 observed 1,000 Hz wheel feedback in Harmonic against the intended 50 Hz. The 50 Hz synthetic replay establishes integration behaviour at that rate. Live covariance consistency remains unverified. [Batch 1 live results](../validation/sensor_noise/README.md)
+
+#### Batch 2 validation
+
+All 141 navigation, simulation sensor-noise, and integration regression tests passed in Ubuntu 24.04 with ROS 2 Jazzy. The estimator loaded both the default `(ticks=0, motion_noise_per_m=0.0)` and experimental `(ticks=600, motion_noise_per_m=0.00001)` Gazebo YAML at startup with M2.
+
+For the synthetic comparison, [B4 replay](../validation/b4/run.py) evaluated one shared `slow` recording with seed 443, 50 Hz wheel samples, 100 Hz IMU samples, 600 counts per revolution, and 0.018 rad/s gyro bias. The 10.4 s trajectory consists of a stationary start, a straight segment and a curve. Each pair below runs from 0.0 to 0.00001 m. Terminal horizontal σ is `sqrt(Pxx + Pyy)`. All six replays produced 520 valid poses and ended in `VALID`.
+
+| Method | Position RMSE (mm) | Heading RMSE (°) | Terminal horizontal σ (mm) | Terminal yaw σ (°) |
+| --- | ---: | ---: | ---: | ---: |
+| M1 | 0.0863 → 0.0863 | 0.02046 → 0.02046 | 21.719 → 24.290 | 2.0475 → 2.3813 |
+| M2 | 0.4282 → 0.4282 | 0.05726 → 0.05726 | 15.749 → 15.876 | 1.3366 → 1.3366 |
+| M6 | 0.5236 → 0.5212 | 0.05864 → 0.05982 | 15.456 → 15.660 | 1.2583 → 1.2795 |
+
+M1 and M2 produced identical poses within each pair. M6 estimates changed slightly through the existing covariance-dependent Kalman gain. The replay verifies that the term reaches the intended covariance paths. It provides no hardware calibration or coefficient selection.
 
 ## Running and consuming the estimate
 
