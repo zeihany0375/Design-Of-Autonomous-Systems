@@ -21,6 +21,8 @@ ros2 launch mct443s_simulation simulation.launch.py world:=task2
 
 The launch accepts `world:=empty`, `world:=task1` and `world:=task2`. Use `headless:=true` for CI or command-line tests and `rviz:=true` for the robot and sensor displays. Task 2 starts in the right lane. The 10 m track runs from Gazebo x = -5 m to x = +5 m. Each lane is 0.40 m wide. The shared centerline and outer boundaries use provisional 19 mm tape. The 20 cm boxes are centered at 4 m in the right lane and 8 m in the left lane.
 
+The baseline launch supplies clean measurements. The `nominal` and `stress` profiles add configurable simulation-only noise. [Sensor noise guide](sensor-noise.md)
+
 ## Same-host perception check
 
 Build the three packages using the [combined workspace instructions](../README.md#build-the-workspace).
@@ -68,7 +70,7 @@ Rates are based on simulation timestamps. Wall-clock delivery depends on the hos
 | `/camera/camera_info` | `sensor_msgs/msg/CameraInfo` | `camera_optical_frame` | 30 Hz |
 | `/scan` | `sensor_msgs/msg/LaserScan` | `LiDAR_Link` | 10 Hz |
 | `/imu/data` | `sensor_msgs/msg/Imu` | `IMU_Link` | 100 Hz |
-| `/joint_states` | `sensor_msgs/msg/JointState` | Empty header frame; wheel names identify the joints | 50 Hz |
+| `/joint_states` | `sensor_msgs/msg/JointState` | Empty header frame; wheel names identify the joints | Physics-step cadence on Harmonic |
 | `/clock` | `rosgraph_msgs/msg/Clock` | — | Gazebo clock |
 | `/cmd_vel` | `geometry_msgs/msg/Twist` | Body velocity | Controller-defined |
 
@@ -76,6 +78,7 @@ Rates are based on simulation timestamps. Wall-clock delivery depends on the hos
 - The scan has 450 rays spaced 0.8° apart, starts at −π, and covers 0.02–12 m. Gazebo uses positive infinity for rays without a return. A scan is a single snapshot with zero time increment and a 0.10 s nominal scan period at the default update rate.
 - The IMU publishes m/s² and rad/s in `IMU_Link`. The resting Z acceleration is about 9.8 m/s². The orientation-unavailable flag is `orientation_covariance[0] = -1`.
 - Both `Left_Wheel_Joint` and `Right_Wheel_Joint` increase during simulated forward motion. Wheel radius is 0.034 m and separation is 0.1885 m.
+- The robot description specifies a 50 Hz wheel publisher target. Harmonic's joint-state plugin publishes at the physics-step cadence, which is 1 ms in the supplied worlds. The noise adapter follows the source cadence. [Gazebo Harmonic joint-state plugin guide](https://gazebosim.org/docs/harmonic/migrating_gazebo_classic_ros2_packages/#libgazebo_ros_joint_state_publisherso)
 
 ## TF and odometry ownership
 

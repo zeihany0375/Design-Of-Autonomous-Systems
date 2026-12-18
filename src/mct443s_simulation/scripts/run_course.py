@@ -159,7 +159,10 @@ class CourseLaunch(Node):
                    "obstacle_info_topic:=/perception/dev/obstacle_info")
         self.wait_for(self.perception_subscribers_present, 25, "Perception sensor subscribers did not appear.")
         self.start("Gazebo server", "ros2", "launch", "mct443s_simulation", "simulation.launch.py",
-                   f"world:={self.course}", f"world_file:={world_file}", f"camera_config:={camera}", "headless:=true")
+                   f"world:={self.course}", f"world_file:={world_file}", f"camera_config:={camera}",
+                   "headless:=true", f"sensor_noise_profile:={args.sensor_noise_profile}",
+                   f"sensor_noise_seed:={args.sensor_noise_seed}",
+                   f"sensor_noise_overrides:={args.sensor_noise_overrides}")
         self.wait_for(lambda: self.clock >= 0.5, 50, "Gazebo simulation time did not start.")
         if not args.headless:
             self.start_viewer()
@@ -200,11 +203,18 @@ def parse_args():
     parser.add_argument("course", choices=COURSE_SPEEDS)
     parser.add_argument("--headless", action="store_true", help="Run without opening a Gazebo window.")
     parser.add_argument("--speed", type=float, help="Forward speed in m/s.")
+    parser.add_argument("--sensor-noise-profile", choices=("baseline", "nominal", "stress"),
+                        default="baseline", help="Simulation measurement noise profile.")
+    parser.add_argument("--sensor-noise-seed", default="443", help="Nonnegative integer noise seed.")
+    parser.add_argument("--sensor-noise-overrides", type=Path, help="YAML file with sensor noise overrides.")
     parser.add_argument(
         "--scene-broadcaster", type=Path, default=os.getenv("MCT443S_SCENE_BROADCASTER"),
         help="Path to a compatible scene plugin. Defaults to MCT443S_SCENE_BROADCASTER.",
     )
     args = parser.parse_args()
+    args.sensor_noise_overrides = (
+        str(args.sensor_noise_overrides.expanduser().resolve()) if args.sensor_noise_overrides else ""
+    )
     if args.speed is None:
         args.speed = COURSE_SPEEDS[args.course]
     if args.course == "task1" and not 0.03 <= args.speed <= 0.35:

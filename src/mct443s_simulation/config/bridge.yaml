@@ -11,6 +11,8 @@
   direction: GZ_TO_ROS
   qos_profile: CLOCK
 
+# The simulation launch remaps these joint and image endpoints to /sim inputs
+# when their measurement model is active.
 - ros_topic_name: /joint_states
   gz_topic_name: /mct443s/joint_states
   ros_type_name: sensor_msgs/msg/JointState

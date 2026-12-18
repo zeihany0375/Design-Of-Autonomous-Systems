@@ -1,0 +1,32 @@
+# Unspecified parameters use the disabled defaults in noise_config.py.
+# Per-axis values are in sensor frame x, y, z order.
+baseline: {}
+
+nominal:
+  encoder:
+    counts_per_revolution: 600
+  gyro:
+    white_sigma: [0.01, 0.01, 0.01]
+    initial_bias: [0.0, 0.0, 0.018]
+    walk_intensity: [1.0e-6, 1.0e-6, 1.0e-6]
+  accel:
+    white_sigma: [0.025, 0.025, 0.025]
+  lidar:
+    range_sigma: 0.01
+  camera:
+    pixel_sigma: 3.0
+
+stress:
+  encoder:
+    counts_per_revolution: 600
+  gyro:
+    white_sigma: [0.03, 0.03, 0.03]
+    initial_bias: [0.0, 0.0, 0.05]
+    walk_intensity: [1.0e-5, 1.0e-5, 1.0e-5]
+  accel:
+    white_sigma: [0.10, 0.10, 0.10]
+  lidar:
+    range_sigma: 0.03
+    dropout_probability: 0.05
+  camera:
+    pixel_sigma: 8.0

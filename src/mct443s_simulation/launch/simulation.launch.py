@@ -1,5 +1,7 @@
 """Start Gazebo, spawn the car, and optionally visualize it in RViz."""
 
+import json
+from dataclasses import asdict
 from os import getpid
 from pathlib import Path
 
@@ -20,8 +22,10 @@ from launch.substitutions import EnvironmentVariable, LaunchConfiguration, PathJ
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 
+from mct443s_simulation.noise_config import load_profile, parse_seed
 
-def robot_nodes(context, description_share):
+
+def robot_nodes(context, description_share, package_share):
     world = LaunchConfiguration("world").perform(context)
     # Both 10 m tracks are centered at the world origin.
     spawn_x, spawn_y, spawn_z = {
@@ -36,6 +40,18 @@ def robot_nodes(context, description_share):
         str(description_share / "urdf" / "simulation.urdf.xacro"),
         mappings=config_paths,
     ).toxml()
+    overrides = LaunchConfiguration("sensor_noise_overrides").perform(context)
+    noise = load_profile(
+        package_share / "config" / "sensor_noise.yaml",
+        LaunchConfiguration("sensor_noise_profile").perform(context),
+        Path(overrides).expanduser().resolve() if overrides else None,
+    )
+    seed = parse_seed(LaunchConfiguration("sensor_noise_seed").perform(context))
+    noise_parameters = {
+        "sensor_noise": ParameterValue(json.dumps(asdict(noise)), value_type=str),
+        "sensor_noise_seed": ParameterValue(str(seed), value_type=str),
+        "use_sim_time": True,
+    }
     spawn_car = Node(
         package="ros_gz_sim",
         executable="create",
@@ -61,11 +77,28 @@ def robot_nodes(context, description_share):
     sensor_measurements = Node(
         package="mct443s_simulation",
         executable="sensor_measurements",
-        parameters=[{"lidar_config": config_paths["lidar_config"], "use_sim_time": True}],
+        parameters=[noise_parameters, {"lidar_config": config_paths["lidar_config"]}],
         condition=IfCondition(LaunchConfiguration("bridge")),
         output="screen",
     )
-    return [spawn_car, robot_state_publisher, sensor_measurements]
+    bridge = Node(
+        package="ros_gz_bridge",
+        executable="parameter_bridge",
+        parameters=[{"config_file": str(package_share / "config" / "bridge.yaml")}],
+        remappings=noise.bridge_remappings(),
+        condition=IfCondition(LaunchConfiguration("bridge")),
+        output="screen",
+    )
+    nodes = [spawn_car, robot_state_publisher, bridge, sensor_measurements]
+    if noise.camera.active:
+        nodes.append(Node(
+            package="mct443s_simulation",
+            executable="camera_measurements",
+            parameters=[noise_parameters],
+            condition=IfCondition(LaunchConfiguration("bridge")),
+            output="screen",
+        ))
+    return nodes
 
 
 def generate_launch_description():
@@ -89,14 +122,6 @@ def generate_launch_description():
         output="screen",
         on_exit=Shutdown(),
     )
-    bridge = Node(
-        package="ros_gz_bridge",
-        executable="parameter_bridge",
-        parameters=[{"config_file": str(package_share / "config" / "bridge.yaml")}],
-        condition=IfCondition(LaunchConfiguration("bridge")),
-        output="screen",
-    )
-
     rviz = Node(
         package="rviz2",
         executable="rviz2",
@@ -128,6 +153,18 @@ def generate_launch_description():
             description="YAML file containing the simulated BMI160 settings.",
         ),
         DeclareLaunchArgument(
+            "sensor_noise_profile", default_value="baseline", choices=["baseline", "nominal", "stress"],
+            description="Simulation measurement noise profile.",
+        ),
+        DeclareLaunchArgument(
+            "sensor_noise_seed", default_value="443",
+            description="Nonnegative integer seed for simulated sensor noise.",
+        ),
+        DeclareLaunchArgument(
+            "sensor_noise_overrides", default_value="",
+            description="Optional YAML file with partial overrides for the sensor noise profile.",
+        ),
+        DeclareLaunchArgument(
             "headless", default_value="false", choices=["true", "false"],
             description="Start Gazebo without its graphical window.",
         ),
@@ -151,7 +188,6 @@ def generate_launch_description():
         AppendEnvironmentVariable("GZ_SIM_RESOURCE_PATH", str(description_share.parent), prepend=True),
         gazebo_server,
         gazebo_gui,
-        OpaqueFunction(function=robot_nodes, args=[description_share]),
-        bridge,
+        OpaqueFunction(function=robot_nodes, args=[description_share, package_share]),
         rviz,
     ])
