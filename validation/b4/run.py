@@ -28,12 +28,11 @@ def write(path,rows):
         writer.writerows(rows)
 
 
-def replay(data,settings,geometry=GEOMETRY,wait=.02):
+def replay(data,settings,geometry=GEOMETRY,wait=.02,*,initial_yaw=None,wheel_stale=.10,imu_stale=.05):
     estimator=Estimator(geometry,settings)
     # The benchmark may declare a known initial local frame heading.
-    yaw=data.targets[0,2]
-    estimator.pose[:]=[-geometry.offset*np.cos(yaw),-geometry.offset*np.sin(yaw),yaw]
-    align=Alignment(estimator,wait)
+    yaw=data.targets[0,2] if initial_yaw is None else initial_yaw
+    align=Alignment(estimator,wait,wheel_stale,imu_stale)
     estimator.pose[:]=[-geometry.offset*np.cos(yaw),-geometry.offset*np.sin(yaw),yaw]
     rows={}
     cpu=[]

@@ -70,6 +70,12 @@ For the synthetic comparison, [B4 replay](../validation/b4/run.py) evaluated one
 
 M1 and M2 produced identical poses within each pair. M6 estimates changed slightly through the existing covariance-dependent Kalman gain. The replay verifies that the term reaches the intended covariance paths. It provides no hardware calibration or coefficient selection.
 
+#### Batch 3 ground-truth evaluation
+
+Batch 3 fits a shared variance-per-distance term to paired reference and disturbed wheel residuals. Signed ideal wheel travel comes from ground-truth axle arcs. Sensor delivery order feeds the same B4 estimator replay, with truth reserved for alignment and scoring. Independent synthetic errors recovered 9.61 × 10⁻⁶ m from a known 1.00 × 10⁻⁵ m input. The systematic-slip fixture fitted 1.92 × 10⁻⁹ m with an interval that included zero and large signed residual means. Held-out M1, M2 and M6 trials therefore compared the zero model with the provisional coefficient as a sensitivity check. None of the configurations reached nominal horizontal coverage.
+
+The stationary Gazebo readiness recordings matched the configured 600 encoder counts and estimator ticks and showed valid M2 gyro fusion. Wheel feedback was 1,000 Hz and observed estimator output was 744–759 Hz in simulation time. A synchronized truth and bag capture also reproduced an offline continuity loss at that input cadence. Member A needs to confirm the intended acquisition rate and supply a controlled motion disturbance before live identification. [Batch 3 methods, results and reproduction](../validation/b4/README.md#batch-3-probabilistic-motion-validation)
+
 ## Running and consuming the estimate
 
 Build and source the workspace with ROS 2 Jazzy. The executable launches with isolated development odometry; supply the real stream names or remap explicitly. For B1 fixtures run the separate cross-process validation commands in the [bench instructions](../validation/b4/README.md).

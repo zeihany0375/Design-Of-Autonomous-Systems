@@ -1,0 +1,53 @@
+{
+  "readiness": {
+    "streams": {
+      "/joint_states": {
+        "samples": 4057,
+        "non_increasing": 0,
+        "acquisition_hz": 999.9999999999995,
+        "median_interval_ms": 1.0
+      },
+      "/imu/data": {
+        "samples": 405,
+        "non_increasing": 0,
+        "acquisition_hz": 100.00000000000001,
+        "median_interval_ms": 10.0
+      },
+      "/odom": {
+        "samples": 2952,
+        "non_increasing": 0,
+        "acquisition_hz": 758.8068912316788,
+        "median_interval_ms": 1.0
+      },
+      "/perception/diagnostics": {
+        "samples": 78,
+        "non_increasing": 0,
+        "acquisition_hz": 20.000000000000007,
+        "median_interval_ms": 50.0
+      }
+    },
+    "matched_odometry": 2952,
+    "odometry_imu_bracket_pct": 100.0,
+    "states": {
+      "VALID": 78
+    },
+    "m2_gyro_fused_diagnostics": 78,
+    "m2_fresh_input_diagnostics": 78,
+    "encoder_counts": 600,
+    "estimator_ticks": 600,
+    "ready": false,
+    "blockers": [
+      "wheel or accepted odometry rate outside the 45\u201355 Hz readiness band",
+      "controlled Gazebo motion disturbance is unavailable"
+    ]
+  },
+  "sensor_events": 4462,
+  "truth_matched_wheels": 4057,
+  "replay_states": {
+    "INVALID": 3943
+  },
+  "replay_discontinuities": 1,
+  "replay_reason": "local pose continuity lost; reset required",
+  "replay_rejected_wheels": 0,
+  "replay_rejected_imu": 0
+}
