@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+  <!-- Same-host bench only. Allow multiple full BGR frames in flight. -->
+  <transport_descriptors>
+    <transport_descriptor>
+      <transport_id>bench_shm</transport_id>
+      <type>SHM</type>
+      <segment_size>16777216</segment_size>
+    </transport_descriptor>
+  </transport_descriptors>
+  <participant profile_name="vision_bench" is_default_profile="true">
+    <rtps>
+      <userTransports>
+        <transport_id>bench_shm</transport_id>
+      </userTransports>
+      <useBuiltinTransports>false</useBuiltinTransports>
+    </rtps>
+  </participant>
+</profiles>

@@ -1,0 +1,5 @@
+# Optical center in base_footprint (forward, left, up from the floor).
+xyz_m: [null, null, null]
+# Camera body (forward, left, up) relative to base_footprint.
+# Fixed-axis roll, pitch (positive down), yaw (positive left).
+rpy_deg: [null, null, null]

@@ -1,3 +1,5 @@
+from glob import glob
+
 from setuptools import find_packages, setup
 
 package_name = "mct443s_hardware"
@@ -8,9 +10,16 @@ setup(
     packages=find_packages(),
     data_files=[
         ("share/ament_index/resource_index/packages", ["resource/" + package_name]),
-        ("share/" + package_name, ["package.xml"]),
+        ("share/" + package_name, ["package.xml", "README.md"]),
+        ("share/" + package_name + "/config", glob("config/*.yaml") + glob("config/*.xml")),
+        ("share/" + package_name + "/launch", glob("launch/*.launch.py")),
     ],
     install_requires=["setuptools"],
+    entry_points={"console_scripts": [
+        "camera_probe = mct443s_hardware.capture:probe",
+        "vision_camera = mct443s_hardware.camera:main",
+        "calibrate_vision = mct443s_hardware.calibration:main",
+    ]},
     zip_safe=True,
     maintainer="MCT443s project team",
     maintainer_email="team@example.com",
