@@ -57,7 +57,7 @@ Choose one command per session.
 2. In the Gazebo window, open the plugin menu at the upper right.
 3. Search for **Image Display** and add it.
 4. Select `/mct443s/camera/image_raw` from the image topic dropdown.
-5. Check the forward-facing camera image. The default camera is monochrome at 640 × 480 pixels. Lane tape and obstacles move as the car drives.
+5. Check the forward-facing camera image. The autonomous course camera is monochrome at 640 × 480 pixels. Lane tape and obstacles move as the car drives.
 
 If the topic does not appear, look for the **Gazebo Transport partition** printed in the launch terminal. In a second terminal use the printed value instead of the example below.
 
@@ -99,7 +99,13 @@ source setup_integration.bash
 ros2 launch mct443s_simulation simulation.launch.py world:=task1
 ```
 
-Open Image Display in Gazebo or the ROS image viewer as above. This lets you inspect the sensors while the car remains stationary.
+Open Image Display in Gazebo or the ROS image viewer as above. The standalone launch defaults to RGB at 640 × 480. To inspect the same monochrome camera used during the courses, add the following argument:
+
+```bash
+ros2 launch mct443s_simulation simulation.launch.py world:=task1 camera_config:="$PWD/src/mct443s_description/config/camera_mono.yaml"
+```
+
+The raw Gazebo image topic, a ROS image publisher and the 640 × 480 standalone calibration were verified on this host.
 
 ## 4. Inspect RViz, RQT and estimated state
 
