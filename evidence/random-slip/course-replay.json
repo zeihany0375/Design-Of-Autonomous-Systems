@@ -1,0 +1,38 @@
+{
+  "task1-baseline": {
+    "states_equal": true,
+    "max_pose_difference": 0.0,
+    "valid_updates": 3098,
+    "terminal_cov_trace_original": 1.1213571425051188,
+    "terminal_cov_trace_new": 1.1430080038846107,
+    "original_discontinuities": 0,
+    "new_discontinuities": 0
+  },
+  "task1-nominal": {
+    "states_equal": true,
+    "max_pose_difference": 0.0,
+    "valid_updates": 3083,
+    "terminal_cov_trace_original": 1.1056373270257247,
+    "terminal_cov_trace_new": 1.1272995206035767,
+    "original_discontinuities": 0,
+    "new_discontinuities": 0
+  },
+  "task2-baseline": {
+    "states_equal": true,
+    "max_pose_difference": 0.0,
+    "valid_updates": 22,
+    "terminal_cov_trace_original": 3.3639512678622924e-05,
+    "terminal_cov_trace_new": 3.363951281128307e-05,
+    "original_discontinuities": 1,
+    "new_discontinuities": 1
+  },
+  "task2-nominal": {
+    "states_equal": true,
+    "max_pose_difference": 0.0,
+    "valid_updates": 2630,
+    "terminal_cov_trace_original": 0.6773107111473583,
+    "terminal_cov_trace_new": 0.6993397133330446,
+    "original_discontinuities": 0,
+    "new_discontinuities": 0
+  }
+}

@@ -20,6 +20,26 @@
   <xacro:gazebo_visual_color link="Right_Wheel_Link" rgba="${wheel_color}" />
   <xacro:gazebo_visual_color link="Castor_Wheel_Link" rgba="${wheel_color}" />
 
+  <!-- Gazebo applies compliance at the physical wheel contacts. -->
+  <xacro:arg name="low_traction" default="false" />
+  <xacro:arg name="slip_compliance" default="2.0" />
+  <xacro:macro name="slip_wheel" params="link">
+    <wheel link_name="${link}">
+      <wheel_radius>0.034</wheel_radius>
+      <wheel_normal_force>4.6</wheel_normal_force>
+      <slip_compliance_lateral>$(arg slip_compliance)</slip_compliance_lateral>
+      <slip_compliance_longitudinal>$(arg slip_compliance)</slip_compliance_longitudinal>
+    </wheel>
+  </xacro:macro>
+  <xacro:if value="$(arg low_traction)">
+    <gazebo>
+      <plugin filename="gz-sim-wheel-slip-system" name="gz::sim::systems::WheelSlip">
+        <xacro:slip_wheel link="Left_Wheel_Link" />
+        <xacro:slip_wheel link="Right_Wheel_Link" />
+      </plugin>
+    </gazebo>
+  </xacro:if>
+
   <!-- Low tangential friction approximates a freely rolling ball caster. -->
   <gazebo reference="Castor_Wheel_Link">
     <mu1>0.02</mu1>
@@ -42,6 +62,8 @@
   <xacro:property name="imu_config_file" value="$(arg imu_config)" />
   <xacro:property name="imu" value="${xacro.load_yaml(imu_config_file)}" />
 
+  <xacro:arg name="motion_only" default="false" />
+  <xacro:unless value="$(arg motion_only)">
   <gazebo reference="Camera_Link">
     <sensor name="front_camera" type="camera">
       <topic>/mct443s/camera/image_raw</topic>
@@ -93,6 +115,7 @@
     </sensor>
   </gazebo>
 
+  </xacro:unless>
   <gazebo reference="IMU_Link">
     <sensor name="bmi160" type="imu">
       <topic>/mct443s/imu/raw</topic>

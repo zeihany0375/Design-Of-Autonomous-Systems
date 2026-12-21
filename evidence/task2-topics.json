@@ -1,0 +1,139 @@
+{
+  "/camera/camera_info": {
+    "types": [
+      "sensor_msgs/msg/CameraInfo"
+    ],
+    "publishers": [
+      "ros_gz_bridge"
+    ]
+  },
+  "/camera/image_raw": {
+    "types": [
+      "sensor_msgs/msg/Image"
+    ],
+    "publishers": [
+      "ros_gz_bridge"
+    ]
+  },
+  "/clock": {
+    "types": [
+      "rosgraph_msgs/msg/Clock"
+    ],
+    "publishers": [
+      "ros_gz_bridge"
+    ]
+  },
+  "/cmd_vel": {
+    "types": [
+      "geometry_msgs/msg/Twist"
+    ],
+    "publishers": [
+      "task2_lane_test"
+    ]
+  },
+  "/imu/data": {
+    "types": [
+      "sensor_msgs/msg/Imu"
+    ],
+    "publishers": [
+      "sensor_measurements"
+    ]
+  },
+  "/joint_states": {
+    "types": [
+      "sensor_msgs/msg/JointState"
+    ],
+    "publishers": [
+      "sensor_measurements"
+    ]
+  },
+  "/odom": {
+    "types": [
+      "nav_msgs/msg/Odometry"
+    ],
+    "publishers": [
+      "state_estimation"
+    ]
+  },
+  "/perception/dev/lane_info": {
+    "types": [
+      "std_msgs/msg/String"
+    ],
+    "publishers": [
+      "lane_detection"
+    ]
+  },
+  "/perception/dev/obstacle_info": {
+    "types": [
+      "std_msgs/msg/String"
+    ],
+    "publishers": [
+      "obstacle_detection"
+    ]
+  },
+  "/perception/diagnostics": {
+    "types": [
+      "diagnostic_msgs/msg/DiagnosticArray"
+    ],
+    "publishers": [
+      "state_estimation"
+    ]
+  },
+  "/robot_description": {
+    "types": [
+      "std_msgs/msg/String"
+    ],
+    "publishers": [
+      "robot_state_publisher"
+    ]
+  },
+  "/scan": {
+    "types": [
+      "sensor_msgs/msg/LaserScan"
+    ],
+    "publishers": [
+      "sensor_measurements"
+    ]
+  },
+  "/sim/imu/raw": {
+    "types": [
+      "sensor_msgs/msg/Imu"
+    ],
+    "publishers": [
+      "ros_gz_bridge"
+    ]
+  },
+  "/sim/joint_states/raw": {
+    "types": [
+      "sensor_msgs/msg/JointState"
+    ],
+    "publishers": [
+      "ros_gz_bridge"
+    ]
+  },
+  "/sim/scan": {
+    "types": [
+      "sensor_msgs/msg/LaserScan"
+    ],
+    "publishers": [
+      "ros_gz_bridge"
+    ]
+  },
+  "/tf": {
+    "types": [
+      "tf2_msgs/msg/TFMessage"
+    ],
+    "publishers": [
+      "state_estimation",
+      "robot_state_publisher"
+    ]
+  },
+  "/tf_static": {
+    "types": [
+      "tf2_msgs/msg/TFMessage"
+    ],
+    "publishers": [
+      "robot_state_publisher"
+    ]
+  }
+}

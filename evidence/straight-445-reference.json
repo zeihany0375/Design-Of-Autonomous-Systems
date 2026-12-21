@@ -1,0 +1,161 @@
+{
+  "rates": {
+    "/clock": {
+      "samples": 8699,
+      "sim_hz": 1000.0,
+      "wall_hz": 394.55626593783256,
+      "max_gap_ms": 1.0,
+      "non_increasing": 0
+    },
+    "/imu/data": {
+      "samples": 869,
+      "sim_hz": 100.0,
+      "wall_hz": 39.43599411042946,
+      "max_gap_ms": 10.0,
+      "non_increasing": 0
+    },
+    "/joint_states": {
+      "samples": 433,
+      "sim_hz": 50.0,
+      "wall_hz": 19.70008287746431,
+      "max_gap_ms": 20.0,
+      "non_increasing": 0
+    },
+    "/perception/diagnostics": {
+      "samples": 174,
+      "sim_hz": 20.0,
+      "wall_hz": 7.882586526948521,
+      "max_gap_ms": 50.0,
+      "non_increasing": 0
+    },
+    "/odom": {
+      "samples": 432,
+      "sim_hz": 50.0,
+      "wall_hz": 19.690252657375645,
+      "max_gap_ms": 20.0,
+      "non_increasing": 0
+    },
+    "/cmd_vel": {
+      "samples": 43,
+      "sim_hz": 20.0,
+      "wall_hz": 9.532911270798673,
+      "max_gap_ms": 51.0,
+      "non_increasing": 0
+    }
+  },
+  "paired_images": 0,
+  "truth_samples": 1215,
+  "truth_hz": 139.5723154748218,
+  "truth_max_gap_ms": 10.0,
+  "truth_travel_m": 0.5015386373164985,
+  "truth_yaw_rad": 0.0003733266478977981,
+  "lateral_travel_m": 4.834243239790365e-05,
+  "wheel_travel_m": [
+    0.4998902230392079,
+    0.4998902230392079
+  ],
+  "encoder_travel_m": 0.4998902230392079,
+  "encoder_yaw_rad": 0.0,
+  "residual_m": [
+    0.0016132282407262,
+    0.0016836003138549411
+  ],
+  "readiness": {
+    "streams": {
+      "/joint_states": {
+        "samples": 433,
+        "non_increasing": 0,
+        "acquisition_hz": 50.00000000000001,
+        "median_interval_ms": 20.0
+      },
+      "/imu/data": {
+        "samples": 869,
+        "non_increasing": 0,
+        "acquisition_hz": 100.0,
+        "median_interval_ms": 10.0
+      },
+      "/odom": {
+        "samples": 432,
+        "non_increasing": 0,
+        "acquisition_hz": 50.000000000000014,
+        "median_interval_ms": 20.0
+      },
+      "/perception/diagnostics": {
+        "samples": 174,
+        "non_increasing": 0,
+        "acquisition_hz": 20.000000000000004,
+        "median_interval_ms": 50.0
+      }
+    },
+    "matched_odometry": 432,
+    "odometry_imu_bracket_pct": 100.0,
+    "states": {
+      "INITIALIZING": 92,
+      "VALID": 82
+    },
+    "m2_gyro_fused_diagnostics": 82,
+    "m2_fresh_input_diagnostics": 174,
+    "encoder_counts": 600,
+    "estimator_ticks": 600,
+    "ready": true,
+    "blockers": []
+  },
+  "intrinsics": [],
+  "final_diagnostic": {
+    "method": "M2",
+    "status": "VALID",
+    "reason": "",
+    "full_pose_valid": true,
+    "position_valid": true,
+    "heading_valid": true,
+    "forward_velocity_valid": true,
+    "angular_velocity_valid": true,
+    "forward_velocity_mps": 0.0,
+    "angular_velocity_radps": 0.01420632063493686,
+    "angular_velocity_source": "interval",
+    "bias_valid": true,
+    "bias_radps": 0.01729110783287316,
+    "bias_variance": 1e-06,
+    "stationary": false,
+    "history_valid": true,
+    "history_start_s": 6.68,
+    "history_end_s": 8.68,
+    "encoder_available": true,
+    "imu_available": true,
+    "encoder_age_s": 0.019999999999999574,
+    "imu_age_s": 0.009999999999999787,
+    "alignment_pending": 0,
+    "sync_ms": 0.0,
+    "processing_ms": 0.59951,
+    "state_stamp_s": 8.68,
+    "last_valid_pose_s": 8.68,
+    "rejected_wheels": 0,
+    "rejected_imu": 0,
+    "discontinuities": 0,
+    "covariance_healthy": true,
+    "disagreement_rad": -0.00028412641269873114,
+    "disagreement_normalized": 0.03266878507813096,
+    "gyro_weight": 1.0
+  },
+  "queue_overflow": 0,
+  "peak_pending": 0,
+  "lane_valid_total": [
+    0,
+    0
+  ],
+  "final_pose_variances": [
+    9.434020698995616e-06,
+    0.00015517187566510643,
+    0.0006590887974477651
+  ],
+  "zero_commands_during_motion": 0,
+  "final_zero": true,
+  "motion_states": {
+    "VALID": 39
+  },
+  "motion_full_pose_invalid": 0,
+  "motion_lane_valid_total": [
+    0,
+    0
+  ]
+}

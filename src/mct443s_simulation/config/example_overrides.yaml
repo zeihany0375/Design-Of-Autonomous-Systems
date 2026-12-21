@@ -1,0 +1,5 @@
+# Example layer for nominal. Effective counts are passed to M2 automatically.
+encoder:
+  counts_per_revolution: 600
+camera:
+  pixel_sigma: 2.0

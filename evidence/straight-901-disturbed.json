@@ -1,0 +1,161 @@
+{
+  "rates": {
+    "/imu/data": {
+      "samples": 1069,
+      "sim_hz": 100.0,
+      "wall_hz": 46.61114504214561,
+      "max_gap_ms": 10.0,
+      "non_increasing": 0
+    },
+    "/joint_states": {
+      "samples": 533,
+      "sim_hz": 50.0,
+      "wall_hz": 23.238171125808393,
+      "max_gap_ms": 20.0,
+      "non_increasing": 0
+    },
+    "/odom": {
+      "samples": 532,
+      "sim_hz": 50.0,
+      "wall_hz": 23.193057235976028,
+      "max_gap_ms": 20.0,
+      "non_increasing": 0
+    },
+    "/perception/diagnostics": {
+      "samples": 213,
+      "sim_hz": 20.0,
+      "wall_hz": 9.28584522952266,
+      "max_gap_ms": 50.0,
+      "non_increasing": 0
+    },
+    "/clock": {
+      "samples": 10477,
+      "sim_hz": 1000.0,
+      "wall_hz": 457.46579121053344,
+      "max_gap_ms": 1.0,
+      "non_increasing": 0
+    },
+    "/cmd_vel": {
+      "samples": 83,
+      "sim_hz": 19.99512314069739,
+      "wall_hz": 9.313358235217946,
+      "max_gap_ms": 51.0,
+      "non_increasing": 0
+    }
+  },
+  "paired_images": 0,
+  "truth_samples": 1315,
+  "truth_hz": 122.84966342557965,
+  "truth_max_gap_ms": 10.0,
+  "truth_travel_m": 0.3225209465260072,
+  "truth_yaw_rad": -0.08171818350266857,
+  "lateral_travel_m": 0.031587815399343216,
+  "wheel_travel_m": [
+    0.9997804460784158,
+    0.9997804460784158
+  ],
+  "encoder_travel_m": 0.9997804460784158,
+  "encoder_yaw_rad": 0.0,
+  "residual_m": [
+    -0.6695575607572817,
+    -0.6849614383475346
+  ],
+  "readiness": {
+    "streams": {
+      "/joint_states": {
+        "samples": 533,
+        "non_increasing": 0,
+        "acquisition_hz": 50.00000000000001,
+        "median_interval_ms": 20.0
+      },
+      "/imu/data": {
+        "samples": 1069,
+        "non_increasing": 0,
+        "acquisition_hz": 100.0,
+        "median_interval_ms": 10.0
+      },
+      "/odom": {
+        "samples": 532,
+        "non_increasing": 0,
+        "acquisition_hz": 50.00000000000001,
+        "median_interval_ms": 20.0
+      },
+      "/perception/diagnostics": {
+        "samples": 213,
+        "non_increasing": 0,
+        "acquisition_hz": 20.0,
+        "median_interval_ms": 50.0
+      }
+    },
+    "matched_odometry": 532,
+    "odometry_imu_bracket_pct": 100.0,
+    "states": {
+      "INITIALIZING": 92,
+      "VALID": 121
+    },
+    "m2_gyro_fused_diagnostics": 121,
+    "m2_fresh_input_diagnostics": 213,
+    "encoder_counts": 600,
+    "estimator_ticks": 600,
+    "ready": true,
+    "blockers": []
+  },
+  "intrinsics": [],
+  "final_diagnostic": {
+    "method": "M2",
+    "status": "VALID",
+    "reason": "",
+    "full_pose_valid": true,
+    "position_valid": true,
+    "heading_valid": true,
+    "forward_velocity_valid": true,
+    "angular_velocity_valid": true,
+    "forward_velocity_mps": 0.0,
+    "angular_velocity_radps": 0.007905203372764527,
+    "angular_velocity_source": "interval",
+    "bias_valid": true,
+    "bias_radps": 0.01994722735127246,
+    "bias_variance": 1e-06,
+    "stationary": false,
+    "history_valid": true,
+    "history_start_s": 8.64,
+    "history_end_s": 10.64,
+    "encoder_available": true,
+    "imu_available": true,
+    "encoder_age_s": 0.009999999999999787,
+    "imu_age_s": 0.009999999999999787,
+    "alignment_pending": 0,
+    "sync_ms": 0.0,
+    "processing_ms": 0.766859,
+    "state_stamp_s": 10.64,
+    "last_valid_pose_s": 10.64,
+    "rejected_wheels": 0,
+    "rejected_imu": 0,
+    "discontinuities": 0,
+    "covariance_healthy": true,
+    "disagreement_rad": -0.00015810406745530122,
+    "disagreement_normalized": 0.010101924747159463,
+    "gyro_weight": 1.0
+  },
+  "queue_overflow": 0,
+  "peak_pending": 0,
+  "lane_valid_total": [
+    0,
+    0
+  ],
+  "final_pose_variances": [
+    1.3609222641446098e-05,
+    0.000627158445783587,
+    0.0007340094214212978
+  ],
+  "zero_commands_during_motion": 0,
+  "final_zero": true,
+  "motion_states": {
+    "VALID": 79
+  },
+  "motion_full_pose_invalid": 0,
+  "motion_lane_valid_total": [
+    0,
+    0
+  ]
+}

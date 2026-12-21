@@ -1,0 +1,211 @@
+{
+  "profile": "stress",
+  "seed": 443,
+  "motion_noise_per_m": 0.0,
+  "rates": {
+    "/clock": {
+      "samples": 61773,
+      "sim_hz": 999.7086907266548,
+      "wall_hz": 253.83907606137063,
+      "max_gap_ms": 12.0,
+      "non_increasing": 0
+    },
+    "/camera/camera_info": {
+      "samples": 1873,
+      "sim_hz": 30.303520841764467,
+      "wall_hz": 7.738846772022005,
+      "max_gap_ms": 34.0,
+      "non_increasing": 0
+    },
+    "/camera/image_raw": {
+      "samples": 1872,
+      "sim_hz": 30.30352110394869,
+      "wall_hz": 7.743533100814881,
+      "max_gap_ms": 34.0,
+      "non_increasing": 0
+    },
+    "/scan": {
+      "samples": 618,
+      "sim_hz": 10.000324159616195,
+      "wall_hz": 2.5569694460303984,
+      "max_gap_ms": 100.0,
+      "non_increasing": 0
+    },
+    "/imu/data": {
+      "samples": 6179,
+      "sim_hz": 100.0,
+      "wall_hz": 25.585372948205144,
+      "max_gap_ms": 10.0,
+      "non_increasing": 0
+    },
+    "/joint_states": {
+      "samples": 3088,
+      "sim_hz": 50.0,
+      "wall_hz": 12.787879081440519,
+      "max_gap_ms": 20.0,
+      "non_increasing": 0
+    },
+    "/perception/diagnostics": {
+      "samples": 1235,
+      "sim_hz": 20.0,
+      "wall_hz": 5.1137642449683485,
+      "max_gap_ms": 52.0,
+      "non_increasing": 0
+    },
+    "/odom": {
+      "samples": 3087,
+      "sim_hz": 50.0,
+      "wall_hz": 12.78620899691682,
+      "max_gap_ms": 20.0,
+      "non_increasing": 0
+    },
+    "/cmd_vel": {
+      "samples": 4484,
+      "sim_hz": 78.42622721388335,
+      "wall_hz": 20.00419906210365,
+      "max_gap_ms": 28.0,
+      "non_increasing": 91
+    }
+  },
+  "paired_images": 1872,
+  "truth_samples": 11300,
+  "truth_hz": 182.86130441819066,
+  "truth_max_gap_ms": 13.0,
+  "truth_travel_m": 10.025772185308302,
+  "truth_yaw_rad": -0.010788285782586282,
+  "lateral_travel_m": 0.0007238550296643736,
+  "wheel_travel_m": [
+    9.999584696621193,
+    9.99638027211453
+  ],
+  "encoder_travel_m": 9.997982484367862,
+  "encoder_yaw_rad": -0.016999599504843064,
+  "residual_m": [
+    0.027204284622119886,
+    0.028375117258764616
+  ],
+  "readiness": {
+    "streams": {
+      "/joint_states": {
+        "samples": 3088,
+        "non_increasing": 0,
+        "acquisition_hz": 50.00000000000001,
+        "median_interval_ms": 20.0
+      },
+      "/imu/data": {
+        "samples": 6179,
+        "non_increasing": 0,
+        "acquisition_hz": 100.00000000000001,
+        "median_interval_ms": 10.0
+      },
+      "/odom": {
+        "samples": 3087,
+        "non_increasing": 0,
+        "acquisition_hz": 50.000000000000014,
+        "median_interval_ms": 20.0
+      },
+      "/perception/diagnostics": {
+        "samples": 1235,
+        "non_increasing": 0,
+        "acquisition_hz": 20.0,
+        "median_interval_ms": 50.0
+      }
+    },
+    "matched_odometry": 3087,
+    "odometry_imu_bracket_pct": 100.0,
+    "states": {
+      "INITIALIZING": 41,
+      "VALID": 1194
+    },
+    "m2_gyro_fused_diagnostics": 1194,
+    "m2_fresh_input_diagnostics": 1235,
+    "encoder_counts": 600,
+    "estimator_ticks": 600,
+    "ready": true,
+    "blockers": []
+  },
+  "intrinsics": [
+    [
+      640,
+      480,
+      554.2562584220408,
+      0.0,
+      320.0,
+      0.0,
+      554.2562584220408,
+      240.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "final_diagnostic": {
+    "method": "M2",
+    "status": "VALID",
+    "reason": "",
+    "full_pose_valid": true,
+    "position_valid": true,
+    "heading_valid": true,
+    "forward_velocity_valid": true,
+    "angular_velocity_valid": true,
+    "forward_velocity_mps": 0.0,
+    "angular_velocity_radps": -0.006528752185443682,
+    "angular_velocity_source": "interval",
+    "bias_valid": true,
+    "bias_radps": 0.02262862324960302,
+    "bias_variance": 1e-06,
+    "stationary": false,
+    "history_valid": true,
+    "history_start_s": 59.74,
+    "history_end_s": 61.74,
+    "encoder_available": true,
+    "imu_available": true,
+    "encoder_age_s": 0.00999999999999801,
+    "imu_age_s": 0.00999999999999801,
+    "alignment_pending": 0,
+    "sync_ms": 0.0,
+    "processing_ms": 0.36445,
+    "state_stamp_s": 61.74,
+    "last_valid_pose_s": 61.74,
+    "rejected_wheels": 0,
+    "rejected_imu": 1,
+    "discontinuities": 0,
+    "covariance_healthy": true,
+    "disagreement_rad": 0.00013057504370889405,
+    "disagreement_normalized": 0.006881319569320983,
+    "gyro_weight": 1.0
+  },
+  "queue_overflow": 0,
+  "peak_pending": 1,
+  "lane_valid_total": [
+    1592,
+    1872
+  ],
+  "final_pose_variances": [
+    0.0009353378001844166,
+    1.040196629750613,
+    0.07486529752925414
+  ],
+  "zero_commands_during_motion": 0,
+  "final_zero": true,
+  "motion_states": {
+    "VALID": 1142
+  },
+  "motion_full_pose_invalid": 0,
+  "motion_lane_valid_total": [
+    1505,
+    1730
+  ],
+  "finished": true,
+  "truth_x_m": 10.02574911422873,
+  "m2_x_m": 9.991996688787427,
+  "path_m": 10.025755744301467,
+  "m2_path_m": 9.997626421255488,
+  "lane_max_m": 0.004550063105178022,
+  "lane_rms_m": 0.0015283026204640075,
+  "heading_max_rad": 0.01081714696896367,
+  "heading_rms_rad": 0.0030688828273934283,
+  "m2_heading_rms_rad": 0.03352526018171171,
+  "m2_position_rms_m": 0.2008436799543786,
+  "stopped_drift_m": 0.0
+}

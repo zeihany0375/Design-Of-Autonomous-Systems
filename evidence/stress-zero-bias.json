@@ -1,0 +1,185 @@
+{
+  "rates": {
+    "/clock": {
+      "samples": 10492,
+      "sim_hz": 1000.0,
+      "wall_hz": 344.36695100846674,
+      "max_gap_ms": 1.0,
+      "non_increasing": 0
+    },
+    "/imu/data": {
+      "samples": 1050,
+      "sim_hz": 100.01906941266209,
+      "wall_hz": 34.469699190307544,
+      "max_gap_ms": 10.0,
+      "non_increasing": 0
+    },
+    "/camera/camera_info": {
+      "samples": 318,
+      "sim_hz": 30.305927342256215,
+      "wall_hz": 10.732801495903933,
+      "max_gap_ms": 34.0,
+      "non_increasing": 0
+    },
+    "/camera/image_raw": {
+      "samples": 318,
+      "sim_hz": 30.305927342256215,
+      "wall_hz": 10.765570933584037,
+      "max_gap_ms": 34.0,
+      "non_increasing": 0
+    },
+    "/scan": {
+      "samples": 105,
+      "sim_hz": 10.001923446816695,
+      "wall_hz": 3.5619150353138416,
+      "max_gap_ms": 100.0,
+      "non_increasing": 0
+    },
+    "/joint_states": {
+      "samples": 523,
+      "sim_hz": 50.0,
+      "wall_hz": 17.809817553122503,
+      "max_gap_ms": 20.0,
+      "non_increasing": 0
+    },
+    "/perception/diagnostics": {
+      "samples": 209,
+      "sim_hz": 20.0,
+      "wall_hz": 7.116614108029134,
+      "max_gap_ms": 50.0,
+      "non_increasing": 0
+    },
+    "/odom": {
+      "samples": 522,
+      "sim_hz": 50.0,
+      "wall_hz": 17.788534486144297,
+      "max_gap_ms": 20.0,
+      "non_increasing": 0
+    }
+  },
+  "paired_images": 318,
+  "truth_samples": 1538,
+  "truth_hz": 146.50652940615765,
+  "truth_max_gap_ms": 18.0,
+  "truth_travel_m": 0.0002512749377554715,
+  "truth_yaw_rad": 4.088921441480764e-05,
+  "lateral_travel_m": 5.015670985894131e-07,
+  "wheel_travel_m": [
+    0.0,
+    0.0
+  ],
+  "encoder_travel_m": 0.0,
+  "encoder_yaw_rad": 0.0,
+  "residual_m": [
+    0.00024742112929687583,
+    0.0002551287462140672
+  ],
+  "readiness": {
+    "streams": {
+      "/joint_states": {
+        "samples": 523,
+        "non_increasing": 0,
+        "acquisition_hz": 49.99999999999999,
+        "median_interval_ms": 20.0
+      },
+      "/imu/data": {
+        "samples": 1050,
+        "non_increasing": 0,
+        "acquisition_hz": 100.01906941266209,
+        "median_interval_ms": 10.0
+      },
+      "/odom": {
+        "samples": 522,
+        "non_increasing": 0,
+        "acquisition_hz": 49.99999999999999,
+        "median_interval_ms": 20.0
+      },
+      "/perception/diagnostics": {
+        "samples": 209,
+        "non_increasing": 0,
+        "acquisition_hz": 20.0,
+        "median_interval_ms": 50.0
+      }
+    },
+    "matched_odometry": 522,
+    "odometry_imu_bracket_pct": 100.0,
+    "states": {
+      "INITIALIZING": 92,
+      "VALID": 117
+    },
+    "m2_gyro_fused_diagnostics": 117,
+    "m2_fresh_input_diagnostics": 209,
+    "encoder_counts": 600,
+    "estimator_ticks": 600,
+    "ready": true,
+    "blockers": []
+  },
+  "intrinsics": [
+    [
+      640,
+      480,
+      554.2562584220408,
+      0.0,
+      320.0,
+      0.0,
+      554.2562584220408,
+      240.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "final_diagnostic": {
+    "method": "M2",
+    "status": "VALID",
+    "reason": "",
+    "full_pose_valid": true,
+    "position_valid": true,
+    "heading_valid": true,
+    "forward_velocity_valid": true,
+    "angular_velocity_valid": true,
+    "forward_velocity_mps": 0.0,
+    "angular_velocity_radps": 0.01925624264661121,
+    "angular_velocity_source": "interval",
+    "bias_valid": true,
+    "bias_radps": -0.006116874995800319,
+    "bias_variance": 5.080785287963148e-06,
+    "stationary": false,
+    "history_valid": true,
+    "history_start_s": 8.44,
+    "history_end_s": 10.44,
+    "encoder_available": true,
+    "imu_available": true,
+    "encoder_age_s": 0.009999999999999787,
+    "imu_age_s": 0.009999999999999787,
+    "alignment_pending": 0,
+    "sync_ms": 0.0,
+    "processing_ms": 0.384679,
+    "state_stamp_s": 10.44,
+    "last_valid_pose_s": 10.44,
+    "rejected_wheels": 0,
+    "rejected_imu": 0,
+    "discontinuities": 0,
+    "covariance_healthy": true,
+    "disagreement_rad": -0.000385124852932216,
+    "disagreement_normalized": 0.056808058094768354,
+    "gyro_weight": 1.0
+  },
+  "queue_overflow": 0,
+  "peak_pending": 0,
+  "lane_valid_total": [
+    0,
+    318
+  ],
+  "final_pose_variances": [
+    1.1396938633534346e-05,
+    1.0038252808803873e-08,
+    0.0009050316491789384
+  ],
+  "stationary_gate": {
+    "samples": 1050,
+    "gyro_outside": 6,
+    "accel_outside": 14,
+    "longest_pass_s": 3.23
+  }
+}
