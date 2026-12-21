@@ -19,6 +19,7 @@ setup(
         "camera_probe = mct443s_hardware.capture:probe",
         "vision_camera = mct443s_hardware.camera:main",
         "calibrate_vision = mct443s_hardware.calibration:main",
+        "esp32_bridge = mct443s_hardware.esp32_bridge:main",
     ]},
     zip_safe=True,
     maintainer="MCT443s project team",
