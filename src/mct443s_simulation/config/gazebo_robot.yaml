@@ -1,0 +1,43 @@
+# The robot model in Gazebo. The real robot has its own size, see amr_hardware/config/robot_geometry.yaml.
+/**/lane_detection:
+  ros__parameters:
+    threshold_mode: auto        # tape is darker than auto_ratio x the floor brightness of its image row
+    auto_ratio: 0.6
+    floor_z: 0.0
+    min_x: 0.18
+    max_x: 1.8
+    lookahead_m: 1.1
+    lane_width: 0.40            # tape centre to tape centre
+    tape_width: 0.019
+    width_convention: center_to_center
+    max_age_s: 0.25
+/**/state_estimation:
+  ros__parameters:
+    radius_left: 0.034
+    radius_right: 0.034
+    track: 0.1885
+    offset: 0.0
+    left_sign: 1
+    right_sign: 1
+    ticks: 0
+    motion_noise_per_m: 0.0043
+    method: M2
+    calibration_s: 2.0          # keep the robot still this long after launch
+/**/lane_occupancy:
+  ros__parameters:
+    front: 0.207226
+    rear: -0.062774
+    left: 0.115
+    right: -0.115
+    left_margin: 0.04
+    right_margin: 0.04
+    horizon: 4.0
+    no_return: "inf"
+    min_coverage: 0.6
+/**/motion_controller:
+  ros__parameters:
+    wheel_radius: 0.034
+    track_width: 0.1885
+/**/task_manager:
+  ros__parameters:
+    front: 0.207226

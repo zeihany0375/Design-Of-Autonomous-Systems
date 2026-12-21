@@ -31,8 +31,9 @@ Tips:
 ## Bring-up launch files
 
 ```bash
-ros2 launch mct443s_hardware lidar_bench.launch.py   # LD06 + base_link -> LiDAR_Link TF
-ros2 launch mct443s_hardware imu_bench.launch.py     # ESP32 IMU bridge + base_link -> imu_link TF
+ros2 launch amr_hardware lidar_bench.launch.py   # LD06 and its mounting TF
+ros2 launch amr_hardware imu_bench.launch.py     # ESP32 IMU bridge and its mounting TF
+ros2 launch amr_hardware vision_bench.launch.py  # camera and lane detection
 ```
 
 Note: `setup_pi.sh` was written from the steps used on our Pi but has not yet been run end-to-end

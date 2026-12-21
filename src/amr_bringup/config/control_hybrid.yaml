@@ -1,0 +1,13 @@
+# Second setup: LQR on the Pi, plus motor voltage feedforward for the ESP32 speed loop.
+/**/motion_controller:
+  ros__parameters:
+    mode: hybrid
+    rate_hz: 100.0
+    allowed_e_y: 0.02           # m. Largest acceptable errors set the LQR gains (Bryson's rule)
+    allowed_e_psi_deg: 4.0
+    allowed_turn_rate: 0.6      # rad/s
+    max_acceleration: 0.5
+    max_braking: 0.8
+    max_turn_rate: 2.0
+    max_wheel_speed: 25.0
+    actuation_delay: 0.03

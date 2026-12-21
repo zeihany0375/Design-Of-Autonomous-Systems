@@ -1,0 +1,17 @@
+# Settings of the real robot that are not dimensions. Dimensions and sensor positions are in
+# amr_hardware/config/robot_geometry.yaml and are added by robot.launch.py.
+/**/state_estimation:
+  ros__parameters:
+    offset: 0.0
+    left_sign: 1                # the ESP32 bridge must report forward as positive on both wheels
+    right_sign: 1
+    motion_noise_per_m: 0.0043  # from the simulation study. Tune with measured straight runs
+    method: M2
+    calibration_s: 2.0          # keep the robot still this long after launch
+/**/lane_occupancy:
+  ros__parameters:
+    left_margin: 0.04
+    right_margin: 0.04
+    horizon: 4.0
+    no_return: unknown          # the LD06 reports a lost beam and an empty direction the same way
+    min_coverage: 0.6

@@ -1,0 +1,13 @@
+# Lane detection on the real robot. Used by the camera bench and by the full robot.
+/**/lane_detection:
+  ros__parameters:
+    threshold_mode: auto        # tape is darker than auto_ratio x the floor brightness of its image row
+    auto_ratio: 0.6
+    floor_z: 0.0
+    min_x: 0.18
+    max_x: 1.8
+    lookahead_m: 1.1
+    lane_width: 0.40            # tape centre to tape centre
+    tape_width: 0.018
+    width_convention: center_to_center
+    max_age_s: 0.25

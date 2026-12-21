@@ -1,0 +1,24 @@
+# Size of the real robot and where its sensors are. The only place to change these values.
+# Positions are in metres from the centre of the rear axle: forward, left, up.
+# Angles are roll, pitch (positive looks down), yaw (positive left), in degrees.
+# null = not measured yet. Never fill in a guess.
+
+robot:
+  wheel_radius_m: 0.0325      # 65 mm wheel
+  track_width_m: 0.26         # "about 26 cm". Measure between the tyre centres, it sets the turning accuracy
+  width_m: 0.287              # widest point
+  front_m: 0.207              # axle to front edge. CAD value, measure it
+  rear_m: -0.063              # axle to rear edge. CAD value, measure it
+  encoder_counts_per_wheel_turn: 448  # counting both edges of channel A. Confirm by turning the wheel once
+
+camera:
+  xyz_from_axle_m: [0.158343, 0.0, 0.022696]
+  rpy_deg: [0.0, null, 0.0]   # tilt is NOT measured. The robot will not start without it
+
+lidar:                        # LD06
+  xyz_from_axle_m: [0.135946, 0.0, 0.0698]
+  rpy_deg: [0.0, 0.0, -90.0]  # yaw measured on the robot 2026-12-21, scan not mirrored
+
+imu:                          # BMI160
+  xyz_from_axle_m: [0.046910, 0.0, 0.0491]
+  rpy_deg: [0.0, 180.0, 0.0]  # mounted upside down. Turn left by hand to check the yaw sign

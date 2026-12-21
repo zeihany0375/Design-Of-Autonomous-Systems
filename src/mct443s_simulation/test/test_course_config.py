@@ -16,29 +16,29 @@ runner = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(runner)
 
 
-@pytest.mark.parametrize('course,threshold', [('task1',65), ('task2',100)])
+@pytest.mark.parametrize('course', ['task1', 'task2'])
 @pytest.mark.parametrize('profile,override,ticks', [
     ('baseline',None,0), ('nominal',None,600), ('stress',None,600),
     ('nominal',0,0), ('baseline',1200,1200)])
-def test_effective_settings(tmp_path,course,threshold,profile,override,ticks):
+def test_effective_settings(tmp_path,course,profile,override,ticks):
     layer = tmp_path/'overrides.yaml'
     if override is not None:
         layer.write_text(f'encoder:\n  counts_per_revolution: {override}\n')
     args = SimpleNamespace(sensor_noise_profile=profile,sensor_noise_seed='443',
                            sensor_noise_overrides=layer if layer.exists() else None)
     stub = SimpleNamespace(course=course,simulation=ROOT,workspace=tmp_path)
-    settings = yaml.safe_load(runner.CourseLaunch.perception_config(stub,args).read_text())
-    assert settings['/**/lane_detection']['ros__parameters']['threshold']==threshold
+    settings = yaml.safe_load(runner.CourseLaunch.robot_config(stub,args).read_text())
+    assert settings['/**/lane_detection']['ros__parameters']['threshold_mode']=='auto'
     state = settings['/**/state_estimation']['ros__parameters']
     assert state['ticks']==ticks==stub.noise.encoder.counts_per_revolution
     assert state["method"] == "M2"
-    default = yaml.safe_load((ROOT/"config/gazebo_perception.yaml").read_text())
+    default = yaml.safe_load((ROOT/"config/gazebo_robot.yaml").read_text())
     assert state["motion_noise_per_m"] == default["/**/state_estimation"]["ros__parameters"]["motion_noise_per_m"]
 
 
 def test_continuity_loss_requires_full_restart():
     stub = SimpleNamespace(continuity_lost=False, clock_rolled_back=False, children={})
-    state = SimpleNamespace(name="B4 state estimation",message="INVALID",
+    state = SimpleNamespace(name="state_estimation",message="INVALID",
                             values=[SimpleNamespace(key="discontinuities",value="1")])
     runner.CourseLaunch.on_diagnostics(stub,SimpleNamespace(status=[state]))
     assert not stub.estimator_ready
@@ -62,6 +62,16 @@ def test_tools_preserve_physics_and_source(tmp_path):
         assert float(physics.findtext('real_time_factor'))==factor
         assert float(physics.findtext('max_step_size'))==.001
 
+
+def test_obstacles_can_be_moved(tmp_path):
+    stub = SimpleNamespace(course='task2',simulation=ROOT,workspace=tmp_path,with_tools=False,obstacle_shift=[.5,-1.])
+    def boxes(path):
+        return [float(m.find('pose').text.split()[0]) for m in runner.ElementTree.parse(path).findall('./world/model')
+                if 'obstacle' in m.get('name')]
+    assert boxes(runner.CourseLaunch.world_file(stub,None)) == [-.5, 2.]
+    assert boxes(ROOT/'worlds/task2.sdf') == [-1., 3.]
+
+
 @pytest.mark.parametrize("value", [0., 2e-4, -1., float("nan"), float("inf")])
 def test_motion_coefficient_override(tmp_path, value):
     args = SimpleNamespace(sensor_noise_profile="nominal", sensor_noise_seed="443",
@@ -69,9 +79,9 @@ def test_motion_coefficient_override(tmp_path, value):
     stub = SimpleNamespace(course="task2", simulation=ROOT, workspace=tmp_path)
     if not runner.isfinite(value) or value < 0:
         with pytest.raises(ValueError, match="nonnegative"):
-            runner.CourseLaunch.perception_config(stub, args)
+            runner.CourseLaunch.robot_config(stub, args)
     else:
-        settings = yaml.safe_load(runner.CourseLaunch.perception_config(stub, args).read_text())
+        settings = yaml.safe_load(runner.CourseLaunch.robot_config(stub, args).read_text())
         assert settings["/**/state_estimation"]["ros__parameters"]["motion_noise_per_m"] == value
 
 def test_close_cleans_descendant_after_leader_exit():

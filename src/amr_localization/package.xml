@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>amr_localization</name>
+  <version>0.1.0</version>
+  <description>Wheel and gyro odometry, and camera-corrected position on the track.</description>
+  <maintainer email="team@example.com">MCT443s project team</maintainer>
+  <license>License pending</license>
+
+  <exec_depend>amr_msgs</exec_depend>
+  <exec_depend>diagnostic_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>std_srvs</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+
+  <test_depend>python3-pytest</test_depend>
+  <test_depend>amr_test_fixtures</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

@@ -4,7 +4,7 @@ Stage 1: reads the GY-BMI160 IMU (I2C, SDA = GPIO21, SCL = GPIO22) at 200 Hz and
 the Raspberry Pi over the ESP32's USB port (CP2102, 460800 baud). Encoders and motors are not
 implemented yet: this firmware never drives a motor pin.
 
-On the Pi, `ros2 launch mct443s_hardware imu_bench.launch.py` starts the `esp32_bridge` node
+On the Pi, `ros2 launch amr_hardware imu_bench.launch.py` starts the `esp32_bridge` node
 (publishes `sensor_msgs/Imu` on `/imu/data`, frame `imu_link`) and the `base_link -> imu_link`
 mounting TF.
 

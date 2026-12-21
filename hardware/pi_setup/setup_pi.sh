@@ -49,12 +49,13 @@ if ! grep -q '^#include <pthread.h>' "$LOG"; then
 fi
 
 echo "== 4. Link the repo packages into the workspace and build"
-for pkg in mct443s_hardware mct443s_navigation; do
+PACKAGES="amr_msgs amr_perception amr_localization amr_planning amr_control amr_hardware amr_bringup"
+for pkg in $PACKAGES; do
     [ -e "$WS/src/$pkg" ] || ln -s "$REPO/src/$pkg" "$WS/src/$pkg"
 done
 set +u; source /opt/ros/jazzy/setup.bash; set -u
 cd "$WS"
-colcon build --symlink-install --packages-select mct443s_navigation mct443s_hardware
+colcon build --symlink-install --packages-select $PACKAGES
 colcon build --packages-select ldlidar_stl_ros2 --cmake-args -DCMAKE_BUILD_TYPE=Release
 
 if [ "$ESP32" = 1 ]; then

@@ -1,0 +1,12 @@
+# Uncertainties of the camera-corrected position. Used on the robot and in simulation.
+/**/track_localization:
+  ros__parameters:
+    distance_noise: 0.0009      # m^2 per m
+    slip_noise: 0.0001          # m^2 per m
+    heading_noise: 0.0012       # rad^2 per m
+    heading_drift: 1.0e-05      # rad^2 per s
+    bias_drift: 1.0e-07         # (rad/s)^2 per s
+    center_sigma: 0.02          # m. Larger = trust the camera less
+    lane_heading_sigma: 0.035   # rad
+    max_blind_distance_m: 1.5   # stop after this distance without seeing the lane
+    max_sigma_y_m: 0.10
