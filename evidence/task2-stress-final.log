@@ -1,0 +1,68 @@
+M2 ticks=600, k=0.004333312980244574 m
+Gazebo scene plugin override: /home/zeinazz/auto_ws/simulation/.task2_scene_clock/lib/libgz-sim-scene-broadcaster-system.so
+[INFO] [launch]: All log files can be found below /home/zeinazz/.ros/log/2026-12-21-15-49-38-209131-DESKTOP-44RPC6V-26968
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [lane_detection-1]: process started with pid [26971]
+[INFO] [obstacle_detection-2]: process started with pid [26972]
+[INFO] [state_estimation-3]: process started with pid [26973]
+[INFO] [launch]: All log files can be found below /home/zeinazz/.ros/log/2026-12-21-15-49-41-096350-DESKTOP-44RPC6V-27040
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [launch.user]: Gazebo Transport partition: mct443s_course_26948
+[INFO] [gazebo_server-1]: process started with pid [27044]
+[INFO] [create-2]: process started with pid [27045]
+[INFO] [robot_state_publisher-3]: process started with pid [27046]
+[INFO] [parameter_bridge-4]: process started with pid [27047]
+[INFO] [sensor_measurements-5]: process started with pid [27048]
+[INFO] [camera_measurements-6]: process started with pid [27049]
+[robot_state_publisher-3] [INFO] [1797860981.394572828] [robot_state_publisher]: Robot initialized
+[create-2] [INFO] [1797860982.147989732] [ros_gz_sim]: Entity creation successful.
+[INFO] [create-2]: process has finished cleanly [pid 27045]
+[parameter_bridge-4] [INFO] [1797860982.441345421] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/cmd_vel (geometry_msgs/msg/Twist) -> /mct443s/cmd_vel (gz.msgs.Twist)] (Lazy 0)
+[parameter_bridge-4] [INFO] [1797860982.454409933] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/clock (gz.msgs.Clock) -> /clock (rosgraph_msgs/msg/Clock)] (Lazy 0)
+[parameter_bridge-4] [INFO] [1797860982.459310537] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/mct443s/joint_states (gz.msgs.Model) -> /joint_states (sensor_msgs/msg/JointState)] (Lazy 0)
+[parameter_bridge-4] [INFO] [1797860982.466295622] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/mct443s/camera/image_raw (gz.msgs.Image) -> /camera/image_raw (sensor_msgs/msg/Image)] (Lazy 0)
+[parameter_bridge-4] [INFO] [1797860982.471069539] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/mct443s/camera/camera_info (gz.msgs.CameraInfo) -> /camera/camera_info (sensor_msgs/msg/CameraInfo)] (Lazy 0)
+[parameter_bridge-4] [INFO] [1797860982.475421086] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/mct443s/scan (gz.msgs.LaserScan) -> /sim/scan (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[parameter_bridge-4] [INFO] [1797860982.478540898] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/mct443s/imu/raw (gz.msgs.IMU) -> /sim/imu/raw (sensor_msgs/msg/Imu)] (Lazy 0)
+Gazebo Transport partition is mct443s_course_26948. Calibrating the estimator.
+[parameter_bridge-4] [INFO] [1797860995.957352269] [ros_gz_bridge]: Passing message from ROS geometry_msgs/msg/Twist to Gazebo gz.msgs.Twist (showing msg only once per type)
+[INFO] [1797860996.058173191] [task2_lane_test]: Following the right lane.
+[INFO] [1797861022.474411231] [task2_lane_test]: Following the last confirmed lane center with odometry.
+[INFO] [1797861022.622030322] [task2_lane_test]: Following the right lane.
+[INFO] [1797861023.722419871] [task2_lane_test]: Following the last confirmed lane center with odometry.
+[INFO] [1797861023.972896935] [task2_lane_test]: Following the right lane.
+[INFO] [1797861024.072036955] [task2_lane_test]: Following the last confirmed lane center with odometry.
+[INFO] [1797861024.522097408] [task2_lane_test]: Following the right lane.
+[INFO] [1797861024.671879748] [task2_lane_test]: Following the last confirmed lane center with odometry.
+[INFO] [1797861026.972280026] [task2_lane_test]: Following the right lane.
+[INFO] [1797861027.122224196] [task2_lane_test]: Following the last confirmed lane center with odometry.
+[INFO] [1797861041.922142203] [task2_lane_test]: First box detected at 0.99 m clearance. Switching left after 2.68 m of travel.
+[INFO] [1797861061.843253475] [task2_lane_test]: Left lane confirmed by camera. Continuing past the first box.
+[INFO] [1797861069.191186778] [task2_lane_test]: Stopped because the obstacle is too close.
+[INFO] [1797861080.512311736] [task2_lane_test]: Following the last confirmed lane center with odometry.
+[INFO] [1797861111.128841228] [task2_lane_test]: Second box detected at 0.98 m clearance. Switching right after 6.69 m of travel.
+[INFO] [1797861130.327992898] [task2_lane_test]: Right lane confirmed by camera. Continuing past the second box.
+[INFO] [1797861147.700373638] [task2_lane_test]: Following the last confirmed lane center with odometry.
+[INFO] [1797861172.032246380] [task2_lane_test]: Reached 9.99 m by odometry with 2 lane changes. Stopping.
+Saved evidence/raw/stress-validation/with-k/task2-stress-final 72690 messages and 9468 truth samples
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [camera_measurements-6]: sending signal 'SIGINT' to process[camera_measurements-6]
+[INFO] [sensor_measurements-5]: sending signal 'SIGINT' to process[sensor_measurements-5]
+[INFO] [parameter_bridge-4]: sending signal 'SIGINT' to process[parameter_bridge-4]
+[INFO] [robot_state_publisher-3]: sending signal 'SIGINT' to process[robot_state_publisher-3]
+[INFO] [gazebo_server-1]: sending signal 'SIGINT' to process[gazebo_server-1]
+[parameter_bridge-4] [INFO] [1797861178.698064311] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[robot_state_publisher-3] [INFO] [1797861178.699765547] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [robot_state_publisher-3]: process has finished cleanly [pid 27046]
+[INFO] [parameter_bridge-4]: process has finished cleanly [pid 27047]
+[INFO] [sensor_measurements-5]: process has finished cleanly [pid 27048]
+[INFO] [camera_measurements-6]: process has finished cleanly [pid 27049]
+[INFO] [gazebo_server-1]: process has finished cleanly [pid 27044]
+[INFO] [launch]: process[gazebo_server-1] was required: shutting down launched system
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [state_estimation-3]: sending signal 'SIGINT' to process[state_estimation-3]
+[INFO] [obstacle_detection-2]: sending signal 'SIGINT' to process[obstacle_detection-2]
+[INFO] [lane_detection-1]: sending signal 'SIGINT' to process[lane_detection-1]
+[INFO] [obstacle_detection-2]: process has finished cleanly [pid 26972]
+[INFO] [state_estimation-3]: process has finished cleanly [pid 26973]
+[INFO] [lane_detection-1]: process has finished cleanly [pid 26971]

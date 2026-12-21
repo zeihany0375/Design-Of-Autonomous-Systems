@@ -1,0 +1,161 @@
+{
+  "rates": {
+    "/clock": {
+      "samples": 17290,
+      "sim_hz": 999.6530789245446,
+      "wall_hz": 400.2804312794046,
+      "max_gap_ms": 7.0,
+      "non_increasing": 0
+    },
+    "/imu/data": {
+      "samples": 1730,
+      "sim_hz": 100.0,
+      "wall_hz": 40.03929736200306,
+      "max_gap_ms": 10.0,
+      "non_increasing": 0
+    },
+    "/joint_states": {
+      "samples": 864,
+      "sim_hz": 50.0,
+      "wall_hz": 20.014902371316285,
+      "max_gap_ms": 20.0,
+      "non_increasing": 0
+    },
+    "/perception/diagnostics": {
+      "samples": 346,
+      "sim_hz": 20.0,
+      "wall_hz": 8.005214288073253,
+      "max_gap_ms": 50.0,
+      "non_increasing": 0
+    },
+    "/odom": {
+      "samples": 863,
+      "sim_hz": 50.0,
+      "wall_hz": 20.011209813583168,
+      "max_gap_ms": 20.0,
+      "non_increasing": 0
+    },
+    "/cmd_vel": {
+      "samples": 214,
+      "sim_hz": 19.88424197162061,
+      "wall_hz": 8.814104736394222,
+      "max_gap_ms": 51.0,
+      "non_increasing": 0
+    }
+  },
+  "paired_images": 0,
+  "truth_samples": 2391,
+  "truth_hz": 138.190228389708,
+  "truth_max_gap_ms": 10.0,
+  "truth_travel_m": 0.009205212713767626,
+  "truth_yaw_rad": 4.2072045609615945,
+  "lateral_travel_m": 0.43594763058227104,
+  "wheel_travel_m": [
+    -1.0001364932458225,
+    1.0001364932458225
+  ],
+  "encoder_travel_m": 0.0,
+  "encoder_yaw_rad": 10.611527779796525,
+  "residual_m": [
+    0.6128126760889598,
+    -0.5944022506614249
+  ],
+  "readiness": {
+    "streams": {
+      "/joint_states": {
+        "samples": 864,
+        "non_increasing": 0,
+        "acquisition_hz": 50.00000000000001,
+        "median_interval_ms": 20.0
+      },
+      "/imu/data": {
+        "samples": 1730,
+        "non_increasing": 0,
+        "acquisition_hz": 100.0,
+        "median_interval_ms": 10.0
+      },
+      "/odom": {
+        "samples": 863,
+        "non_increasing": 0,
+        "acquisition_hz": 50.000000000000014,
+        "median_interval_ms": 20.0
+      },
+      "/perception/diagnostics": {
+        "samples": 346,
+        "non_increasing": 0,
+        "acquisition_hz": 20.000000000000004,
+        "median_interval_ms": 50.0
+      }
+    },
+    "matched_odometry": 863,
+    "odometry_imu_bracket_pct": 100.0,
+    "states": {
+      "INITIALIZING": 92,
+      "VALID": 254
+    },
+    "m2_gyro_fused_diagnostics": 254,
+    "m2_fresh_input_diagnostics": 346,
+    "encoder_counts": 600,
+    "estimator_ticks": 600,
+    "ready": true,
+    "blockers": []
+  },
+  "intrinsics": [],
+  "final_diagnostic": {
+    "method": "M2",
+    "status": "VALID",
+    "reason": "",
+    "full_pose_valid": true,
+    "position_valid": true,
+    "heading_valid": true,
+    "forward_velocity_valid": true,
+    "angular_velocity_valid": true,
+    "forward_velocity_mps": 0.0,
+    "angular_velocity_radps": -0.00205904203335658,
+    "angular_velocity_source": "interval",
+    "bias_valid": true,
+    "bias_radps": 0.01707379270478553,
+    "bias_variance": 1e-06,
+    "stationary": false,
+    "history_valid": true,
+    "history_start_s": 15.3,
+    "history_end_s": 17.28,
+    "encoder_available": true,
+    "imu_available": true,
+    "encoder_age_s": 0.019999999999999574,
+    "imu_age_s": 0.010000000000001563,
+    "alignment_pending": 0,
+    "sync_ms": 0.0,
+    "processing_ms": 0.51451,
+    "state_stamp_s": 17.28,
+    "last_valid_pose_s": 17.28,
+    "rejected_wheels": 0,
+    "rejected_imu": 0,
+    "discontinuities": 0,
+    "covariance_healthy": true,
+    "disagreement_rad": 4.1180840667130725e-05,
+    "disagreement_normalized": 0.0006857177919510579,
+    "gyro_weight": 1.0
+  },
+  "queue_overflow": 0,
+  "peak_pending": 0,
+  "lane_valid_total": [
+    0,
+    0
+  ],
+  "final_pose_variances": [
+    1.229906481194833e-05,
+    6.546470373146789e-06,
+    0.0014701890922006035
+  ],
+  "zero_commands_during_motion": 0,
+  "final_zero": true,
+  "motion_states": {
+    "VALID": 211
+  },
+  "motion_full_pose_invalid": 0,
+  "motion_lane_valid_total": [
+    0,
+    0
+  ]
+}

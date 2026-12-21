@@ -1,0 +1,108 @@
+{
+  "streams": {
+    "image": {
+      "owner": [
+        "camera_measurements"
+      ],
+      "count": 81,
+      "hz_sim": 30.3,
+      "clean_hz_sim": 30.29,
+      "paired_clean": 81
+    },
+    "info": {
+      "owner": [
+        "ros_gz_bridge"
+      ],
+      "count": 81,
+      "hz_sim": 30.3,
+      "clean_hz_sim": null,
+      "paired_clean": 0
+    },
+    "scan": {
+      "owner": [
+        "sensor_measurements"
+      ],
+      "count": 28,
+      "hz_sim": 10.0,
+      "clean_hz_sim": 10.0,
+      "paired_clean": 27
+    },
+    "joint": {
+      "owner": [
+        "sensor_measurements"
+      ],
+      "count": 139,
+      "hz_sim": 50.0,
+      "clean_hz_sim": 50.0,
+      "paired_clean": 135
+    },
+    "imu": {
+      "owner": [
+        "sensor_measurements"
+      ],
+      "count": 275,
+      "hz_sim": 100.0,
+      "clean_hz_sim": 100.0,
+      "paired_clean": 269
+    }
+  },
+  "calibration_pairs": 81,
+  "stats": {
+    "gyro": {
+      "samples": 269,
+      "mean": [
+        0.0006620972205925892,
+        0.002209875945807872,
+        0.016529346512264665
+      ],
+      "std": [
+        0.010991221033215794,
+        0.010247959918105464,
+        0.010446000692493431
+      ],
+      "peak": 0.04376982435248751
+    },
+    "accel": {
+      "samples": 269,
+      "mean": [
+        -0.0020643468038679977,
+        0.0011258275184211125,
+        1.1025851162585796e-05
+      ],
+      "std": [
+        0.024846943005516365,
+        0.024831824484628853,
+        0.025614248251642012
+      ],
+      "peak": 0.07472418159935934
+    },
+    "joint": {
+      "samples": 270,
+      "mean": -4.3696667017393646e-05,
+      "std": 0.00301439192126324,
+      "peak": 0.005226069153064117
+    },
+    "image": {
+      "samples": 1440106,
+      "mean": 7.291129958489166e-05,
+      "std": 3.0137430851252187,
+      "peak": 16.0
+    },
+    "scan": {
+      "samples": 178,
+      "mean": 0.0002879962557926774,
+      "std": 0.009803736582398415,
+      "peak": 0.02933359146118164
+    }
+  },
+  "counts": {
+    "scan_valid": 178,
+    "scan_hits_to_nan": 0,
+    "obstacle_strong return": 19,
+    "odom": 92,
+    "estimator_M2_VALID": 37,
+    "estimator_both_inputs_fresh": 37,
+    "lane_valid": 56
+  },
+  "errors": {}
+}

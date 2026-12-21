@@ -73,7 +73,8 @@
       "max_wheel_rate": 40.0,
       "max_interval": 0.1,
       "wheel_sigma_m": 0.00015,
-      "ticks": 0
+      "ticks": 0,
+      "motion_noise_per_m": 0.0
     },
     "camera_stale_s": 0.25,
     "estimator_time_s": {

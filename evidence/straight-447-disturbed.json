@@ -1,0 +1,161 @@
+{
+  "rates": {
+    "/clock": {
+      "samples": 14701,
+      "sim_hz": 1000.0,
+      "wall_hz": 356.3050187117581,
+      "max_gap_ms": 1.0,
+      "non_increasing": 0
+    },
+    "/perception/diagnostics": {
+      "samples": 294,
+      "sim_hz": 20.0,
+      "wall_hz": 7.119087520737149,
+      "max_gap_ms": 51.0,
+      "non_increasing": 0
+    },
+    "/odom": {
+      "samples": 732,
+      "sim_hz": 50.0,
+      "wall_hz": 17.79168546653446,
+      "max_gap_ms": 20.0,
+      "non_increasing": 0
+    },
+    "/imu/data": {
+      "samples": 1456,
+      "sim_hz": 100.0,
+      "wall_hz": 35.70070787630044,
+      "max_gap_ms": 10.0,
+      "non_increasing": 0
+    },
+    "/joint_states": {
+      "samples": 728,
+      "sim_hz": 50.0,
+      "wall_hz": 17.84717493770848,
+      "max_gap_ms": 20.0,
+      "non_increasing": 0
+    },
+    "/cmd_vel": {
+      "samples": 162,
+      "sim_hz": 19.876543209876544,
+      "wall_hz": 7.278742172413711,
+      "max_gap_ms": 52.0,
+      "non_increasing": 0
+    }
+  },
+  "paired_images": 0,
+  "truth_samples": 2264,
+  "truth_hz": 153.94557823129253,
+  "truth_max_gap_ms": 10.0,
+  "truth_travel_m": 0.8118338613113896,
+  "truth_yaw_rad": -0.0464906278120365,
+  "lateral_travel_m": 0.058089678399130706,
+  "wheel_travel_m": [
+    1.9999169393242384,
+    1.9999169393242384
+  ],
+  "encoder_travel_m": 1.9999169393242384,
+  "encoder_yaw_rad": 0.0,
+  "residual_m": [
+    -1.1837013363415654,
+    -1.1924648196841323
+  ],
+  "readiness": {
+    "streams": {
+      "/joint_states": {
+        "samples": 728,
+        "non_increasing": 0,
+        "acquisition_hz": 50.0,
+        "median_interval_ms": 20.0
+      },
+      "/imu/data": {
+        "samples": 1456,
+        "non_increasing": 0,
+        "acquisition_hz": 100.00000000000001,
+        "median_interval_ms": 10.0
+      },
+      "/odom": {
+        "samples": 732,
+        "non_increasing": 0,
+        "acquisition_hz": 50.00000000000001,
+        "median_interval_ms": 20.0
+      },
+      "/perception/diagnostics": {
+        "samples": 294,
+        "non_increasing": 0,
+        "acquisition_hz": 20.000000000000004,
+        "median_interval_ms": 50.0
+      }
+    },
+    "matched_odometry": 728,
+    "odometry_imu_bracket_pct": 99.4535519125683,
+    "states": {
+      "INITIALIZING": 92,
+      "VALID": 202
+    },
+    "m2_gyro_fused_diagnostics": 202,
+    "m2_fresh_input_diagnostics": 294,
+    "encoder_counts": 600,
+    "estimator_ticks": 600,
+    "ready": true,
+    "blockers": []
+  },
+  "intrinsics": [],
+  "final_diagnostic": {
+    "method": "M2",
+    "status": "VALID",
+    "reason": "",
+    "full_pose_valid": true,
+    "position_valid": true,
+    "heading_valid": true,
+    "forward_velocity_valid": true,
+    "angular_velocity_valid": true,
+    "forward_velocity_mps": 0.0,
+    "angular_velocity_radps": -0.000635683684739347,
+    "angular_velocity_source": "interval",
+    "bias_valid": true,
+    "bias_radps": 0.016882977593535388,
+    "bias_variance": 1e-06,
+    "stationary": false,
+    "history_valid": true,
+    "history_start_s": 12.68,
+    "history_end_s": 14.68,
+    "encoder_available": true,
+    "imu_available": true,
+    "encoder_age_s": 0.019999999999999574,
+    "imu_age_s": 0.009999999999999787,
+    "alignment_pending": 0,
+    "sync_ms": 0.0,
+    "processing_ms": 0.368784,
+    "state_stamp_s": 14.68,
+    "last_valid_pose_s": 14.68,
+    "rejected_wheels": 0,
+    "rejected_imu": 0,
+    "discontinuities": 0,
+    "covariance_healthy": true,
+    "disagreement_rad": 1.2713673694786669e-05,
+    "disagreement_normalized": 6.541116574866497e-05,
+    "gyro_weight": 1.0
+  },
+  "queue_overflow": 0,
+  "peak_pending": 0,
+  "lane_valid_total": [
+    0,
+    0
+  ],
+  "final_pose_variances": [
+    2.3062385152308186e-05,
+    0.0026816857019702767,
+    0.0010664579974477679
+  ],
+  "zero_commands_during_motion": 0,
+  "final_zero": true,
+  "motion_states": {
+    "VALID": 159
+  },
+  "motion_full_pose_invalid": 0,
+  "motion_lane_valid_total": [
+    0,
+    0
+  ]
+}

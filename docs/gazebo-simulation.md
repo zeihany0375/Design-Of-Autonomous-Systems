@@ -21,6 +21,8 @@ ros2 launch mct443s_simulation simulation.launch.py world:=task2
 
 The launch accepts `world:=empty`, `world:=task1` and `world:=task2`. Use `headless:=true` for CI or command-line tests and `rviz:=true` for the robot and sensor displays. Task 2 starts in the right lane. The 10 m track runs from Gazebo x = -5 m to x = +5 m. Each lane is 0.40 m wide. The shared centerline and outer boundaries use provisional 19 mm tape. The 20 cm boxes are centered at 4 m in the right lane and 8 m in the left lane.
 
+The baseline launch supplies clean measurements. The `nominal` and `stress` profiles add configurable simulation-only noise. [Sensor noise guide](sensor-noise.md)
+
 ## Same-host perception check
 
 Build the three packages using the [combined workspace instructions](../README.md#build-the-workspace).
@@ -76,6 +78,7 @@ Rates are based on simulation timestamps. Wall-clock delivery depends on the hos
 - The scan has 450 rays spaced 0.8° apart, starts at −π, and covers 0.02–12 m. Gazebo uses positive infinity for rays without a return. A scan is a single snapshot with zero time increment and a 0.10 s nominal scan period at the default update rate.
 - The IMU publishes m/s² and rad/s in `IMU_Link`. The resting Z acceleration is about 9.8 m/s². The orientation-unavailable flag is `orientation_covariance[0] = -1`.
 - Both `Left_Wheel_Joint` and `Right_Wheel_Joint` increase during simulated forward motion. Wheel radius is 0.034 m and separation is 0.1885 m.
+- The [8.15.0 plugin](https://github.com/gazebosim/gz-sim/blob/gz-sim8_8.15.0/src/systems/joint_state_publisher/JointStatePublisher.cc#L98-L109) reads the 50 Hz target. A second check in the sensor adapter discards duplicate and excess acquisitions before quantization. The physics step stays at 1 ms.
 
 ## TF and odometry ownership
 
@@ -83,7 +86,11 @@ The simulator's `robot_state_publisher` publishes the transform tree rooted at `
 
 The integration launch command assigns `/odom` and `odom → base_footprint` to M2. The configuration puts the estimator origin at the axle, uses positive forward signs for both encoders, and expresses the lane projection floor and obstacle footprint in `base_footprint`. Gazebo's pose stream `/world/task2/pose/info` is available on Gazebo Transport for independent validation. The ROS bridge routes the command velocity, clock and sensor streams. It has no odometry or ground-truth bridge.
 
-## Same-host validation
+## Final validation
+
+See the [acceptance report](../FINAL_REPORT.md) for full baseline and nominal courses, measured rates, viewer checks and physical disturbance comparisons. Use the [run guide](../run_simulation.txt) for the final workspace.
+
+## Earlier same-host validation
 
 A short Task 2 run on ROS 2 Jazzy and Gazebo Harmonic used Fast DDS on domain 91 with the monochrome camera profile. The input checker passed all five streams, exact timestamp pairing, one advancing clock, and source-time sensor TF. The checker returned 2 because it could not attribute TF edges to publishers. Separate graph inspection showed only `robot_state_publisher` on `/tf_static` and the expected two publishers on `/tf` with distinct child frames.
 

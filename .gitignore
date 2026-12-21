@@ -24,3 +24,9 @@ Thumbs.db
 slprj/
 /validation/raw/
 /hardware/local/
+
+/.preserved/
+/.task2_scene_clock/lib/
+/evidence/raw/
+
+/MCT443s-final.tar.gz

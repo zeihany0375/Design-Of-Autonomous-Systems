@@ -1,5 +1,7 @@
 # B4 independent validation
 
+> Historical branch results. See the [final live measurements](../../FINAL_REPORT.md) and [current commands](../../run_simulation.txt) for the consolidated workspace.
+
 The baseline was `a52c700313dc2feb0b986cd8ccb1e7333b3ba1b0`. All 81 existing offline regressions passed before the implementation. The final offline run passed **103 tests**, including 22 new assertions grouped as parametrized cases. The navigation package built in an isolated workspace, and all four navigation executables were registered. The method and interface are described in the [state estimation handover](../../docs/state-estimation.md).
 
 ## Checkpoints
@@ -124,3 +126,100 @@ PYTHONPATH="$repo/validation/b4:$PYTHONPATH" python3 -B -c \
 ```
 
 Matplotlib is used for figure generation. Runtime requires NumPy and the declared ROS dependencies. The archived CSVs separate timing and ROS runs from deterministic replay. A new performance run produces host- and scheduler-dependent values.
+
+## Batch 3 probabilistic motion validation
+
+### Identification
+
+For each ground-truth interval, project the displacement onto the midpoint heading and divide by `sinc(Δyaw/2)` to recover signed axle travel `Δs`. Wrap the heading difference and also compute the lateral component to identify departures from the differential-drive model. The equivalent wheel travels are `Δs − track × Δyaw/2` and `Δs + track × Δyaw/2`. Subtract measured signed wheel travel and sum each wheel's residual over the trial. Exposure `D` is the sum of absolute measured increments for that wheel. The residual measures disagreement between wheel travel and actual motion.
+
+Within each distance and wheel group, estimate sample variance about the reference and disturbed means. Fit `k = max(0, Σ[D × (V_disturbed − V_reference)] / Σ[D²])` over the groups using mean disturbed wheel travel. The slope has units of metres. The 95% bootstrap ranges use 1,000 draws of whole paired trials within each target distance. The systematic fixture has only five independent pairs per distance, so its bootstrap range describes this fixture and sample.
+
+- **Independent-error verification.** At 1 m and 2 m, 1,024 pairs per distance share endpoint encoder-position errors with σ = 0.15 mm. Disturbed trials add independent zero-mean wheel increments with variance `1e-5 m × |d|`. The fit was **9.61 × 10⁻⁶ m**, with a paired bootstrap range of **[9.12 × 10⁻⁶, 1.01 × 10⁻⁵] m**.
+- **Systematic-slip fixture.** The existing B4 sensor generator used identical noise, quantization and delivery settings across five paired seeds at each distance, with disjoint seeds between distances. The disturbed settings applied +6% and +2% measured travel offsets to the left and right wheels. The constrained fit was **1.92 × 10⁻⁹ m**, with a paired bootstrap range of **[0, 4.63 × 10⁻⁹] m**. The change was predominantly in the residual mean. Both studies used analytic synthetic motion. Gazebo and hardware coefficients remain unidentified.
+
+| Target (m) | Wheel | Mean measured travel ref → disturbed (m) | Mean residual ref → disturbed (mm) | Residual variance ref → disturbed (mm²) |
+| --- | --- | ---: | ---: | ---: |
+| 1 | Left | 1.000 → 1.060 | 0.017 → −60.013 | 0.00859 → 0.01608 |
+| 1 | Right | 1.000 → 1.020 | 0.017 → −19.922 | 0.00859 → 0.00859 |
+| 2 | Left | 2.000 → 2.120 | 0.029 → −119.959 | 0.00778 → 0.00778 |
+| 2 | Right | 2.000 → 2.040 | 0.029 → −39.991 | 0.00778 → 0.01409 |
+
+[Identification statistics](motion_noise_results/identification.csv) · [Systematic trial residuals](motion_noise_results/identification_trials.csv) · [Residual variance plot](motion_noise_results/wheel_variance.png)
+
+### Held-out estimator comparison
+
+Five recordings use seeds 901–905, disjoint from the identification seeds 443–452. Each has a 2.4 s stationary start, a straight segment, an in-place rotation and a curve. Each method receives the same 50 Hz, 600-count wheel and 100 Hz IMU recordings with the systematic-slip settings. The comparison uses 0 → 1e-5 m as a **provisional sensitivity test**. Validity is the fraction of expected wheel updates with a continuous pose, including the existing startup fallback for M2 and M6. Each configuration returned 100% continuous poses.
+
+| Method | Position RMSE (mm) | Heading RMSE (°) | Final position (mm) | Final absolute heading (°) | Horizontal coverage (%) | Heading coverage (%) | Terminal NEES |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| M1 | 115.46 → 115.46 | 10.05 → 10.05 | 252.23 → 252.23 | 19.67 → 19.67 | 27.45 → 27.66 | 29.15 → 29.70 | 148.28 → 56.53 |
+| M2 | 28.90 → 28.90 | 0.128 → 0.128 | 31.03 → 31.03 | 0.254 → 0.254 | 27.62 → 27.87 | 100 → 100 | 40.96 → 28.14 |
+| M6 | 36.49 → 30.08 | 1.128 → 0.314 | 73.48 → 42.28 | 3.424 → 1.088 | 27.62 → 27.87 | 89.87 → 100 | 79.07 → 33.58 |
+
+Metrics in the table are equally weighted means across trials. The 95% horizontal confidence ellipse uses χ²(2) threshold 5.991, and heading uses ±1.96σ with wrapped error. NEES uses a positive-definite solve of the planar covariance in the same frame as the error. No matched samples were excluded for invalid covariance or missing truth. For each method and model, **0/5** independent terminal NEES values fell within the marginal 95% χ²(3) interval. Trajectory coverage and per-trial mean NEES are descriptive because adjacent samples are dependent. The wider model reduced NEES, while horizontal coverage stayed near 28% and the systematic bias remained evident. M6 improved on this fixture, with M2 giving the lowest position and heading RMSE in the comparison. Persistent slip, geometry errors and lateral skidding remain outside the validated model.
+
+[Configuration and fits](motion_noise_results/configuration.json) · [Per-trial metrics](motion_noise_results/replays.csv) · [Estimator and covariance summary](motion_noise_results/comparison.csv) · [Representative trajectory, errors and confidence ellipses](motion_noise_results/held_out_motion.png)
+
+### Gazebo readiness and recording
+
+The first stationary nominal Task 2 check used Jazzy, Harmonic, the monochrome camera, 600 encoder counts and estimator ticks of 600. Wheel acquisition was **1,000 Hz**, IMU was **100 Hz**, and the received odometry stream was **744.20 Hz** in simulation time. The odometry rate measures published accepted updates observed by the bag recorder. All 3,786 odometry stamps matched a recorded wheel stamp with valid IMU brackets, and all 101 M2 diagnostics reported `VALID` with gyro fusion. Neither wheel nor odometry met the 45–55 Hz readiness band. [Readiness metrics](motion_noise_results/gazebo_readiness.json)
+
+A second stationary capture paired all 4,057 wheel stamps with Gazebo truth and retained the MCAP bag, truth CSV and parameters under `validation/raw/motion_noise_readiness` on the validation machine. Wheel and observed odometry rates were 1,000 Hz and 758.81 Hz. Live diagnostics reported `VALID`. Offline replay latched continuity loss and an instrumented replay counted seven encoder queue overflows. The 20 identification runs and five held-out motion runs were blocked by the sampling mismatch and lack of a supplied disturbance. Batch 1's stress initialization, RGB throughput and time-only reset issues remain open. Member A should confirm the 50 Hz publication and estimator update path, provide the disturbance and confirm its repeatability. Use a fresh simulation per run. [Capture and replay check](motion_noise_results/gazebo_capture_check.json) · [Batch 1 results](../sensor_noise/README.md)
+
+### Batch 3 reproduction
+
+From the repository root, use the Jazzy environment and the installed workspace for ROS checks. NumPy and Matplotlib are sufficient for the synthetic command.
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source install/setup.bash
+export PYTHONPATH="$PWD/src/mct443s_navigation:$PYTHONPATH"
+export OPENBLAS_NUM_THREADS=1
+python3 -B validation/b4/motion_noise.py /tmp/mct443s-batch3
+python3 -B -m pytest -q -p no:cacheprovider validation/b4/test_motion_noise.py \
+  src/mct443s_navigation/test/test_state_foundation.py \
+  src/mct443s_navigation/test/test_state_estimation.py validation/integration
+```
+
+The focused suite reported **57 passed**. To repeat the readiness check, use the [same-host DDS settings](../../docs/gazebo-simulation.md#same-host-perception-check), a free ROS domain and a fresh Gazebo partition shared with the capture terminal. In a fresh trial directory, save a copy of the installed simulation's `gazebo_perception.yaml` with `ticks: 600` and `motion_noise_per_m: 0.0` under the state estimator's parameters. Start simulation and navigation in separate terminals.
+
+```bash
+description_share="$(ros2 pkg prefix --share mct443s_description)"
+ros2 launch mct443s_simulation simulation.launch.py world:=task2 headless:=true \
+  camera_config:="$description_share/config/camera_mono.yaml" \
+  sensor_noise_profile:=nominal sensor_noise_seed:=443
+```
+
+```bash
+ros2 launch mct443s_navigation perception_estimation.launch.py \
+  config_file:="$trial/gazebo_perception.yaml" base_frame:=base_footprint \
+  odom_topic:=/odom publish_odom_tf:=true
+```
+
+Capture truth first and keep it running past the final wheel stamp. The example uses a finite capture window from each terminal. Supply the same existing `trial` path in both terminals.
+
+```bash
+gz topic -e -t /world/task2/pose/info --json-output -d 15 \
+  | python3 -B validation/b4/gazebo_motion.py truth auto_car "$trial/truth.csv"
+```
+
+```bash
+timeout -s INT -k 4 9 ros2 bag record --use-sim-time -o "$trial/bag" \
+  /clock /joint_states /imu/data /odom /perception/diagnostics
+python3 -B validation/b4/gazebo_motion.py readiness "$trial/bag" \
+  --encoder-counts 600 --estimator-ticks 600
+```
+
+Use the world pose of `auto_car`, whose reference point is the model's `base_footprint`. Child poses in the Gazebo pose array can be parent-relative. For a verified world pose of `base_link`, record that truth point so replay can subtract the 0.057226 m axle offset along the sample heading. Replay interpolates supported intervals in SE(2), rebases at the first wheel acquisition and preserves sensor acquisition and bag delivery stamps. The raw bag retains original wheel velocities, IMU covariances, estimated pose and covariance, and estimator diagnostics.
+
+Save each trial's exact `gazebo_perception.yaml` and a `metadata.json` with `seed`, `trajectory`, `condition` (`reference`, `disturbed` or `readiness`), `distance_m` (identification only), `truth_point`, `encoder_counts`, and `sensor_noise` (profile and any overrides). Include a stationary calibration window before movement. Once the readiness gate passes, use five matched reference/disturbed seed pairs at each of 1 m and 2 m, then five new disturbed seeds for the straight–rotation–curve holdout. Pass the trial directories after the output directory.
+
+```bash
+python3 -B validation/b4/gazebo_motion.py capture-check validation/raw/motion_noise_readiness
+python3 -B validation/b4/gazebo_motion.py identify "$fit_output" "${identification_trials[@]}"
+python3 -B validation/b4/gazebo_motion.py replay "$replay_output" "${held_out_trials[@]}" \
+  --fit "$fit_output/fit.json"
+```
+
+For a sensitivity comparison, omit `--fit` to use 1e-5 m. The fit file retains identification seeds, and held-out replay rejects overlap.

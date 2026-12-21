@@ -22,13 +22,14 @@ class Geometry:
     max_interval: float = .10
     wheel_sigma_m: float = .00015
     ticks: int = 0
+    motion_noise_per_m: float = 0.0
 
     def __post_init__(self):
         values = (self.radius_left,self.radius_right,self.track,self.offset,self.max_wheel_rate,
-                  self.max_interval,self.wheel_sigma_m)
+                  self.max_interval,self.wheel_sigma_m,self.motion_noise_per_m)
         if (not np.isfinite(values).all() or min(self.radius_left,self.radius_right,self.track,
                 self.max_interval,self.max_wheel_rate,self.wheel_sigma_m) <= 0 or
-                {self.left_sign,self.right_sign} - {-1,1} or self.ticks < 0):
+                {self.left_sign,self.right_sign} - {-1,1} or self.ticks < 0 or self.motion_noise_per_m < 0):
             raise ValueError("invalid wheel geometry or measurement settings")
 
     def increment(self, previous, current, dt):
@@ -42,11 +43,13 @@ class Geometry:
         if np.any(np.abs(delta)>self.max_wheel_rate*dt):
             raise ValueError("implausible wheel increment")
         scale=np.array([self.radius_left*self.left_sign,self.radius_right*self.right_sign])
+        displacement = scale * delta
         j=np.array([[.5,.5],[-1/self.track,1/self.track]])
         variance=np.full(2,self.wheel_sigma_m**2)
         if self.ticks:
             variance+=(scale*2*np.pi/self.ticks)**2/6
-        return j@(scale*delta), (j*variance)@j.T
+        variance += self.motion_noise_per_m * np.abs(displacement)
+        return j@displacement, (j*variance)@j.T
 
 
 def wheel_positions(names, positions, left="Left_Wheel_Joint", right="Right_Wheel_Joint"):
