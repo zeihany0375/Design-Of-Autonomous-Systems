@@ -21,3 +21,25 @@ Record vehicle width, wheel radius, wheel separation or wheelbase as applicable,
 | LD06 LiDAR | `/dev/ttyAMA0`, 230400 baud, `/scan` at 10 Hz, ~456 points | Working; mount yaw -90 deg measured, x/z still CAD |
 | IMU | GY-BMI160 at I2C 0x69 on the ESP32, `/imu/data` at 200 Hz | Working; mount x = -10.24 mm, y = 0, 180 deg about Y; yaw sign not yet checked by rotation |
 | ESP32 | ESP32-D0WD rev 1.0, 4 MB flash, CP2102 USB (`/dev/ttyUSB0`) | Firmware 0.1.0-imu |
+
+## Next steps (in order)
+
+Each step builds on the previous one. Owners to be agreed by the team.
+
+1. **IMU yaw sign.** Run `imu_bench.launch.py` and `hardware/tools/imu_view.py`, turn the robot 90 deg
+   left by hand: the heading must read about +90 deg. If it reads -90, fix the mount rotation in
+   `imu_bench.launch.py`. Also measure the IMU height (z) and check the SCL/SDA pull-up voltage is 3.3 V.
+2. **Encoders.** Add encoder counting to the ESP32 firmware (motors still unpowered), publish
+   `/joint_states`, turn each wheel by hand to check direction and counts, then measure ticks per
+   wheel revolution. Measure wheel radius and wheel separation on the real robot.
+3. **Motors.** Add motor control with a command timeout (motors stop if the Pi goes quiet). First
+   tests with the wheels off the ground, low speed. Then compare odometry with a measured distance.
+4. **Camera.** Decide focus, mount the camera, measure its pose into `~/.ros/mct443s/mount.yaml`,
+   then calibrate with `hardware/calibration/chessboard_9x6_25mm_A4.pdf` (print at 100 %, check
+   the 100 mm line) and `calibrate_vision`.
+5. **LiDAR.** Measure the real x/z of the LD06 (replace the CAD values in `lidar_bench.launch.py`)
+   and test detection against the real obstacles.
+6. **Control branch.** Review `origin/wp04-control` against this hardware work and merge
+   deliberately, not wholesale.
+7. **Full tasks.** Lane following (10 m), then the two-lane obstacle task, with lane changes
+   triggered only by live sensor detection.

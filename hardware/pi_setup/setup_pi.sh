@@ -3,6 +3,8 @@
 #
 #   bash hardware/pi_setup/setup_pi.sh            # user-level steps only (no sudo)
 #   bash hardware/pi_setup/setup_pi.sh --system   # also the two sudo steps (UART, dialout)
+#   bash hardware/pi_setup/setup_pi.sh --esp32    # also arduino-cli + ESP32 core (~2 GB download)
+# Flags can be combined.
 #
 # Safe to re-run. Works only inside ~/mct443s_ws; it never touches other workspaces.
 # Prerequisite (already on our Pi, not done by this script): libcamera with Pi 5 support
@@ -13,6 +15,14 @@ set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 WS="$HOME/mct443s_ws"
 PYDEPS="$WS/pydeps"
+SYSTEM=0; ESP32=0
+for arg in "$@"; do
+    case "$arg" in
+        --system) SYSTEM=1 ;;
+        --esp32) ESP32=1 ;;
+        *) echo "unknown option $arg"; exit 2 ;;
+    esac
+done
 mkdir -p "$WS/src" "$PYDEPS"
 
 echo "== 1. Picamera2 and helpers into $PYDEPS (no system packages changed)"
@@ -47,7 +57,24 @@ cd "$WS"
 colcon build --symlink-install --packages-select mct443s_navigation mct443s_hardware
 colcon build --packages-select ldlidar_stl_ros2 --cmake-args -DCMAKE_BUILD_TYPE=Release
 
-if [ "${1:-}" = "--system" ]; then
+if [ "$ESP32" = 1 ]; then
+    echo "== ESP32 toolchain: arduino-cli in $WS/tools, Espressif core esp32:esp32@4.0.0 in ~/.arduino15"
+    mkdir -p "$WS/tools"
+    if [ ! -x "$WS/tools/arduino-cli" ]; then
+        curl -sSL -o /tmp/arduino-cli.tgz \
+            https://downloads.arduino.cc/arduino-cli/arduino-cli_latest_Linux_ARM64.tar.gz
+        tar -xzf /tmp/arduino-cli.tgz -C "$WS/tools" arduino-cli
+        rm /tmp/arduino-cli.tgz
+    fi
+    ACLI="$WS/tools/arduino-cli"
+    [ -f "$HOME/.arduino15/arduino-cli.yaml" ] || "$ACLI" config init > /dev/null
+    "$ACLI" config set board_manager.additional_urls \
+        https://espressif.github.io/arduino-esp32/package_esp32_index.json
+    "$ACLI" core update-index
+    "$ACLI" core install esp32:esp32@4.0.0
+fi
+
+if [ "$SYSTEM" = 1 ]; then
     echo "== 5. sudo: UART on GPIO14/15 for the LD06 and serial permissions"
     CFG=/boot/firmware/config.txt
     if ! grep -q '^dtoverlay=uart0-pi5' "$CFG"; then
