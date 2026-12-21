@@ -5,6 +5,7 @@ Raspberry Pi 5, Ubuntu 24.04, ROS 2 Jazzy, Python 3.12. Everything lives in `~/m
 ```bash
 bash hardware/pi_setup/setup_pi.sh            # no sudo
 bash hardware/pi_setup/setup_pi.sh --system   # adds the UART overlay and dialout group (sudo, reboot)
+bash hardware/pi_setup/setup_pi.sh --esp32    # adds arduino-cli + ESP32 core for flashing (~2 GB)
 ```
 
 What it does and why:
@@ -17,6 +18,7 @@ What it does and why:
 | `ldlidar_stl_ros2` at commit `bf668a8`, plus `#include <pthread.h>` in `log_module.cpp` | Official LD06 driver; it does not compile with GCC 13 without that include. |
 | `dtoverlay=uart0-pi5` in `/boot/firmware/config.txt` | Enables the UART on GPIO14/15 (pins 8/10) as `/dev/ttyAMA0` for the LD06. (`/dev/ttyAMA10` is the Pi 5 debug port, not the GPIO pins.) |
 | `dialout` group | Needed to open `/dev/ttyAMA0` and the ESP32's `/dev/ttyUSB0` without sudo. |
+| `--esp32`: arduino-cli + `esp32:esp32@4.0.0` | Builds and flashes the ESP32 firmware directly from the Pi, where the ESP32 is plugged in. |
 
 Prerequisite already present on our Pi: libcamera v0.7.1 (Raspberry Pi fork) and rpicam-apps v1.12.0
 built from source into `/usr/local`. Do not install Ubuntu's libcamera packages on top of it.

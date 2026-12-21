@@ -11,6 +11,13 @@ mounting TF.
 ## Build and flash (on the Pi, ESP32 on USB)
 
 Arduino CLI with the Espressif core `esp32:esp32@4.0.0`, board `esp32:esp32:esp32` (ESP32-D0WD).
+Install both with `bash hardware/pi_setup/setup_pi.sh --esp32` (about 2 GB download; puts
+`arduino-cli` in `~/mct443s_ws/tools`). On a laptop, install Arduino CLI or Arduino IDE 2,
+add the board URL `https://espressif.github.io/arduino-esp32/package_esp32_index.json`, install
+core version 4.0.0 and select "ESP32 Dev Module".
+
+The original IMU test program that was on the board is backed up outside the repository
+(team member's laptop and the robot Pi, `~/mct443s_ws/esp32_backups`) with its restore command.
 
 ```bash
 arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir /tmp/fw_build hardware/esp32_firmware/mct443s_esp32
