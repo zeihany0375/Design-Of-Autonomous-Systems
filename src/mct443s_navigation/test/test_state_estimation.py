@@ -13,8 +13,9 @@ def sample(time, rate):
     return Imu(time, rate, np.array([0., 0., 9.81]), .0001)
 
 
-def fused(method, alpha=.7):
-    estimator = Estimator(settings=Settings(method=method, alpha=alpha))
+def fused(method, alpha=.7, motion_noise_per_m=0.0):
+    estimator = Estimator(Geometry(motion_noise_per_m=motion_noise_per_m),
+                          Settings(method=method, alpha=alpha))
     estimator.cal.valid = True
     estimator.cal.bias = .01
     estimator.step(1., [0., 0.])
@@ -34,10 +35,12 @@ def test_fixed_fusion_reduces_to_endpoint(alpha, endpoint):
 
 
 @pytest.mark.parametrize("method", [f"M{i}" for i in range(1, 7)])
-def test_covariances_and_validity(method):
-    estimator, motion = fused(method)
+@pytest.mark.parametrize("coefficient", [0.0, 1e-5])
+def test_covariances_and_validity(method, coefficient):
+    estimator, motion = fused(method, motion_noise_per_m=coefficient)
     assert motion.status == "VALID" and motion.valid
     for matrix in (motion.pose_cov, motion.twist_cov):
+        assert np.isfinite(matrix).all()
         np.testing.assert_allclose(matrix, matrix.T, atol=1e-12)
         assert np.linalg.eigvalsh(matrix).min() >= -1e-12
     if method == "M4":
@@ -45,6 +48,18 @@ def test_covariances_and_validity(method):
     if method in ("M5", "M6"):
         assert estimator.evidence["nis"] >= 0.
         assert 1 <= estimator.evidence["inflation"] <= 20.
+
+
+def test_motion_noise_reaches_m2_distance_and_m4_gyro_weight():
+    _, baseline = fused("M2")
+    _, motion = fused("M2", motion_noise_per_m=1e-5)
+    np.testing.assert_array_equal(motion.pose, baseline.pose)
+    expected_speed_variance = 1e-5 * .034 * (.15 + .11) / (4 * .02 ** 2)
+    assert motion.twist_cov[0, 0] - baseline.twist_cov[0, 0] == pytest.approx(expected_speed_variance)
+    assert motion.twist_cov[2, 2] == baseline.twist_cov[2, 2]
+    plain, _ = fused("M4")
+    enabled, _ = fused("M4", motion_noise_per_m=1e-5)
+    assert enabled.evidence["gyro_weight"] > plain.evidence["gyro_weight"]
 
 
 def test_joseph_update_matches_scalar_posterior():

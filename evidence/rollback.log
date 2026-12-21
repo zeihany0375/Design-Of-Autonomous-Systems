@@ -1,0 +1,51 @@
+M2 ticks=0, k=0.004333312980244574 m
+Gazebo scene plugin override: /home/zeinazz/auto_ws/simulation/.task2_scene_clock/lib/libgz-sim-scene-broadcaster-system.so
+[INFO] [launch]: All log files can be found below /home/zeinazz/.ros/log/2026-12-21-15-54-56-407749-DESKTOP-44RPC6V-28228
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [lane_detection-1]: process started with pid [28231]
+[INFO] [obstacle_detection-2]: process started with pid [28232]
+[INFO] [state_estimation-3]: process started with pid [28233]
+[INFO] [launch]: All log files can be found below /home/zeinazz/.ros/log/2026-12-21-15-54-57-852749-DESKTOP-44RPC6V-28273
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [launch.user]: Gazebo Transport partition: mct443s_course_28214
+[INFO] [gazebo_server-1]: process started with pid [28276]
+[INFO] [create-2]: process started with pid [28277]
+[INFO] [robot_state_publisher-3]: process started with pid [28278]
+[INFO] [parameter_bridge-4]: process started with pid [28279]
+[INFO] [sensor_measurements-5]: process started with pid [28280]
+[robot_state_publisher-3] [INFO] [1797861298.090231167] [robot_state_publisher]: Robot initialized
+[create-2] [INFO] [1797861298.611716004] [ros_gz_sim]: Entity creation successful.
+[INFO] [create-2]: process has finished cleanly [pid 28277]
+[parameter_bridge-4] [INFO] [1797861299.143032448] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/cmd_vel (geometry_msgs/msg/Twist) -> /mct443s/cmd_vel (gz.msgs.Twist)] (Lazy 0)
+[parameter_bridge-4] [INFO] [1797861299.147481099] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/clock (gz.msgs.Clock) -> /clock (rosgraph_msgs/msg/Clock)] (Lazy 0)
+[parameter_bridge-4] [INFO] [1797861299.150864985] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/mct443s/joint_states (gz.msgs.Model) -> /joint_states (sensor_msgs/msg/JointState)] (Lazy 0)
+[parameter_bridge-4] [INFO] [1797861299.153533784] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/mct443s/camera/image_raw (gz.msgs.Image) -> /camera/image_raw (sensor_msgs/msg/Image)] (Lazy 0)
+[parameter_bridge-4] [INFO] [1797861299.155514083] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/mct443s/camera/camera_info (gz.msgs.CameraInfo) -> /camera/camera_info (sensor_msgs/msg/CameraInfo)] (Lazy 0)
+[parameter_bridge-4] [INFO] [1797861299.157645569] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/mct443s/scan (gz.msgs.LaserScan) -> /sim/scan (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[parameter_bridge-4] [INFO] [1797861299.159541668] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/mct443s/imu/raw (gz.msgs.IMU) -> /sim/imu/raw (sensor_msgs/msg/Imu)] (Lazy 0)
+Gazebo Transport partition is mct443s_course_28214. Calibrating the estimator.
+[parameter_bridge-4] [INFO] [1797861307.581050965] [ros_gz_bridge]: Passing message from ROS geometry_msgs/msg/Twist to Gazebo gz.msgs.Twist (showing msg only once per type)
+[INFO] [1797861310.053117462] [task1_lane_test]: Following the detected lane.
+[state_estimation-3] [WARN] [1797861310.709699001] [tf2_buffer]: Detected jump back in time. Clearing tf buffer.
+[obstacle_detection-2] [WARN] [1797861310.709857576] [tf2_buffer]: Detected jump back in time. Clearing tf buffer.
+[lane_detection-1] [WARN] [1797861310.711934451] [tf2_buffer]: Detected jump back in time. Clearing tf buffer.
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [sensor_measurements-5]: sending signal 'SIGINT' to process[sensor_measurements-5]
+[INFO] [parameter_bridge-4]: sending signal 'SIGINT' to process[parameter_bridge-4]
+[INFO] [robot_state_publisher-3]: sending signal 'SIGINT' to process[robot_state_publisher-3]
+[INFO] [gazebo_server-1]: sending signal 'SIGINT' to process[gazebo_server-1]
+[parameter_bridge-4] [INFO] [1797861319.055484876] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[robot_state_publisher-3] [INFO] [1797861319.056318823] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [parameter_bridge-4]: process has finished cleanly [pid 28279]
+[INFO] [robot_state_publisher-3]: process has finished cleanly [pid 28278]
+[INFO] [gazebo_server-1]: process has finished cleanly [pid 28276]
+[INFO] [launch]: process[gazebo_server-1] was required: shutting down launched system
+[INFO] [sensor_measurements-5]: process has finished cleanly [pid 28280]
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [state_estimation-3]: sending signal 'SIGINT' to process[state_estimation-3]
+[INFO] [obstacle_detection-2]: sending signal 'SIGINT' to process[obstacle_detection-2]
+[INFO] [lane_detection-1]: sending signal 'SIGINT' to process[lane_detection-1]
+[INFO] [state_estimation-3]: process has finished cleanly [pid 28233]
+[INFO] [obstacle_detection-2]: process has finished cleanly [pid 28232]
+[INFO] [lane_detection-1]: process has finished cleanly [pid 28231]
+Course launch failed. Gazebo time reset during a course. Start a new course to restore sensors.

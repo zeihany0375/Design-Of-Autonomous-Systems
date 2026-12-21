@@ -1,0 +1,25 @@
+{
+  "original": {
+    "initial_bias_rad_s": 0.05,
+    "states": {
+      "INITIALIZING": 522
+    },
+    "first_valid_s_from_first_wheel": null,
+    "bias_valid": false,
+    "rejected_imu": 0,
+    "rejected_wheels": 0,
+    "discontinuities": 0
+  },
+  "remove_initial_bias": {
+    "initial_bias_rad_s": 0.0,
+    "states": {
+      "INITIALIZING": 228,
+      "VALID": 294
+    },
+    "first_valid_s_from_first_wheel": 4.58,
+    "bias_valid": true,
+    "rejected_imu": 0,
+    "rejected_wheels": 0,
+    "discontinuities": 0
+  }
+}

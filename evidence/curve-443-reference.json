@@ -1,0 +1,161 @@
+{
+  "rates": {
+    "/clock": {
+      "samples": 11614,
+      "sim_hz": 992.9035567715458,
+      "wall_hz": 447.658028010741,
+      "max_gap_ms": 10.0,
+      "non_increasing": 0
+    },
+    "/perception/diagnostics": {
+      "samples": 233,
+      "sim_hz": 20.0,
+      "wall_hz": 9.0097735309069,
+      "max_gap_ms": 54.0,
+      "non_increasing": 0
+    },
+    "/odom": {
+      "samples": 579,
+      "sim_hz": 50.0,
+      "wall_hz": 22.597857186724994,
+      "max_gap_ms": 20.0,
+      "non_increasing": 0
+    },
+    "/imu/data": {
+      "samples": 1135,
+      "sim_hz": 100.0,
+      "wall_hz": 45.484095737543534,
+      "max_gap_ms": 10.0,
+      "non_increasing": 0
+    },
+    "/joint_states": {
+      "samples": 567,
+      "sim_hz": 50.0,
+      "wall_hz": 22.745930164170957,
+      "max_gap_ms": 20.0,
+      "non_increasing": 0
+    },
+    "/cmd_vel": {
+      "samples": 103,
+      "sim_hz": 20.0,
+      "wall_hz": 9.531330015515481,
+      "max_gap_ms": 51.0,
+      "non_increasing": 0
+    }
+  },
+  "paired_images": 0,
+  "truth_samples": 1451,
+  "truth_hz": 123.97400820793433,
+  "truth_max_gap_ms": 10.0,
+  "truth_travel_m": 1.0173360438091101,
+  "truth_yaw_rad": 2.5227542662239273,
+  "lateral_travel_m": 0.0016869443779791793,
+  "wheel_travel_m": [
+    0.7640772212550856,
+    1.235483670901746
+  ],
+  "encoder_travel_m": 0.9997804460784159,
+  "encoder_yaw_rad": 2.5008299716003206,
+  "residual_m": [
+    0.01548923296241942,
+    0.01962196249896925
+  ],
+  "readiness": {
+    "streams": {
+      "/joint_states": {
+        "samples": 567,
+        "non_increasing": 0,
+        "acquisition_hz": 50.0,
+        "median_interval_ms": 20.0
+      },
+      "/imu/data": {
+        "samples": 1135,
+        "non_increasing": 0,
+        "acquisition_hz": 100.0,
+        "median_interval_ms": 10.0
+      },
+      "/odom": {
+        "samples": 579,
+        "non_increasing": 0,
+        "acquisition_hz": 50.00000000000001,
+        "median_interval_ms": 20.0
+      },
+      "/perception/diagnostics": {
+        "samples": 233,
+        "non_increasing": 0,
+        "acquisition_hz": 19.999999999999996,
+        "median_interval_ms": 50.0
+      }
+    },
+    "matched_odometry": 567,
+    "odometry_imu_bracket_pct": 97.92746113989638,
+    "states": {
+      "INITIALIZING": 92,
+      "VALID": 141
+    },
+    "m2_gyro_fused_diagnostics": 141,
+    "m2_fresh_input_diagnostics": 231,
+    "encoder_counts": 600,
+    "estimator_ticks": 600,
+    "ready": true,
+    "blockers": []
+  },
+  "intrinsics": [],
+  "final_diagnostic": {
+    "method": "M2",
+    "status": "VALID",
+    "reason": "",
+    "full_pose_valid": true,
+    "position_valid": true,
+    "heading_valid": true,
+    "forward_velocity_valid": true,
+    "angular_velocity_valid": true,
+    "forward_velocity_mps": 0.0,
+    "angular_velocity_radps": 0.004097847871574212,
+    "angular_velocity_source": "interval",
+    "bias_valid": true,
+    "bias_radps": 0.01707379270487745,
+    "bias_variance": 1e-06,
+    "stationary": false,
+    "history_valid": true,
+    "history_start_s": 9.64,
+    "history_end_s": 11.64,
+    "encoder_available": true,
+    "imu_available": true,
+    "encoder_age_s": 0.009999999999999787,
+    "imu_age_s": 0.009999999999999787,
+    "alignment_pending": 0,
+    "sync_ms": 0.9999999999994458,
+    "processing_ms": 0.407592,
+    "state_stamp_s": 11.64,
+    "last_valid_pose_s": 11.64,
+    "rejected_wheels": 0,
+    "rejected_imu": 0,
+    "discontinuities": 0,
+    "covariance_healthy": true,
+    "disagreement_rad": -8.195695743148977e-05,
+    "disagreement_normalized": 0.0027159805559069336,
+    "gyro_weight": 1.0
+  },
+  "queue_overflow": 0,
+  "peak_pending": 1,
+  "lane_valid_total": [
+    0,
+    0
+  ],
+  "final_pose_variances": [
+    0.0003341664968016586,
+    4.021616605984488e-05,
+    0.0007827411708770056
+  ],
+  "zero_commands_during_motion": 0,
+  "final_zero": true,
+  "motion_states": {
+    "VALID": 99
+  },
+  "motion_full_pose_invalid": 0,
+  "motion_lane_valid_total": [
+    0,
+    0
+  ]
+}

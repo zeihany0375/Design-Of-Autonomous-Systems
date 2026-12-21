@@ -1,0 +1,145 @@
+MCT443s | Ubuntu 24.04 WSL2 • ROS 2 Jazzy • Gazebo Harmonic
+
+QUICK START — choose one live course. Stop with Ctrl+C before starting the next.
+    cd ~/auto_ws/simulation
+    bash demo.bash task1
+    bash demo.bash task2
+
+For an extracted submission use its MCT443s-simulation folder instead of
+~/auto_ws/simulation throughout. The shortcut builds missing packages on
+first use. After editing sources rebuild explicitly using the steps below.
+
+OPTIONAL LIVE VIEWERS — starts RViz and RQT before Gazebo. Refresh RQT once
+the controller is running. The simulated time step is unchanged. Real-time
+factor is capped at 0.35 to give the viewers more processing time.
+    bash demo.bash task1 --with-tools
+    bash demo.bash task2 --with-tools
+
+CAMERA — see docs/RUN_GUIDE.md for Gazebo Image Display and the ROS viewer.
+    ros2 run rqt_image_view rqt_image_view
+Select /camera/image_raw from the viewer topic list.
+
+BUILD in a fresh Ubuntu Bash terminal after source changes
+    cd ~/auto_ws/simulation
+    source /opt/ros/jazzy/setup.bash
+    colcon build --base-paths src
+
+SOURCE in every terminal, including monitoring terminals
+    cd ~/auto_ws/simulation
+    source setup_integration.bash
+    ros2 pkg prefix mct443s_simulation
+
+LIVE DEMO — choose ONE command. Allow time for the window, sensors and M2 calibration.
+    ros2 run mct443s_simulation run_course task1
+    ros2 run mct443s_simulation run_course task2
+
+Both start autonomously using mono, reference contact, baseline noise and seed 443.
+The car stops at the finish. Ctrl+C ends the session. Add --exit-on-finish to
+close automatically or --headless to run the live Gazebo server without its GUI.
+
+NOISE AND PHYSICS — independent examples. Stop each launch before the next.
+    ros2 run mct443s_simulation run_course task1 --sensor-noise-profile nominal --sensor-noise-seed 444
+    ros2 run mct443s_simulation run_course task2 --sensor-noise-profile nominal --sensor-noise-seed 443 --sensor-noise-overrides "$PWD/src/mct443s_simulation/config/example_overrides.yaml"
+    ros2 launch mct443s_simulation simulation.launch.py
+    ros2 launch mct443s_simulation simulation.launch.py world:=task2 sensor_noise_profile:=nominal sensor_noise_seed:=443 sensor_noise_overrides:="$PWD/src/mct443s_simulation/config/example_overrides.yaml"
+    ros2 launch mct443s_simulation simulation.launch.py condition:=disturbed slip_compliance:=2.0
+    ros2 run mct443s_simulation run_course task1 --sensor-noise-profile stress --headless
+    ros2 run mct443s_simulation run_course task2 --sensor-noise-profile stress
+    ros2 run mct443s_simulation run_course task2 --motion-noise-per-m 0
+    ros2 run mct443s_simulation run_course task1 --sensor-noise-profile stress --sensor-noise-overrides "$PWD/src/mct443s_simulation/config/stress_original.yaml" --headless
+
+The default simulation motion variance coefficient is 0.004333312980244574 m.
+The --motion-noise-per-m flag overrides it for sensitivity tests.
+Standalone launch provides simulation and sensors only. Add rviz:=true if wanted.
+Use --condition reference (default) or --condition disturbed --slip-compliance 2.0
+with run_course. Severe slip is for characterization and may prevent completion.
+Revised stress uses stronger noise than nominal within the tested calibration envelope.
+The original severe stress settings are preserved as a deliberate fault test.
+
+INSPECT in a second sourced terminal during a course
+Prefer the exported graphs for assessed runs. Opening viewers mid-run can overload M2.
+    ros2 topic list -t
+    ros2 topic info -v /joint_states
+    ros2 topic echo /perception/diagnostics --once
+    ros2 param get /perception/state_estimation ticks
+    ros2 run tf2_ros tf2_echo odom base_footprint
+    ros2 run rqt_graph rqt_graph
+    rviz2 -d "$(ros2 pkg prefix --share mct443s_simulation)/config/course.rviz" --ros-args -p use_sim_time:=true
+    python3 validation/graph.py task2
+    python3 validation/sensor_noise/live_smoke.py baseline --seconds 12
+    ros2 topic hz /joint_states
+    ros2 topic hz /imu/data
+    ros2 topic hz /camera/image_raw
+    ros2 topic hz /scan
+    ros2 topic hz /odom
+
+Use Ctrl+C between continuous probes. Match the active task and stock profile
+in graph.py and live_smoke.py. graph.py refreshes the corresponding evidence.
+Topic hz measures receipt throughput. Use report.py below for acquisition rates.
+
+RECORD — these commands start fresh simulations. Use new output directories.
+    mkdir -p evidence/raw
+    out=$(mktemp -d "$PWD/evidence/raw/session-XXXXXX")
+    python3 validation/live.py task2 "$out/task2-nominal" --profile nominal --seed 443 --gui 2>&1 | tee "$out/task2-nominal.log"
+    python3 validation/report.py "$out/task2-nominal"
+    python3 validation/live.py stationary "$out/stress" --profile stress
+    python3 validation/report.py "$out/stress"
+    python3 validation/stress_calibration.py
+    python3 validation/live.py stationary "$out/stress-original" --profile stress --seed 443 --overrides "$PWD/src/mct443s_simulation/config/stress_original.yaml" --motion-noise-per-m 0
+    python3 validation/report.py "$out/stress-original"
+    python3 validation/b4/stress_compare.py "$out/stress-original"
+    python3 validation/live.py stationary "$out/stress-zero-bias" --motion-noise-per-m 0 --profile stress --seed 443 --overrides "$PWD/src/mct443s_simulation/config/stress_zero_bias.yaml"
+    python3 validation/report.py "$out/stress-zero-bias"
+
+The last two commands isolate initial yaw bias in the original severe profile.
+
+Replace task2 with task1 for the straight course. Keep the adjacent .log file
+for trigger and completion evidence. Reports use the trial directory basename
+under evidence/. Each course records all scan and calibration data, image times
+and one image per simulated second. Add --full-camera for all frames (allow
+at least 1 GB extra free memory per course). Truth and bags share sim time.
+
+CONTROLLED MOTION — six straight pairs, rotation and curve pairs, one held-out trial
+    out=$(mktemp -d "$PWD/evidence/raw/series-XXXXXX")
+    bash validation/collect.bash "$out/motion"
+    bash validation/extend_motion.bash "$out/extended"
+    python3 validation/live.py straight "$out/straight-901-disturbed" --condition disturbed --profile nominal --seed 901 --motion-noise-per-m 0
+    python3 validation/handover.py "$out/paired" "$out"/motion/*/ "$out"/extended/*/ "$out/straight-901-disturbed"
+
+Single runs accept straight, rotation or curve. Distance is mean absolute wheel
+travel in metres. Rendered sensors are disabled for these empty-world tests.
+    python3 validation/live.py curve "$out/curve-demo" --distance 1 --profile nominal --seed 443 --condition disturbed --slip-compliance 2.0
+    python3 validation/b4/gazebo_motion.py capture-check "$out/curve-demo"
+    ros2 bag info "$out/curve-demo/bag"
+
+RANDOM CONTACT STUDY — 21 recordings (matched pairs plus held-out).
+Uses the certified original references if available. Builds fresh references otherwise.
+    out=$(mktemp -d "$PWD/evidence/raw/random-contact-XXXXXX")
+    bash validation/patch_study.bash "$out/trials" 443 444 445 446 447 448 449 450 451 902 903 904
+    python3 validation/patch_analysis.py "$out/trials" "$out/certified"
+
+RESTART
+Press Ctrl+C in the launch terminal and let all children exit. Close monitoring
+commands. Repeat the desired live command. Never use a time-only reset for a new
+trial. A backward clock jump shuts down the active course.
+If needed check publishers with ros2 topic info /clock before restarting.
+The optional local steady-clock SceneBroadcaster is auto-selected for course runs
+on WSLg with Gazebo Sim 8.15.0. To opt out before sourcing in a new terminal
+    export MCT443S_WSL_CLOCK=off
+    source ~/auto_ws/simulation/setup_integration.bash
+To rebuild the optional plugin with the matching 8.15.0 development headers
+    cd ~/auto_ws/simulation
+    bash .task2_scene_clock/build.bash
+    unset MCT443S_WSL_CLOCK
+    source setup_integration.bash
+
+CHECKS after sourcing
+    python3 validation/verify_submission.py
+    python3 validation/model.py
+    python3 -m pytest -q src/mct443s_navigation/test src/mct443s_simulation/test validation/b4/test_motion_noise.py validation/integration
+
+See FINAL_REPORT.md for results and docs/TA.md for equations and the ROS graph.
+
+OPTIONAL RESTART TEST — with no other course running, this launches an isolated
+headless trial, rolls back its own clock, checks shutdown and starts a fresh trial.
+    ROS_DOMAIN_ID=97 python3 validation/restart_course.py
