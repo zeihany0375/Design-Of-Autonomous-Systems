@@ -1,0 +1,97 @@
+{
+  "known_injected_coefficient_m": 1e-05,
+  "known_fit": {
+    "coefficient_m": 9.609532063122916e-06,
+    "paired_bootstrap_95_m": [
+      9.123100367680613e-06,
+      1.0104483008881321e-05
+    ]
+  },
+  "systematic_fit": {
+    "coefficient_m": 1.9234767703658036e-09,
+    "paired_bootstrap_95_m": [
+      0.0,
+      4.634461790948536e-09
+    ]
+  },
+  "comparison_coefficient_m": 1e-05,
+  "comparison_type": "provisional_sensitivity",
+  "geometry": {
+    "radius_left": 0.034,
+    "radius_right": 0.034,
+    "track": 0.1885,
+    "offset": 0.057226,
+    "left_sign": -1,
+    "right_sign": 1,
+    "wrapped": false,
+    "max_wheel_rate": 40.0,
+    "max_interval": 0.1,
+    "wheel_sigma_m": 0.00015,
+    "ticks": 600,
+    "motion_noise_per_m": 0.0
+  },
+  "settings": {
+    "method": "M2",
+    "alpha": 0.7,
+    "calibration_s": 2.0,
+    "bias_policy": "stationary",
+    "gyro_gap": 0.025,
+    "q_rate": 5.0,
+    "q_bias": 1e-06,
+    "q_speed": 1.0,
+    "wheel_weight_variance": 1.0,
+    "gyro_weight_variance": 1.0,
+    "disagreement_gate": 9.0,
+    "adapt_limit": 0.95
+  },
+  "sensor": {
+    "ticks": 600,
+    "bias": 0.018,
+    "gyro_noise": 0.01,
+    "accel_noise": 0.025,
+    "jitter": 0.0005,
+    "delivery": 0.003
+  },
+  "controlled_seed": 441,
+  "controlled_repetitions_per_distance": 1024,
+  "bootstrap_seed": 1703,
+  "bootstrap_repetitions": 1000,
+  "identification_seeds": {
+    "1.0": [
+      443,
+      444,
+      445,
+      446,
+      447
+    ],
+    "2.0": [
+      448,
+      449,
+      450,
+      451,
+      452
+    ]
+  },
+  "held_out_seeds": [
+    901,
+    902,
+    903,
+    904,
+    905
+  ],
+  "slip": [
+    0.06,
+    0.02
+  ],
+  "identification_trajectory": "straight",
+  "held_out_trajectory": "motion_noise",
+  "wheel_hz": 50,
+  "imu_hz": 100,
+  "time_origin_s": 1.0,
+  "position_chi2_95": 5.991464547107982,
+  "heading_z_95": 1.959963984540054,
+  "nees_chi2_equal_tail_95": [
+    0.215795,
+    9.348404
+  ]
+}

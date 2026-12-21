@@ -1,0 +1,11 @@
+Starting >>> mct443s_description
+Starting >>> mct443s_navigation
+Finished <<< mct443s_navigation [1.84s]
+Finished <<< mct443s_description [8.75s]
+Starting >>> mct443s_simulation
+Finished <<< mct443s_simulation [10.2s]
+
+Summary: 3 packages finished [19.3s]
+/home/zeinazz/auto_ws/simulation/install/mct443s_description
+/home/zeinazz/auto_ws/simulation/install/mct443s_simulation
+/home/zeinazz/auto_ws/simulation/install/mct443s_navigation

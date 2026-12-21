@@ -1,0 +1,8 @@
+Starting >>> mct443s_description
+Starting >>> mct443s_navigation
+Finished <<< mct443s_description [0.30s]
+Finished <<< mct443s_navigation [1.32s]
+Starting >>> mct443s_simulation
+Finished <<< mct443s_simulation [1.15s]
+
+Summary: 3 packages finished [2.66s]

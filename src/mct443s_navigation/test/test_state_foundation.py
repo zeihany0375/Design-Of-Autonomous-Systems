@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import numpy as np
 import pytest
 
@@ -29,6 +31,82 @@ def test_signs_continuous_wrapping_and_twist():
         cfg.increment([0,0],[0,0],.09)
     assert base_twist(0.,1.,.057226)[0].tolist()==[0.,.057226,1.]
     assert np.linalg.norm(quaternion(19.))==pytest.approx(1.)
+
+
+@pytest.mark.parametrize("ticks", [0, 600])
+def test_zero_motion_noise_matches_previous_covariance(ticks):
+    geometry = Geometry(ticks=ticks, radius_left=.033, radius_right=.035)
+    delta = np.array([-.2, .1])
+    scale = np.array([-.033, .035])
+    jacobian = np.array([[.5, .5], [-1 / geometry.track, 1 / geometry.track]])
+    variance = np.full(2, geometry.wheel_sigma_m ** 2)
+    if ticks:
+        variance += (scale * 2 * np.pi / ticks) ** 2 / 6
+    actual, covariance = geometry.increment(np.zeros(2), delta, .02)
+    np.testing.assert_array_equal(actual, jacobian @ (scale * delta))
+    np.testing.assert_array_equal(covariance, (jacobian * variance) @ jacobian.T)
+
+
+def test_motion_variance_is_zero_at_rest_and_increases_with_absolute_travel():
+    geometry = Geometry(ticks=600)
+    enabled = replace(geometry, motion_noise_per_m=1e-5)
+    zero = np.zeros(2)
+    stationary, stationary_cov = geometry.increment(zero, zero, .02)
+    actual, actual_cov = enabled.increment(zero, zero, .02)
+    np.testing.assert_array_equal(actual, stationary)
+    np.testing.assert_array_equal(actual_cov, stationary_cov)
+    short = np.array([-.1, .1])
+    base_increment, base_cov = geometry.increment(zero, short, .02)
+    noisy_increment, short_cov = enabled.increment(zero, short, .02)
+    _, reverse_cov = enabled.increment(zero, -short, .02)
+    _, long_cov = enabled.increment(zero, 2 * short, .02)
+    np.testing.assert_array_equal(noisy_increment, base_increment)
+    np.testing.assert_array_equal(short_cov, reverse_cov)
+    assert np.all(np.diag(short_cov) > np.diag(base_cov))
+    np.testing.assert_allclose(long_cov - base_cov, 2 * (short_cov - base_cov), atol=1e-17)
+
+
+@pytest.mark.parametrize("delta", [(-.3, .6), (.6, -.3), (0., -.4)])
+def test_unequal_travel_adds_expected_translation_yaw_covariance(delta):
+    geometry = Geometry(radius_left=.033, radius_right=.037, ticks=600)
+    coefficient = 1e-5
+    enabled = replace(geometry, motion_noise_per_m=coefficient)
+    _, base_cov = geometry.increment(np.zeros(2), delta, .02)
+    _, covariance = enabled.increment(np.zeros(2), delta, .02)
+    left, right = coefficient * np.abs(np.asarray(delta) * [.033, .037])
+    track = geometry.track
+    cross = (right - left) / (2 * track)
+    expected = [[(left + right) / 4, cross],
+                [cross, (left + right) / track ** 2]]
+    np.testing.assert_allclose(covariance - base_cov, expected, atol=1e-17)
+    assert np.isfinite(covariance).all()
+    np.testing.assert_allclose(covariance, covariance.T, atol=1e-17)
+    assert np.linalg.eigvalsh(covariance).min() >= 0
+
+
+@pytest.mark.parametrize("value", [-1e-5, np.nan, np.inf, -np.inf])
+def test_invalid_motion_noise_coefficient(value):
+    with pytest.raises(ValueError):
+        Geometry(motion_noise_per_m=value)
+
+
+def test_additional_variance_is_additive_over_monotonic_travel():
+    geometry = Geometry(ticks=600)
+    enabled = replace(geometry, motion_noise_per_m=1e-5)
+    jacobian_inverse = np.array([[1., -geometry.track / 2], [1., geometry.track / 2]])
+
+    def additional_wheel_covariance(start, end, dt):
+        _, baseline = geometry.increment(start, end, dt)
+        _, actual = enabled.increment(start, end, dt)
+        return jacobian_inverse @ (actual - baseline) @ jacobian_inverse.T
+
+    final = np.array([-.8, .4])
+    trial = additional_wheel_covariance(np.zeros(2), final, .08)
+    fractions = np.array([0., .1, .4, .6, 1.])
+    split = sum(additional_wheel_covariance(a * final, b * final, (b - a) * .08)
+                for a, b in zip(fractions, fractions[1:]))
+    np.testing.assert_allclose(split, trial, atol=1e-17)
+    np.testing.assert_allclose(trial, np.diag(1e-5 * np.abs(final) * .034), atol=1e-17)
 
 
 def test_rotation_and_timestamp_alignment():

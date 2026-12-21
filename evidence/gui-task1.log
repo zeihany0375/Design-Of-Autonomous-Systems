@@ -1,0 +1,54 @@
+M2 ticks=600, k=0.0 m
+Gazebo scene plugin override: /home/zeinazz/auto_ws/simulation/.task2_scene_clock/lib/libgz-sim-scene-broadcaster-system.so
+[INFO] [launch]: All log files can be found below /home/zeinazz/.ros/log/2026-12-21-12-15-40-653470-DESKTOP-44RPC6V-12964
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [lane_detection-1]: process started with pid [12967]
+[INFO] [obstacle_detection-2]: process started with pid [12968]
+[INFO] [state_estimation-3]: process started with pid [12969]
+[INFO] [launch]: All log files can be found below /home/zeinazz/.ros/log/2026-12-21-12-15-42-299020-DESKTOP-44RPC6V-13009
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [launch.user]: Gazebo Transport partition: mct443s_course_12949
+[INFO] [gazebo_server-1]: process started with pid [13012]
+[INFO] [create-2]: process started with pid [13013]
+[INFO] [robot_state_publisher-3]: process started with pid [13014]
+[INFO] [parameter_bridge-4]: process started with pid [13015]
+[INFO] [sensor_measurements-5]: process started with pid [13016]
+[INFO] [camera_measurements-6]: process started with pid [13017]
+[robot_state_publisher-3] [INFO] [1797848142.503726096] [robot_state_publisher]: Robot initialized
+[create-2] [INFO] [1797848142.995330312] [ros_gz_sim]: Entity creation successful.
+[parameter_bridge-4] [INFO] [1797848143.540524751] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/cmd_vel (geometry_msgs/msg/Twist) -> /mct443s/cmd_vel (gz.msgs.Twist)] (Lazy 0)
+[parameter_bridge-4] [INFO] [1797848143.617775674] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/clock (gz.msgs.Clock) -> /clock (rosgraph_msgs/msg/Clock)] (Lazy 0)
+[parameter_bridge-4] [INFO] [1797848143.622958954] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/mct443s/joint_states (gz.msgs.Model) -> /joint_states (sensor_msgs/msg/JointState)] (Lazy 0)
+[parameter_bridge-4] [INFO] [1797848143.626900802] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/mct443s/camera/image_raw (gz.msgs.Image) -> /camera/image_raw (sensor_msgs/msg/Image)] (Lazy 0)
+[parameter_bridge-4] [INFO] [1797848143.629366766] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/mct443s/camera/camera_info (gz.msgs.CameraInfo) -> /camera/camera_info (sensor_msgs/msg/CameraInfo)] (Lazy 0)
+[parameter_bridge-4] [INFO] [1797848143.630607141] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/mct443s/scan (gz.msgs.LaserScan) -> /sim/scan (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[parameter_bridge-4] [INFO] [1797848143.631573674] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/mct443s/imu/raw (gz.msgs.IMU) -> /sim/imu/raw (sensor_msgs/msg/Imu)] (Lazy 0)
+[INFO] [create-2]: process has finished cleanly [pid 13013]
+Gazebo Transport partition is mct443s_course_12949. Calibrating the estimator.
+[parameter_bridge-4] [INFO] [1797848153.004797771] [ros_gz_bridge]: Passing message from ROS geometry_msgs/msg/Twist to Gazebo gz.msgs.Twist (showing msg only once per type)
+[INFO] [1797848153.117941498] [task1_lane_test]: Following the detected lane.
+[sensor_measurements-5] [WARN] [1797848198.746713671] [sensor_measurements]: New subscription discovered on topic '/scan', requesting incompatible QoS. No messages will be sent to it. Last incompatible policy: RELIABILITY
+[camera_measurements-6] [WARN] [1797848198.763957019] [camera_measurements]: New subscription discovered on topic '/camera/image_raw', requesting incompatible QoS. No messages will be sent to it. Last incompatible policy: RELIABILITY
+[sensor_measurements-5] [WARN] [1797848274.547386240] [sensor_measurements]: New subscription discovered on topic '/scan', requesting incompatible QoS. No messages will be sent to it. Last incompatible policy: RELIABILITY
+[camera_measurements-6] [WARN] [1797848274.559386009] [camera_measurements]: New subscription discovered on topic '/camera/image_raw', requesting incompatible QoS. No messages will be sent to it. Last incompatible policy: RELIABILITY
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [camera_measurements-6]: sending signal 'SIGINT' to process[camera_measurements-6]
+[INFO] [sensor_measurements-5]: sending signal 'SIGINT' to process[sensor_measurements-5]
+[INFO] [parameter_bridge-4]: sending signal 'SIGINT' to process[parameter_bridge-4]
+[INFO] [robot_state_publisher-3]: sending signal 'SIGINT' to process[robot_state_publisher-3]
+[INFO] [gazebo_server-1]: sending signal 'SIGINT' to process[gazebo_server-1]
+[parameter_bridge-4] [INFO] [1797848327.903884830] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[robot_state_publisher-3] [INFO] [1797848327.905002085] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [robot_state_publisher-3]: process has finished cleanly [pid 13014]
+[INFO] [parameter_bridge-4]: process has finished cleanly [pid 13015]
+[INFO] [camera_measurements-6]: process has finished cleanly [pid 13017]
+[INFO] [sensor_measurements-5]: process has finished cleanly [pid 13016]
+[INFO] [gazebo_server-1]: process has finished cleanly [pid 13012]
+[INFO] [launch]: process[gazebo_server-1] was required: shutting down launched system
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [state_estimation-3]: sending signal 'SIGINT' to process[state_estimation-3]
+[INFO] [obstacle_detection-2]: sending signal 'SIGINT' to process[obstacle_detection-2]
+[INFO] [lane_detection-1]: sending signal 'SIGINT' to process[lane_detection-1]
+[INFO] [state_estimation-3]: process has finished cleanly [pid 12969]
+[INFO] [obstacle_detection-2]: process has finished cleanly [pid 12968]
+[INFO] [lane_detection-1]: process has finished cleanly [pid 12967]

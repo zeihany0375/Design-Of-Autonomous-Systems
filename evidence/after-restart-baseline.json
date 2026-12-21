@@ -1,0 +1,97 @@
+{
+  "streams": {
+    "image": {
+      "owner": [
+        "ros_gz_bridge"
+      ],
+      "count": 71,
+      "hz_sim": 27.91,
+      "clean_hz_sim": null,
+      "paired_clean": 0
+    },
+    "info": {
+      "owner": [
+        "ros_gz_bridge"
+      ],
+      "count": 75,
+      "hz_sim": 29.13,
+      "clean_hz_sim": null,
+      "paired_clean": 0
+    },
+    "scan": {
+      "owner": [
+        "sensor_measurements"
+      ],
+      "count": 28,
+      "hz_sim": 10.0,
+      "clean_hz_sim": 9.6,
+      "paired_clean": 25
+    },
+    "joint": {
+      "owner": [
+        "sensor_measurements"
+      ],
+      "count": 134,
+      "hz_sim": 47.84,
+      "clean_hz_sim": null,
+      "paired_clean": 0
+    },
+    "imu": {
+      "owner": [
+        "sensor_measurements"
+      ],
+      "count": 254,
+      "hz_sim": 91.01,
+      "clean_hz_sim": 95.67,
+      "paired_clean": 243
+    }
+  },
+  "calibration_pairs": 71,
+  "stats": {
+    "gyro": {
+      "samples": 243,
+      "mean": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "std": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "peak": 0.0
+    },
+    "accel": {
+      "samples": 243,
+      "mean": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "std": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "peak": 0.0
+    },
+    "scan": {
+      "samples": 166,
+      "mean": 0.0,
+      "std": 0.0,
+      "peak": 0.0
+    }
+  },
+  "counts": {
+    "obstacle_strong return": 28,
+    "odom": 127,
+    "scan_valid": 166,
+    "scan_hits_to_nan": 0,
+    "estimator_M2_VALID": 53,
+    "estimator_both_inputs_fresh": 55,
+    "estimator_M2_DEGRADED": 2,
+    "lane_valid": 73
+  },
+  "errors": {}
+}

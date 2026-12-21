@@ -90,8 +90,8 @@
         <visual name="ground_visual">
           <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
           <material>
-            <ambient>0.8 0.8 0.8 1</ambient>
-            <diffuse>0.8 0.8 0.8 1</diffuse>
+            <ambient>0.984313725 0.807843137 0.694117647 1</ambient>
+            <diffuse>0.984313725 0.807843137 0.694117647 1</diffuse>
           </material>
         </visual>
       </link>

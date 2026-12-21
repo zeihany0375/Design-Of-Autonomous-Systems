@@ -5,6 +5,7 @@ import csv
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.patches import Ellipse
 import numpy as np
 
 from run import METHODS, evaluate, recording, replay
@@ -15,11 +16,61 @@ def read(out, name):
         return list(csv.DictReader(stream))
 
 
-def finish(fig, out, name):
-    fig.suptitle(f"B4 synthetic validation · {name.replace('_', ' ')}")
+def finish(fig, out, name, title=None):
+    fig.suptitle(title or f"B4 synthetic validation · {name.replace('_', ' ')}")
     fig.tight_layout()
     fig.savefig(out / f"{name}.png", dpi=120)
     plt.close(fig)
+
+
+def motion_noise_figures(out, controlled, slip, known_fit, slip_fit, representative):
+    from motion_noise import POSITION_95
+
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+    for axis, rows, fit, title in zip(axes, (controlled, slip), (known_fit, slip_fit),
+                                      ("Independent synthetic errors", "Systematic slip fixture")):
+        for wheel, marker in (("left", "o"), ("right", "s")):
+            group = [r for r in rows if r["wheel"] == wheel]
+            axis.scatter([r["disturbed_travel_m"] for r in group],
+                         [1e6 * r["excess_variance_m2"] for r in group],
+                         marker=marker, label=wheel.capitalize())
+        limit = max(r["disturbed_travel_m"] for r in rows)
+        axis.plot([0, limit], [0, 1e6 * limit * fit["coefficient_m"]], "--", color=".3",
+                  label="Constrained fit")
+        axis.axhline(0, color=".6", linewidth=.8, zorder=-1)
+        axis.set(xlabel="Mean measured wheel travel (m)", title=title)
+        axis.grid(alpha=.2)
+        axis.legend(fontsize=8)
+    axes[0].set_ylabel("Disturbed − reference residual variance (mm²)")
+    finish(fig, out, "wheel_variance", "Batch 3 · Wheel residual variance and travel")
+
+    fig, axes = plt.subplots(1, 3, figsize=(13.2, 4.4))
+    time, truth, _, _, _ = representative["M6", "extended"]
+    axes[0].plot(*truth[:, :2].T, color=".15", linewidth=2.6, label="Ground truth", zorder=1)
+    for method, color in zip(("M1", "M2", "M6"), ("tab:blue", "tab:orange", "tab:green")):
+        for model, style in (("original", "--"), ("extended", "-")):
+            time, _, pose, error, covariance = representative[method, model]
+            axes[0].plot(*pose[:, :2].T, style, color=color, alpha=.85,
+                         label=method if model == "extended" else None)
+            axes[1].plot(time, np.linalg.norm(error[:, :2], axis=1)*1000, style, color=color, alpha=.85)
+            axes[2].plot(time, np.rad2deg(error[:, 2]), style, color=color, alpha=.85)
+            if method == "M6" and model == "extended":
+                for index in np.linspace(len(pose)//3, len(pose)-1, 3, dtype=int):
+                    eig, directions = np.linalg.eigh(covariance[index, :2, :2])
+                    size = 2 * np.sqrt(POSITION_95 * eig)
+                    angle = np.rad2deg(np.arctan2(*directions[::-1, 1]))
+                    axes[0].add_patch(Ellipse(pose[index, :2], size[1], size[0], angle=angle,
+                                              facecolor="none", edgecolor=color, alpha=.7, zorder=2))
+    axes[0].set(xlabel="x (m)", ylabel="y (m)", aspect="equal", title="Path and M6 95% ellipses")
+    axes[0].legend(fontsize=8)
+    axes[1].set(xlabel="Time (s)", ylabel="Position error (mm)", title="Horizontal error")
+    axes[2].set(xlabel="Time (s)", ylabel="Signed heading error (deg)", title="Heading error")
+    axes[2].plot([], [], "--", color=".3", label="Original")
+    axes[2].plot([], [], "-", color=".3", label="Extended")
+    axes[2].legend(fontsize=8)
+    for axis in axes:
+        axis.grid(alpha=.2)
+    finish(fig, out, "held_out_motion", "Batch 3 · Synthetic systematic slip, held-out seed 901")
 
 
 def render(out, configs, selected):

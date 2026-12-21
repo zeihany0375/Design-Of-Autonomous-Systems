@@ -1,0 +1,54 @@
+{
+  "before": {
+    "start_ns": 2000000000,
+    "wall_s": 13.077974206999897,
+    "encoding": [
+      [
+        "rgb8",
+        921600
+      ]
+    ],
+    "counts": {
+      "/clock": 4000,
+      "/sim/imu/raw": 400,
+      "/imu/data": 400,
+      "/sim/joint_states/raw": 200,
+      "/joint_states": 200,
+      "/camera/camera_info": 121,
+      "/camera/image_raw": 94
+    },
+    "pairs": 94
+  },
+  "after": {
+    "start_ns": 0,
+    "wall_s": 7.273858727000061,
+    "encoding": [
+      [
+        "rgb8",
+        921600
+      ]
+    ],
+    "counts": {
+      "/clock": 2842,
+      "/camera/camera_info": 90,
+      "/camera/image_raw": 62
+    },
+    "pairs": 62
+  },
+  "later": {
+    "start_ns": 3000000000,
+    "wall_s": 14.715189186000089,
+    "encoding": [
+      [
+        "rgb8",
+        921600
+      ]
+    ],
+    "counts": {
+      "/clock": 5709,
+      "/camera/image_raw": 136,
+      "/camera/camera_info": 182
+    },
+    "pairs": 135
+  }
+}
