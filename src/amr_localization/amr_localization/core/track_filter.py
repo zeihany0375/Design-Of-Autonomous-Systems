@@ -179,7 +179,7 @@ class TrackFilter:
             mean, cov = predict(mean, cov, following.motion*part, following.dt*part, self.config)
             rest, rest_dt = following.motion*(1-part), following.dt*(1-part)
 
-        self.update_belief(lookahead, lanes)
+        informative = self.update_belief(lookahead, lanes)
         corrected = self.correct(mean, cov, lookahead, lanes)
         if corrected is None:
             self.rejected += 1
@@ -201,8 +201,12 @@ class TrackFilter:
         self.history = deque(steps[:index+1]+replayed if steps[index].stamp < stamp and index+1 < len(steps)
                              else steps[:index]+[Step(steps[index].stamp, *corrected, steps[index].motion,
                                                       steps[index].dt)]+replayed[1:])
+        lane = self.nearest_lane
         self.mean, self.cov = mean, cov
-        self.check_lane()
+        if self.nearest_lane != lane:  # the correction itself crossed the middle between two lanes
+            self.belief.move(self.nearest_lane-lane)
+        if informative:
+            self.check_lane()
         return True
 
     def correct(self, mean, cov, lookahead, lanes):
@@ -242,10 +246,13 @@ class TrackFilter:
 
     # ---------------------------------------------------------------- lane identity
     def update_belief(self, lookahead, lanes):
+        """Returns False if the image says nothing about the lane number."""
         half = self.config.lane_spacing/2
-        beside = [center-lookahead*np.tan(heading) for center, heading in lanes]
-        if min(abs(y) for y in beside) < half:
-            self.belief.see(any(y > half for y in beside), any(y < -half for y in beside))
+        beside = [center*np.cos(heading)-lookahead*np.sin(heading) for center, heading in lanes]
+        if min(abs(y) for y in beside) >= half:
+            return False
+        self.belief.see(any(y > half for y in beside), any(y < -half for y in beside))
+        return True
 
     def check_lane(self):
         """Move y by whole lanes if the lane belief clearly contradicts it for a while."""

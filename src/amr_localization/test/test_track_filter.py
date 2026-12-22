@@ -101,3 +101,19 @@ def test_camera_jacobian_matches_numbers():
     numeric = np.column_stack([(expected_lane(mean+step*e, .4, LOOKAHEAD)[0] -
                                 expected_lane(mean-step*e, .4, LOOKAHEAD)[0])/(2*step) for e in np.eye(4)])
     np.testing.assert_allclose(expected_lane(mean, .4, LOOKAHEAD)[1], numeric, atol=1e-6)
+
+
+@pytest.mark.parametrize("heading", [0., .6, -.6])
+@pytest.mark.parametrize("before,after", [(.19, .205), (.19, .215), (.19, .24), (.21, .195), (.21, .16)])
+def test_camera_correction_across_the_middle_keeps_the_position(before, after, heading):
+    """The estimate crosses between the lanes because of the image, not because of the wheels."""
+    for seed in range(5):
+        rng = np.random.default_rng(seed)
+        f = TrackFilter()
+        f.mean = np.array([0., before, heading, 0.])
+        f.belief = LaneBelief(2, f.nearest_lane)
+        f.start(0.)
+        for i in range(1, 60):
+            f.add_odometry(i*.03, [0., 0., 0.])
+            f.add_lanes(i*.03, LOOKAHEAD, camera_view((0., after, heading), rng))
+            assert abs(f.mean[1]-after) < .05
