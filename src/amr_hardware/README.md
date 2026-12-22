@@ -73,7 +73,7 @@ ros2 run amr_hardware calibrate_vision fit "$BENCH/poses" \
 
 The output records raw image dimensions, K (fx, fy, cx, cy in pixels), five plumb-bob coefficients (k1, k2, p1, p2, k3), overall and per-view reprojection RMS in pixels, and horizontal and vertical FOV in degrees. FOV is the angle between undistorted opposite edge rays through the principal point. Inspect high-error views and repeat with independent poses. Check repeatability and compare projected points against surveyed floor marks. RMS is an in-sample fit measure. Recalibrate after changing optics, focus, mode, crop or scaling, even if the output size stays the same. Size mismatches are rejected automatically.
 
-4. Measure the camera tilt on a level floor and enter it in `config/robot_geometry.yaml`, then rebuild. All launch files read the camera, LiDAR and IMU positions from that file.
+4. Place the robot in a lane on a level floor, start `vision_bench.launch.py` and run `ros2 run amr_hardware measure_tilt`. Enter the tilt in `config/robot_geometry.yaml`, then rebuild. All launch files read the camera, LiDAR and IMU positions from that file.
 
 To try a different camera pose without changing the robot file, pass a mount file with `mount:=`. In it, `xyz_m` is forward, left and up in metres. Height must be positive. `rpy_deg` describes the forward/left/up camera **body** relative to the footprint. Use fixed-axis roll about X, pitch about Y (positive nose down), yaw about Z (positive left). The launch composes that rotation with the optical convention (right, down, forward). Do not enter an additional optical rotation. Verify height and pitch with floor marks at multiple distances on both sides.
 

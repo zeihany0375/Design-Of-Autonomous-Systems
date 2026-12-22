@@ -38,7 +38,7 @@ Each step builds on the previous one. Owners to be agreed by the team.
 4. **Camera.** Set the tilt (10 deg now) and enter it in `robot_geometry.yaml`. The camera is only
    5.5 cm high, so the value must be right within about 0.5 deg. Calibrate with
    `hardware/calibration/chessboard_9x6_25mm_A4.pdf` (print at 100 %, check the 100 mm line)
-   and `calibrate_vision`.
+   and `calibrate_vision`, then find the tilt with `measure_tilt` (robot standing in a lane).
 5. **LiDAR.** Test detection against the real obstacles.
 6. **Control branch.** Done on this branch: the LQR solver, motor model and voltage feedforward were
    taken into `src/amr_control`. The branch itself is unchanged.
