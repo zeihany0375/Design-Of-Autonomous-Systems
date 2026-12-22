@@ -1,7 +1,7 @@
 # Motor and robot model for the voltage feedforward in hybrid mode (values from WP04).
 # Wheel radius and track width are taken from the robot configuration, not from here.
 # These are DATASHEET values. Measure the motors and fill in the identified_* keys.
-# CHECK total_gear_ratio: WP04 assumes an extra 1:2 stage after the motor. Without it, use 21.3.
+# total_gear_ratio includes the 1:2 stage after the motor (wheel turns twice per motor output turn).
 
 # ---------------------------------------------------------------- chassis (WP02 Parameter.m / team URDF)
 mass_base: 1.457               # robot mass without the added load [kg], WP02 / CAD

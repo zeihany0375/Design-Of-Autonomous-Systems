@@ -9,7 +9,7 @@ robot:
   width_m: 0.287              # widest point
   front_m: 0.207              # axle to front edge. CAD value, measure it
   rear_m: -0.063              # axle to rear edge. CAD value, measure it
-  encoder_counts_per_wheel_turn: 448  # counting both edges of channel A. Confirm by turning the wheel once
+  encoder_counts_per_wheel_turn: 224  # 448 per motor output turn / 2, the 1:2 stage turns the wheel twice. Confirm by turning the wheel once
 
 camera:
   xyz_from_axle_m: [0.158343, 0.0, 0.022696]
