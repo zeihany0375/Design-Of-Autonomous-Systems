@@ -23,11 +23,12 @@ class Picamera2:
     def __exit__(self, *_):
         self.stop()
 
-    def create_video_configuration(self, main, controls):
+    def create_video_configuration(self, main, controls, sensor=None):
         assert main == {"size": (640, 480), "format": "RGB888"}
         assert controls["AeEnable"]
+        assert sensor in (None, {"output_size": (1640, 1232)})
         self.period = controls["FrameDurationLimits"][0] / 1e6
-        return {"main": main}
+        return {"main": main, "sensor": sensor or {}}
 
     def configure(self, config):
         self.config = config

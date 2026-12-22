@@ -69,7 +69,10 @@ def acquisition_ns(metadata):
 
 
 @contextmanager
-def capture(index, size, settings):
+def capture(index, size, settings, sensor_size=None):
+    """sensor_size picks the sensor readout mode, e.g. (1640, 1232) for the full IMX219 field
+    of view binned 2x2. None lets libcamera choose: for 640x480 it picks a central crop
+    (about 27 deg wide instead of about 62 deg)."""
     driver, cameras = discover()
     if not 0 <= index < len(cameras) or not is_imx219(cameras[index]):
         raise RuntimeError(f"Expected IMX219 at index {index}. Run camera_probe.")
@@ -82,13 +85,16 @@ def capture(index, size, settings):
 
     with driver(index) as camera:
         # libcamera RGB888 has B,G,R byte order in the Picamera2 array.
+        extra = {"sensor": {"output_size": tuple(sensor_size)}} if sensor_size else {}
         config = camera.create_video_configuration(
-            main={"size": size, "format": "RGB888"}, controls=settings)
+            main={"size": size, "format": "RGB888"}, controls=settings, **extra)
         camera.configure(config)
         actual = camera.camera_configuration()
         print("Negotiated configuration", actual, flush=True)
         if tuple(actual["main"]["size"]) != size or actual["main"]["format"] != "RGB888":
             raise RuntimeError("Negotiated camera output differs from requested mode")
+        if sensor_size and tuple(actual["sensor"]["output_size"]) != tuple(sensor_size):
+            raise RuntimeError("Negotiated sensor mode differs from requested sensor_size")
         camera.post_callback = receive
         camera.start()
         try:
