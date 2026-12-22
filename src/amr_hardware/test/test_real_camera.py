@@ -1,0 +1,71 @@
+"""Lane detection with the measured camera: its calibration, its pose and the upside-down sensor."""
+
+from pathlib import Path
+
+import cv2
+import numpy as np
+import pytest
+from scipy.spatial.transform import Rotation
+import yaml
+
+from amr_hardware.calibration import load_info
+from amr_hardware.geometry import load_geometry, sensor_pose
+from amr_perception.core.lane import GroundCamera, LaneConfig, detect
+
+ROOT = Path(__file__).resolve().parents[3]
+CONFIG = ROOT/"src/amr_hardware/config"
+SETTINGS = yaml.safe_load((CONFIG/"lane_detection.yaml").read_text())["/**/lane_detection"]["ros__parameters"]
+LANE = LaneConfig(**{k: v for k, v in SETTINGS.items() if k in LaneConfig.__dataclass_fields__})
+INFO = load_info(ROOT/"hardware/calibration/imx219_full_20261222.yaml", (640, 480))
+K, D = np.reshape(INFO.k, (3, 3)), np.array(INFO.d)
+
+
+def ground_camera(pitch=0., yaw=0.):
+    """The camera in robot_geometry.yaml, with an error in degrees added."""
+    geometry = load_geometry(CONFIG/"robot_geometry.yaml", ["camera"])
+    geometry["camera"]["rpy_deg"][1] += pitch
+    geometry["camera"]["rpy_deg"][2] += yaw
+    pose = sensor_pose(geometry, "camera")
+    return GroundCamera(K, Rotation.from_quat(pose[3:]).as_matrix(), pose[:3], D)
+
+
+def photo(centre=0., turned=0., tapes=(.2, -.2), noise=5.):
+    """Raw image of straight tapes. centre is the lane centre to the left of the robot, in metres."""
+    fine, camera = 3, ground_camera()
+    u, v = np.meshgrid((np.arange(640*fine)+.5)/fine-.5, (np.arange(480*fine)+.5)/fine-.5)
+    rays = cv2.undistortPoints(np.column_stack((u.ravel(), v.ravel())).reshape(-1, 1, 2), K, D).reshape(-1, 2)
+    rays = np.column_stack((rays, np.ones(len(rays)))) @ camera.rotation.T
+    with np.errstate(divide="ignore"):
+        scale = np.where(rays[:, 2] < -1e-6, -camera.origin[2]/rays[:, 2], np.nan)
+    x, y = (camera.origin[i]+rays[:, i]*scale for i in (0, 1))
+    across = -x*np.sin(turned)+y*np.cos(turned)-centre
+    tape = np.any([np.abs(across-t) < .009 for t in tapes], axis=0) & (x < 6)
+    picture = np.where(tape, 40., 180.).reshape(480*fine, 640*fine)
+    picture = cv2.resize(picture, (640, 480), interpolation=cv2.INTER_AREA)
+    picture = cv2.GaussianBlur(picture, (3, 3), 0)+np.random.default_rng(443).normal(0, noise, (480, 640))
+    return cv2.cvtColor(np.clip(picture, 0, 255).astype(np.uint8), cv2.COLOR_GRAY2BGR)
+
+
+def lanes(image, camera):
+    return detect(image, camera, LANE).lanes
+
+
+@pytest.mark.parametrize("centre,turned", [(0, 0), (.08, 0), (-.08, 0), (0, .07), (0, -.07), (.05, -.05)])
+def test_finds_the_lane_on_the_correct_side(centre, turned):
+    found = lanes(photo(centre, turned), ground_camera())
+    assert len(found) == 1
+    expected = centre/np.cos(turned)+LANE.lookahead_m*np.tan(turned)
+    assert found[0].center_y_m == pytest.approx(expected, abs=.01)
+    assert found[0].heading_error_rad == pytest.approx(turned, abs=.015)
+
+
+@pytest.mark.parametrize("pitch", [-.5, .5])
+def test_survives_a_small_tilt_error(pitch):
+    found = lanes(photo(), ground_camera(pitch))
+    assert len(found) == 1 and abs(found[0].center_y_m) < .02
+
+
+def test_overlay_draws_floor_points_where_the_camera_sees_them():
+    camera = ground_camera()
+    floor = np.array([[.6, .1], [.8, -.2], [1.2, .2]])
+    np.testing.assert_allclose(camera.ground(camera.pixels(floor, 0.), LANE), floor, atol=.02)

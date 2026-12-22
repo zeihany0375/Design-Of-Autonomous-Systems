@@ -130,16 +130,14 @@ class LaneDetection(Node):
             if trace:
                 trace("tf_done", source)
             t = transform.translation
-            camera = GroundCamera(np.reshape(info.k, (3, 3)), rotation_matrix(transform.rotation),
-                                  [t.x, t.y, t.z])
             if info.distortion_model not in ("", "plumb_bob", "rational_polynomial"):
                 raise ValueError("unsupported camera distortion model")
             coefficients = np.array(info.d)
             expected = {"plumb_bob": 5, "rational_polynomial": 8}.get(info.distortion_model, 0)
             if not np.isfinite(coefficients).all() or len(coefficients) not in (0, expected):
                 raise ValueError("invalid camera distortion coefficients")
-            if np.any(coefficients):
-                frame = cv2.undistort(frame, camera.k, coefficients)
+            camera = GroundCamera(np.reshape(info.k, (3, 3)), rotation_matrix(transform.rotation),
+                                  [t.x, t.y, t.z], coefficients)
             if trace:
                 trace("prepared", source)
             result = detect(frame, camera, self.config, evidence if self.debug else None)

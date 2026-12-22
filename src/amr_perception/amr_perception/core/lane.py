@@ -116,9 +116,14 @@ def preprocess(image, config):
 
 
 class GroundCamera:
-    """Pinhole calibration and rotation from optical coordinates to base."""
+    """Camera calibration and rotation from optical coordinates to base.
 
-    def __init__(self, matrix, rotation, origin):
+    Lens distortion is corrected on the tape points, not on the image. Correcting the whole
+    image leaves black edges that join with the tape.
+    """
+
+    def __init__(self, matrix, rotation, origin, distortion=()):
+        self.distortion = np.asarray(distortion, dtype=float)
         self.k = np.asarray(matrix, dtype=float)
         self.rotation = np.asarray(rotation, dtype=float)
         self.origin = np.asarray(origin, dtype=float)
@@ -131,10 +136,22 @@ class GroundCamera:
                 not np.allclose(self.rotation.T @ self.rotation, np.eye(3), atol=1e-5) or
                 not np.isclose(np.linalg.det(self.rotation), 1)):
             raise ValueError("invalid optical transform")
+        if not np.isfinite(self.distortion).all() or len(self.distortion) not in (0, 5, 8):
+            raise ValueError("invalid camera distortion coefficients")
+        if not np.any(self.distortion):
+            self.distortion = np.zeros(0)
         self.inverse = np.linalg.inv(self.k)
 
+    def rays(self, pixels):
+        """Viewing directions of raw image pixels in the base frame."""
+        if len(self.distortion) and len(pixels):
+            points = np.asarray(pixels, dtype=float).reshape(-1, 1, 2)
+            flat = cv2.undistortPoints(points, self.k, self.distortion).reshape(-1, 2)
+            return np.column_stack((flat, np.ones(len(flat)))) @ self.rotation.T
+        return np.column_stack((pixels, np.ones(len(pixels)))) @ self.inverse.T @ self.rotation.T
+
     def ground(self, pixels, config, *, keep_invalid=False):
-        rays = np.column_stack((pixels, np.ones(len(pixels)))) @ self.inverse.T @ self.rotation.T
+        rays = self.rays(pixels)
         scale = np.full(len(rays), np.nan)
         np.divide(config.floor_z - self.origin[2], rays[:, 2], out=scale,
                   where=np.abs(rays[:, 2]) > 1e-8)
@@ -150,6 +167,9 @@ class GroundCamera:
         optical = (np.column_stack((xy, np.full(len(xy), floor_z))) - self.origin) @ self.rotation
         if np.any(optical[:, 2] <= 1e-8):
             return None
+        if len(self.distortion):
+            flat = cv2.projectPoints(optical, np.zeros(3), np.zeros(3), self.k, self.distortion)[0]
+            return np.rint(flat.reshape(-1, 2)).astype(int)
         homogeneous = optical @ self.k.T
         return np.rint(homogeneous[:, :2] / homogeneous[:, 2:]).astype(int)
 
