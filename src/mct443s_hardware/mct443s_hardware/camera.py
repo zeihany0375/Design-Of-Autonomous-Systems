@@ -36,6 +36,9 @@ class VisionCamera(Node):
         self.size = param("width", 640), param("height", 480)
         if min(self.size) <= 0:
             raise ValueError("Width and height must be positive")
+        # [0, 0] keeps libcamera's choice (central crop at 640x480).
+        sensor = list(param("sensor_size", [0, 0]))
+        self.sensor_size = tuple(sensor) if min(sensor) > 0 else None
         self.fps = param("fps", 30.)
         self.settings = controls(self.fps, param("auto_exposure", True),
                                  param("exposure_us", 0), param("analogue_gain", 0.))
@@ -77,7 +80,7 @@ def main():
     node = None
     try:
         node = VisionCamera()
-        with capture(node.index, node.size, node.settings) as frames:
+        with capture(node.index, node.size, node.settings, node.sensor_size) as frames:
             node.create_timer(0.25 / node.fps, lambda: node.publish_latest(frames))
             rclpy.spin(node)
     except (KeyboardInterrupt, ExternalShutdownException):
