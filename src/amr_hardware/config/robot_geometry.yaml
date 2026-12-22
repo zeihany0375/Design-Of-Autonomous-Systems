@@ -12,9 +12,9 @@ robot:
   encoder_counts_per_wheel_turn: 224  # 448 per motor output turn / 2, the 1:2 stage turns the wheel twice. Confirm by turning the wheel once
 
 drive:                        # find these with: ros2 run amr_hardware check_wheels
-  left_motor: M2              # connector on the PCB of the LEFT wheel, told by the team 2026-12-22. Confirm with --spin M2
-  left_direction: 1           # -1 if this wheel turns backwards on a forward command
-  right_direction: 1
+  left_motor: M1              # connector on the PCB of the LEFT wheel. Seen in the spin test 2026-12-22, after the rewiring
+  left_direction: -1          # -1 because this wheel turned backwards on a forward command (spin test 2026-12-22)
+  right_direction: -1         # same
 
 camera:
   xyz_from_axle_m: [0.158343, 0.0, 0.022696]
