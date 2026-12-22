@@ -54,8 +54,9 @@ Both use the message `WheelCommand`, so the ESP32 does not need to know which on
 
 No file contains an obstacle position, a number of lane changes or their direction.
 
-## Still to be written
+## Wheels
 
-- ESP32: encoder counting, wheel-speed loop, motor output, and stop when no command arrives.
-- `esp32_bridge`: publish `/joint_states` (names `Left_Wheel_Joint`, `Right_Wheel_Joint`, forward positive on both,
-  stamped on the ESP32 clock like the IMU) and send `/wheel_command` to the ESP32.
+`motion_controller` sends `/wheel_command` in rad/s for the left and right wheel. `esp32_bridge` turns
+it into encoder counts per second for motors M1 and M2, using `robot_geometry.yaml`. The ESP32 runs the
+speed loops and sends the counts back, which the bridge publishes as `/joint_states`. See the
+[firmware README](../hardware/esp32_firmware/README.md) for the serial lines and the safety stops.

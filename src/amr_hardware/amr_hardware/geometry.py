@@ -13,10 +13,12 @@ import yaml
 FRAMES = {"camera": "camera_optical_frame", "lidar": "LiDAR_Link", "imu": "imu_link"}
 
 
-def load_geometry(path, sensors=("camera", "lidar", "imu")):
+def load_geometry(path, sensors=("camera", "lidar", "imu"), drive=False):
     data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     missing = [name for name in ("wheel_radius_m", "track_width_m", "front_m", "rear_m", "width_m")
                if data["robot"].get(name) is None]
+    if drive and data["drive"].get("left_motor") not in ("M1", "M2"):
+        missing.append("drive.left_motor (M1 or M2)")
     for sensor in sensors:
         for key in ("xyz_from_axle_m", "rpy_deg"):
             missing += [f"{sensor}.{key}[{i}]" for i, v in enumerate(data[sensor][key]) if v is None]
@@ -35,6 +37,14 @@ def sensor_pose(geometry, sensor):
     if not np.isfinite(xyz).all() or xyz[2] <= 0:
         raise ValueError(f"{sensor} must be above the floor")
     return xyz.tolist()+rotation.as_quat().tolist()
+
+
+def wheel_parameters(geometry):
+    """Parameters of esp32_bridge. Without a known left motor it only publishes the IMU."""
+    drive = geometry["drive"]
+    return dict(left_motor=drive["left_motor"] or "", left_direction=drive["left_direction"],
+                right_direction=drive["right_direction"],
+                counts_per_turn=geometry["robot"]["encoder_counts_per_wheel_turn"])
 
 
 def transform_arguments(pose, child, parent="base_footprint"):

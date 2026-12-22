@@ -1,6 +1,10 @@
 """Offline checks of the ESP32 line protocol and clock mapping."""
 
-from amr_hardware.esp32_bridge import ClockMap, WRAP_US, parse_info, parse_line
+import math
+
+import pytest
+
+from amr_hardware.esp32_bridge import ClockMap, WRAP_US, Wheels, frame_line, parse_info, parse_line
 
 
 def frame(body):
@@ -50,3 +54,25 @@ def test_clock_map_wraparound_and_reboot():
     clock.stamp(3_000_000_000, 20.0)
     after = clock.stamp(200_000, 20.5)  # ESP32 rebooted: map restarts, still monotonic
     assert after > 20.0 and after <= 20.5
+
+
+def test_wheels_map_motors_to_left_and_right():
+    wheels = Wheels("M2", 1, -1, 224)  # left = M2, right = M1 and mounted the other way round
+    assert wheels.command((2*math.pi, math.pi), (3., 2.)) == pytest.approx([-112, 224, -2, 3])
+    assert wheels.positions((0, 0)) == [0, 0]
+    assert wheels.positions((-112, 224)) == pytest.approx([2*math.pi, math.pi])
+    wheels.restart()  # the ESP32 rebooted and counts from zero: angles must not jump
+    assert wheels.positions((0, 0)) == pytest.approx([2*math.pi, math.pi])
+    assert wheels.positions((0, 224)) == pytest.approx([4*math.pi, math.pi])
+
+
+def test_wheels_refuse_bad_settings_and_commands():
+    for bad in (("", 1, 1, 224), ("M1", 0, 1, 224), ("M1", 1, 1, 0)):
+        with pytest.raises(ValueError):
+            Wheels(*bad)
+    with pytest.raises(ValueError, match="finite"):
+        Wheels("M1", 1, 1, 224).command((math.nan, 0.), (0., 0.))
+
+
+def test_sent_lines_can_be_parsed():
+    assert parse_line(frame_line("CMD,1,2.0,3.0,0,0").decode()) == ("CMD", ["1", "2.0", "3.0", "0", "0"])

@@ -1,4 +1,4 @@
-// MCT443s robot ESP32 firmware - stage 1: BMI160 IMU over USB serial.
+// MCT443s robot ESP32 firmware: BMI160 IMU, wheel encoders and wheel-speed loops over USB serial.
 //
 // Wiring (PCB "IMU" connector, GY-BMI160 breakout): SDA = GPIO21, SCL = GPIO22.
 // The Pi talks to this board through its USB (CP2102) port at 460800 baud.
@@ -10,18 +10,25 @@
 //       when the sample was read. Scaling is given by the $INFO line.
 //   $INFO,fw=...,chip=0xD1,addr=0x69,odr_hz=200,acc_lsb_per_g=8192,gyr_lsb_per_dps=65.6*HH
 //   $STAT,<uptime_ms>,<samples>,<i2c_errors>,<reinits>,<imu_ok>*HH  (every second)
+//   $ENC,<seq>,<t_us>,<m1_count>,<m2_count>,<m1_cps>,<m2_cps>,<m1_mV>,<m2_mV>,<state>*HH  (50 Hz)
+//       state: 0 released, 1 driving, 2 braking, 3 stalled, 4 turning the wrong way (see wheel.h)
 //   $ERR,<text>*HH
 //
-// Encoders and motor control are not implemented yet: this firmware never
-// drives any motor pin.
+// Input, at least every 0.2 s or the motors stop:
+//   $CMD,<seq>,<m1_cps>,<m2_cps>,<m1_volt>,<m2_volt>*HH
+//       wanted encoder counts per second and expected motor voltage (0 = work it out here)
+//
+// The motors stay off after power-up until a valid non-zero $CMD arrives.
+// The wheel part runs in its own task, so a slow or missing IMU cannot delay a stop.
 
 #include <Arduino.h>
 #include <Wire.h>
+#include "config.h"
+#include "protocol.h"
+#include "wheel.h"
 
-static const char *FW_VERSION = "0.1.0-imu";
+static const char *FW_VERSION = "0.2.0";
 static const uint32_t SERIAL_BAUD = 460800;
-static const int PIN_SDA = 21;
-static const int PIN_SCL = 22;
 static const uint32_t I2C_HZ = 400000;
 
 // BMI160 registers (datasheet BST-BMI160-DS000).
@@ -54,14 +61,10 @@ static uint32_t lastInitTryMs = 0;
 static uint32_t lastSampleMs = 0;
 
 // ---------------------------------------------------------------- output
-static void sendLine(const char *body) {
-  uint8_t cs = 0;
-  for (const char *p = body; *p; ++p) cs ^= (uint8_t)*p;
-  char tail[8];
-  snprintf(tail, sizeof(tail), "*%02X\r\n", cs);
-  Serial.write('$');
-  Serial.print(body);
-  Serial.print(tail);
+static void sendLine(const char *body) {  // one write per line, because two tasks use the port
+  char line[180];
+  const int n = snprintf(line, sizeof(line), "$%s*%02X\r\n", body, checksum(body, strlen(body)));
+  if (n > 0 && n < (int)sizeof(line)) Serial.write((const uint8_t *)line, n);
 }
 
 static void sendError(const char *text) {
@@ -170,9 +173,100 @@ static void pollImu() {
   sendLine(buf);
 }
 
+// ---------------------------------------------------------------- wheels
+static portMUX_TYPE edgeLock = portMUX_INITIALIZER_UNLOCKED;
+static Edges edges[2];
+static Drive drive;
+static LineReader reader;
+
+static void IRAM_ATTR onEdge(int i) {
+  const bool same = digitalRead(PIN_ENC_A[i]) == digitalRead(PIN_ENC_B[i]);
+  const uint32_t now = micros();
+  portENTER_CRITICAL_ISR(&edgeLock);
+  edges[i].add(same ? 1 : -1, now);
+  portEXIT_CRITICAL_ISR(&edgeLock);
+}
+static void IRAM_ATTR onEdge1() { onEdge(0); }
+static void IRAM_ATTR onEdge2() { onEdge(1); }
+
+static const int PWM_HZ = 20000, PWM_BITS = 10;
+
+static void setupPwm(int i) {
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+  ledcAttach(PIN_PWM[i], PWM_HZ, PWM_BITS);
+#else
+  ledcSetup(i, PWM_HZ, PWM_BITS);
+  ledcAttachPin(PIN_PWM[i], i);
+#endif
+}
+
+static void writePwm(int i, int duty) {
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+  ledcWrite(PIN_PWM[i], duty);
+#else
+  ledcWrite(i, duty);
+#endif
+}
+
+static void writeMotors() {
+  const int full = (1 << PWM_BITS) - 1;
+  for (int i = 0; i < 2; ++i) {
+    const float v = drive.volts[i];
+    const bool brake = drive.state >= BRAKING || (drive.state == DRIVING && v == 0);
+    digitalWrite(PIN_IN1[i], v > 0 || brake ? HIGH : LOW);
+    digitalWrite(PIN_IN2[i], v < 0 || brake ? HIGH : LOW);
+    writePwm(i, brake ? full : (int)lroundf(fabsf(v) / SUPPLY_V * full));
+  }
+  digitalWrite(PIN_STBY, drive.state == RELEASED ? LOW : HIGH);
+}
+
+static void wheelTask(void *) {
+  TickType_t wake = xTaskGetTickCount();
+  uint32_t encSeq = 0;
+  bool report = false;
+  for (;;) {
+    vTaskDelayUntil(&wake, pdMS_TO_TICKS(10));  // LOOP_S
+    while (Serial.available() > 0) {
+      float c[4];
+      if (reader.add((char)Serial.read()) && parseCommand(reader.text, c)) drive.command(c[0], c[1], c[2], c[3]);
+    }
+    portENTER_CRITICAL(&edgeLock);
+    const Edges now[2] = {edges[0], edges[1]};
+    const uint32_t t = micros();
+    portEXIT_CRITICAL(&edgeLock);
+    const float speed[2] = {now[0].speed(t), now[1].speed(t)};
+    drive.step(speed);
+    writeMotors();
+    report = !report;
+    if (report) {
+      char buf[128];
+      snprintf(buf, sizeof(buf), "ENC,%lu,%lu,%ld,%ld,%.1f,%.1f,%d,%d,%d", (unsigned long)encSeq++, (unsigned long)t,
+               (long)now[0].count, (long)now[1].count, speed[0], speed[1], (int)lroundf(drive.volts[0] * 1000),
+               (int)lroundf(drive.volts[1] * 1000), (int)drive.state);
+      sendLine(buf);
+    }
+  }
+}
+
+static void setupWheels() {
+  pinMode(PIN_STBY, OUTPUT);
+  digitalWrite(PIN_STBY, LOW);  // driver off before anything else
+  for (int i = 0; i < 2; ++i) {
+    pinMode(PIN_IN1[i], OUTPUT);
+    pinMode(PIN_IN2[i], OUTPUT);
+    setupPwm(i);
+    pinMode(PIN_ENC_A[i], INPUT_PULLUP);
+    pinMode(PIN_ENC_B[i], INPUT_PULLUP);
+  }
+  writeMotors();
+  attachInterrupt(digitalPinToInterrupt(PIN_ENC_A[0]), onEdge1, CHANGE);
+  attachInterrupt(digitalPinToInterrupt(PIN_ENC_A[1]), onEdge2, CHANGE);
+}
+
 // ---------------------------------------------------------------- main
 void setup() {
-  Serial.setTxBufferSize(2048);
+  setupWheels();
+  Serial.setTxBufferSize(4096);
   Serial.begin(SERIAL_BAUD);
   Wire.begin(PIN_SDA, PIN_SCL, I2C_HZ);
   Wire.setTimeOut(5);
@@ -180,6 +274,7 @@ void setup() {
   char hello[64];
   snprintf(hello, sizeof(hello), "INFO,fw=%s,boot=1", FW_VERSION);
   sendLine(hello);
+  xTaskCreatePinnedToCore(wheelTask, "wheels", 6144, nullptr, 5, nullptr, 1);  // above loop()
   lastInitTryMs = millis();
   initImu();
 }

@@ -27,7 +27,9 @@ GEOMETRY = yaml.safe_load((SOURCE/"amr_hardware/config/robot_geometry.yaml").rea
 SIZE = {key.split("/")[-1]: value["ros__parameters"] for key, value in parameters(GEOMETRY).items()}
 TASKS = {n: yaml.safe_load((SOURCE/f"amr_bringup/config/tasks/task{n}.yaml").read_text())["/**"]["ros__parameters"]
          for n in (1, 2)}
-LANE, BOX, DT, LOOKAHEAD = .40, .20, .02, 1.1
+LANE, BOX, DT = .40, .20, .02
+LOOKAHEAD = yaml.safe_load((SOURCE/"amr_hardware/config/lane_detection.yaml").read_text())[
+    "/**/lane_detection"]["ros__parameters"]["lookahead_m"]
 LIDAR = np.array([*GEOMETRY["lidar"]["xyz_from_axle_m"][:2], .1])
 
 

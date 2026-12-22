@@ -20,6 +20,7 @@ setup(
         "vision_camera = amr_hardware.camera:main",
         "calibrate_vision = amr_hardware.calibration:main",
         "check_inputs = amr_hardware.check_inputs:main",
+        "check_wheels = amr_hardware.check_wheels:main",
         "check_vision = amr_hardware.check_vision:main",
         "esp32_bridge = amr_hardware.esp32_bridge:main",
     ]},

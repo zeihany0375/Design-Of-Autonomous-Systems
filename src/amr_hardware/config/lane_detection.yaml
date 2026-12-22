@@ -6,7 +6,7 @@
     floor_z: 0.0
     min_x: 0.18
     max_x: 1.8
-    lookahead_m: 1.1
+    lookahead_m: 0.8            # the camera is only 5.5 cm high. Further away, a 0.5 deg tilt error loses the lane
     lane_width: 0.40            # tape centre to tape centre
     tape_width: 0.018
     width_convention: center_to_center

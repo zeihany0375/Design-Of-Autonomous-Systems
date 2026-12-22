@@ -4,8 +4,7 @@
   ros2 launch amr_bringup robot.launch.py task:=task2 control:=hybrid
   ros2 service call /start std_srvs/srv/Trigger      # after 2 s standing still
 
-NOT READY TO DRIVE YET: the ESP32 firmware has no encoder and motor part. Until it exists,
-/joint_states is missing, the position never becomes valid and /start is refused.
+Before the first drive, use `ros2 run amr_hardware check_wheels` with the wheels off the ground.
 """
 
 from pathlib import Path
@@ -36,7 +35,7 @@ def robot(context):
         return LaunchConfiguration(name).perform(context)
 
     # These checks stop the launch before any node starts if something is not measured.
-    geometry = load_geometry(value("geometry"))
+    geometry = load_geometry(value("geometry"), drive=True)
     calibration = Path(value("calibration")).expanduser()
     if not calibration.is_file():
         raise FileNotFoundError(f"Camera calibration not found: {calibration}. Run calibrate_vision first.")
