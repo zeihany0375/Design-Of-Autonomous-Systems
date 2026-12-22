@@ -33,7 +33,7 @@ Each step builds on the previous one. Owners to be agreed by the team.
    `robot_geometry.yaml`. Also check the SCL/SDA pull-up voltage is 3.3 V.
 2. **Encoders.** Flash firmware 0.2.0 with the motor supply off. Run `check_wheels` and turn each
    wheel 10 times by hand: about 2240 counts, counting up when rolling forward.
-3. **Motors.** Wheels off the ground: `check_wheels --spin M1` (left wheel), then `M2`. Directions go in
+3. **Motors.** Wheels off the ground: `check_wheels --spin M2` (left wheel), then `M1`. Directions go in
    `robot_geometry.yaml`. Then compare odometry with a measured distance and a full turn.
 4. **Camera.** Set the tilt (10 deg now) and enter it in `robot_geometry.yaml`. The camera is only
    5.5 cm high, so the value must be right within about 0.5 deg. Calibrate with
