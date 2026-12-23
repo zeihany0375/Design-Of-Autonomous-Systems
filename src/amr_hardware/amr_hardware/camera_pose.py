@@ -43,6 +43,9 @@ def on_floor(points, rpy_deg, height):
 
 def find_tapes(image, k, d, config, rpy_deg, height):
     """The left and right tape as the two ends of each (undistorted), or None. The pose may be rough."""
+    faint = faint_tapes(image, k, d, config, rpy_deg, height) if config.faint_tape else None
+    if faint:
+        return faint
     evidence = {}
     camera = GroundCamera(k, rotation(rpy_deg), [0, 0, height], d)
     # The pose counts from the lens here, so near tape must not be cut off.
@@ -58,9 +61,7 @@ def find_tapes(image, k, d, config, rpy_deg, height):
     pairs = [(abs(abs(p[0]-q[0])-config.lane_width), max(p, q, key=lambda t: t[0])[1], min(p, q, key=lambda t: t[0])[1])
              for p, q in combinations(tapes, 2)]
     best = min(pairs, key=lambda p: p[0], default=(np.inf,))
-    if best[0] < .4*config.lane_width:
-        return best[1:]
-    return faint_tapes(image, k, d, config, rpy_deg, height) if config.faint_tape else None
+    return best[1:] if best[0] < .4*config.lane_width else None
 
 
 def faint_tapes(image, k, d, config, rpy_deg, height):

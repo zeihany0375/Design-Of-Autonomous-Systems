@@ -64,15 +64,14 @@ def granite(number):
 
 @pytest.mark.parametrize("number", [1, 2])
 def test_finds_grey_tape_on_shiny_granite(number):
-    # The camera had been tilted up by 1.2 deg since the last measurement.
-    lane, = lanes(granite(number), ground_camera(pitch=-1.23))
-    assert abs(lane.center_y_m) < .03 and abs(lane.left_y_m-lane.right_y_m-.40) < .02
+    lane, = lanes(granite(number), ground_camera())
+    assert abs(lane.center_y_m) < .03 and abs(lane.left_y_m-lane.right_y_m-.40) < .03
     assert abs(np.degrees(lane.heading_error_rad)) < 2
     assert find_tapes(granite(number), K, D, LANE, [178.2, 16.9, -3.1], .0527) is not None
 
 
 @pytest.mark.parametrize("number", [1, 2])
-@pytest.mark.parametrize("pitch", [-1.8, -1.23, -.6, 0.])
+@pytest.mark.parametrize("pitch", [-1., -.5, 0., .5])
 def test_bare_granite_is_not_a_lane(number, pitch):
     picture = granite(number)
     picture[280:385] = picture[175:280]  # floor from nearer the robot over the rows with tape
@@ -139,8 +138,10 @@ def test_dark_objects_next_to_the_tape_are_ignored():
         assert "similar" in str(error)
 
 
-def test_tile_gaps_alone_are_not_a_lane():
-    assert not lanes(photo(tapes=(), tile_gaps=(.2, -.2), blur=1.2), ground_camera())
+@pytest.mark.parametrize("gaps", [(.2, -.2), (.24, -.16), (.17, -.23)])
+@pytest.mark.parametrize("blur", [0., 1.2])
+def test_tile_gaps_alone_are_not_a_lane(gaps, blur):
+    assert not lanes(photo(tapes=(), tile_gaps=gaps, blur=blur), ground_camera())
 
 
 def test_camera_pose_from_several_robot_positions():

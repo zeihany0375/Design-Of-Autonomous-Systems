@@ -16,11 +16,12 @@ drive:                        # find these with: ros2 run amr_hardware check_whe
   left_direction: 1           # 1 = turns forward on a forward command. Spin test 2026-12-23
   right_direction: 1          # same
 
-camera:                       # measured from lane tape 2026-12-23 with hardware/tools/detect_view.py, 5 positions
-  xyz_from_axle_m: [0.158343, 0.0, 0.0202]  # lens 52.7 mm above the floor. Forward position from CAD
-  # Roll near 180: the sensor is mounted upside down, and the camera leans 1.8 deg sideways.
+camera:                       # measured from lane tape 2026-12-23 with hardware/tools/detect_view.py, 5 positions in the granite hallway.
+                              # Pitch is the mean of 8 pictures: 15.7 to 16.4 deg, the floor tilts the robot that much.
+  xyz_from_axle_m: [0.158343, 0.0, 0.0233]  # lens 55.8 mm above the floor. Forward position from CAD
+  # Roll near 180: the sensor is mounted upside down, and the camera leans 0.3 deg sideways.
   # Measure again after every change of the camera mount.
-  rpy_deg: [178.2, 16.9, -3.1]
+  rpy_deg: [179.7, 16.1, -2.9]
 
 lidar:                        # LD06
   xyz_from_axle_m: [0.135946, 0.0, 0.0975]  # scan plane measured 0.13 m above the floor

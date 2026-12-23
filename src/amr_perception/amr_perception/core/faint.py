@@ -1,12 +1,14 @@
 """Find a lane whose tape is hardly darker than the floor, such as tape on shiny speckled granite.
 
 Glare makes that tape grey and the specks cut it into pieces, so lane.py finds no connected shape.
-Here every dark run of about tape width in every image row is one point on the floor. Points on
-one straight line are joined, and two lines are a lane only if they also look like one:
-one lane width apart, parallel, and darker than the floor beside them over their whole length.
+Here the floor is looked at from above. For every place on it, a dark stripe filter tells how much
+darker a strip of tape width is than the floor on both sides. The filter is averaged along every
+straight line, so specks cancel out and tape does not. A lane is two such lines, one lane width
+apart and parallel. One line alone proves nothing: floors have joints and edges of reflections.
 """
 
 from dataclasses import dataclass
+from functools import lru_cache
 
 import cv2
 import numpy as np
@@ -14,115 +16,184 @@ import numpy as np
 
 @dataclass(frozen=True)
 class FaintConfig:
-    blur: int = 3                   # px, smooths out small specks
-    ratio: float = 0.91             # tape is darker than this fraction of the floor just before and behind it
-    rows: int = 31                  # image rows compared for that
-    near: float = 0.45              # m, closer tape is outside the picture
-    far: float = 1.15               # m, further tape is too thin
-    width: tuple = (0.4, 2.2)       # dark runs of this many tape widths are used
-    reach: float = 0.007            # m, a point this close to a line belongs to it
-    cover: float = 0.36             # part of the distance from near to far where a line must have points
-    contrast: float = 0.05          # how much darker than the average of both sides, middle value along the line
-    side_contrast: float = 0.0      # and than the darker side. The edge of a reflection has only one bright side
-    spacing: float = 0.05           # m, allowed spacing error
-    # A small tilt of the robot makes the lanes look wider and also spread apart, always in this ratio.
-    spread: float = 1.6             # change of slope difference per metre of spacing error
-    parallel: float = 0.05          # allowed slope difference that such a tilt does not explain
+    near: float = 0.26              # m, nearest and furthest distance from the lens that is used
+    far: float = 1.29
+    min_rows: int = 18              # a line must be visible at this many of the distances
+    clip: float = 0.12              # one very dark spot counts no more than this
+    score: float = 0.010            # least mean contrast of the weaker tape. Bare granite reaches 0.004
+    min_width: float = 0.72         # tape widths, mean of both tapes. Joints between tiles and other thin lines are narrower
+    min_each: float = 0.66          # the same for each tape alone
+    centre: float = 0.30            # m, furthest lane centre to the side
+    # A small tilt of the robot makes the lane look wider and also spread apart, always in this ratio.
+    spacing: float = 0.06           # m, largest spacing error
+    spread: float = 1.6             # slope difference per metre of spacing error
 
 
-SLOPES = np.tan(np.radians(np.arange(-14., 14.1, 1.)))
-OFFSETS = np.arange(-.5, .501, .005)
-BIN = .02                           # m
-ACROSS = np.arange(-.032, .0321, .002)  # m, places across the tape where the brightness is read
+CELL = .003                                        # m, across the lane
+SIDE = np.arange(-.72, .7201, CELL)                # m, floor places to the left (+) and right
+SLOPES = np.tan(np.radians(np.arange(-12., 12.1, .5)))
+OFFSETS = np.arange(-.54, .5401, CELL)             # m, line position at the look-ahead distance
+STEP = np.tan(np.radians(.5))
+WIDTH_ROWS = 7
 
 
-def tape_points(gray, camera, config, faint):
-    around = cv2.morphologyEx(gray, cv2.MORPH_CLOSE, np.ones((faint.rows, 1), np.uint8))
-    dark = (gray < faint.ratio*around) & (around >= config.auto_min_floor)
-    dark[:int(len(gray)*config.roi_top)] = False
-    change = np.diff(np.pad((dark & camera.near_floor(gray.shape, config)).astype(np.int8), ((0, 0), (1, 1))), axis=1)
-    row, first = np.nonzero(change == 1)
-    last = np.nonzero(change == -1)[1]-1
-    keep = (first > 0) & (last < gray.shape[1]-1) & (last > first)
-    row, first, last = row[keep], first[keep], last[keep]
-    a = camera.ground(np.column_stack((first-.5, row)), config, keep_invalid=True)
-    b = camera.ground(np.column_stack((last+.5, row)), config, keep_invalid=True)
-    width = np.abs(a[:, 1]-b[:, 1])/config.tape_width
-    points = (a+b)/2
-    with np.errstate(invalid="ignore"):
-        return points[(width > faint.width[0]) & (width < faint.width[1]) &
-                      (points[:, 0] > faint.near) & (points[:, 0] < faint.far)]
+class FloorView:
+    """Where each floor place is in the picture, for one camera pose."""
+
+    def __init__(self, camera, shape, config, faint):
+        lens = camera.origin[0]
+        # Equal ratios of distance: about the same number of image rows for each step.
+        self.x = lens+np.exp(np.arange(np.log(faint.near), np.log(faint.far), .02))
+        floor = np.stack(np.meshgrid(self.x, SIDE, indexing="ij"), -1).reshape(-1, 2)
+        rays = (np.column_stack((floor, np.full(len(floor), config.floor_z)))-camera.origin) @ camera.rotation
+        flat = rays[:, :2]/np.maximum(rays[:, 2:], 1e-6)
+        distortion = camera.distortion if len(camera.distortion) else None
+        pixels = cv2.projectPoints(np.column_stack((flat, np.ones(len(flat)))), np.zeros(3), np.zeros(3),
+                                   camera.k, distortion)[0].reshape(-1, 2)
+        size = np.array([shape[1], shape[0]])
+        # Distortion is only calibrated inside the picture. Places far outside may fold back into it.
+        ideal = flat*np.diag(camera.k)[:2]+camera.k[:2, 2]
+        seen = ((rays[:, 2] > .02) & (pixels > 1).all(1) & (pixels < size-2).all(1) &
+                (np.abs(ideal-size/2) < .65*size).all(1))
+        grid = len(self.x), len(SIDE)
+        self.pixels = np.where(seen[:, None], pixels, -10).astype(np.float32).reshape(*grid, 2)
+        self.seen = seen.reshape(grid)
+        column = np.rint((OFFSETS[None, :, None]+SLOPES[:, None, None]*(self.x-config.lookahead_m)-SIDE[0])/CELL)
+        column = column.astype(np.int32)
+        self.inside = (column >= 0) & (column < len(SIDE))
+        self.cells = np.clip(column, 0, len(SIDE)-1)+np.arange(len(self.x), dtype=np.int32)*len(SIDE)
 
 
-def straight_lines(points, config, faint):
-    """Lines [(slope, intercept, first x, last x)] with points along enough of their length."""
-    bins = int(round((faint.far-faint.near)/BIN))
-    if len(points) < 6:
-        return []
-    x, y = points.T
-    place = np.minimum(((x-faint.near)/BIN).astype(int), bins-1)
-    ahead = y-SLOPES[:, None]*(x-config.lookahead_m)
-    seen = np.zeros((len(SLOPES), len(OFFSETS), bins), bool)
-    steps = int(np.ceil(faint.reach/(OFFSETS[1]-OFFSETS[0])))
-    nearest = np.rint((ahead-OFFSETS[0])/(OFFSETS[1]-OFFSETS[0])).astype(int)
-    s = np.broadcast_to(np.arange(len(SLOPES))[:, None], ahead.shape)
-    p = np.broadcast_to(place, ahead.shape)
-    for step in range(-steps, steps+1):
-        k = nearest+step
-        good = (k >= 0) & (k < len(OFFSETS))
-        good[good] = np.abs(ahead[good]-OFFSETS[k[good]]) <= faint.reach
-        seen[s[good], k[good], p[good]] = True
-    votes, found = seen.sum(2), []
-    for _ in range(8):
-        i, k = np.unravel_index(np.argmax(votes), votes.shape)
-        if votes[i, k] < faint.cover*bins:
-            break
-        slope, intercept = SLOPES[i], OFFSETS[k]-SLOPES[i]*config.lookahead_m
-        votes[:, np.abs(OFFSETS-OFFSETS[k]) < .03] = 0
+@lru_cache(maxsize=8)
+def _view(k, rotation, origin, distortion, shape, config, faint):
+    from .lane import GroundCamera
+    camera = GroundCamera(np.reshape(k, (3, 3)), np.reshape(rotation, (3, 3)), origin, distortion)
+    return FloorView(camera, shape, config, faint)
+
+
+def floor_view(camera, shape, config, faint):
+    return _view(tuple(camera.k.ravel()), tuple(camera.rotation.ravel()), tuple(camera.origin),
+                 tuple(camera.distortion), shape, config, faint)
+
+
+def stripe_filter(gray, view, tape_width):
+    """The brightness of the floor, and how much darker each place is than the floor on both sides.
+
+    The second is NaN where that is not visible.
+    """
+    floor = cv2.remap(cv2.GaussianBlur(gray, (3, 3), 0), view.pixels, None, cv2.INTER_LINEAR).astype(np.float32)
+    plain, floor = floor, cv2.blur(floor, (1, 3))
+    tape = max(3, int(tape_width/CELL)-1 | 1)      # a little narrower than the tape
+    beside = tape-1
+    away = tape//2+beside//2+3
+    middle, sides = cv2.blur(floor, (tape, 1)), cv2.blur(floor, (beside, 1))
+    left, right = np.roll(sides, -away, 1), np.roll(sides, away, 1)
+    # Compared with the darker side, because the edge of a reflection is bright on one side only.
+    value = (np.minimum(left, right)-middle)/np.maximum((left+right)/2, 20.)
+    edge = away+beside//2
+    seen = view.seen & np.roll(view.seen, edge, 1) & np.roll(view.seen, -edge, 1)
+    seen[:, :edge] = seen[:, -edge:] = False
+    return plain, np.where(seen, value, np.nan)
+
+
+def line_scores(value, view, faint):
+    """Mean contrast along each line [slope, offset]. -1 where too little of it is visible."""
+    known = np.isfinite(value)
+    clipped = np.where(known, np.clip(value, -faint.clip, faint.clip), 0.).astype(np.float32).ravel()
+    used = known.ravel()[view.cells] & view.inside
+    rows = used.sum(2)
+    total = np.where(used, clipped[view.cells], 0.).sum(2)
+    return np.where(rows >= faint.min_rows, total/np.maximum(rows, 1), -1.)
+
+
+def shifted(array, rows, columns):
+    """array[i+rows, j+columns], -1 outside."""
+    out = np.full_like(array, -1.)
+    n, m = array.shape
+    out[max(0, -rows):n-max(0, rows), max(0, -columns):m-max(0, columns)] = (
+        array[max(0, rows):n+min(0, rows), max(0, columns):m+min(0, columns)])
+    return out
+
+
+def lane_scores(score, width, faint):
+    """Score of the weaker tape for each lane [slope, centre], and the best left and right line for it."""
+    best = np.full(score.shape, -1.)
+    left_step, right_step = np.zeros((2, *score.shape, 2), int)
+    for error in np.arange(-faint.spacing, faint.spacing+1e-6, .01):
+        half, turn = int(round((width+error)/2/CELL)), int(round(faint.spread*error/2/STEP))
+        # Of two equally good lanes, take the one that needs less tilt.
+        lane = np.minimum(shifted(score, turn, half), shifted(score, -turn, -half))-.02*abs(error)
+        better = lane > best
+        best[better] = lane[better]
+        left_step[better], right_step[better] = (turn, half), (-turn, -half)
+    return best, left_step, right_step
+
+
+def refine(value, view, slope, offset, config):
+    """Fit through the darkest place near the line at each distance, as (slope, intercept, first x, last x)."""
+    x, rows = view.x, np.arange(len(view.x))
+    for reach in (.012, .008):
+        near = np.abs(SIDE-offset-slope*(x[:, None]-config.lookahead_m)) <= reach
+        local = np.where(near & np.isfinite(value), value, -1.)
+        column = local.argmax(1)
+        contrast = local[rows, column]
+        use = contrast > .03
+        if use.sum() < 6:
+            return None
+        # Near rows are sharper on the floor.
+        weight = np.minimum(contrast, .3)/(x-view.x[0]+.3)
         for _ in range(3):
-            on = np.abs(y-slope*x-intercept) <= faint.reach
-            if on.sum() < 6:
+            slope, offset = np.polyfit(x[use]-config.lookahead_m, SIDE[column[use]], 1, w=weight[use])
+            closer = use & (np.abs(SIDE[column]-offset-slope*(x-config.lookahead_m)) < .007)
+            if closer.sum() < 6:
                 break
-            slope, intercept = np.polyfit(x[on], y[on], 1)
-        on = np.abs(y-slope*x-intercept) <= faint.reach
-        if on.sum() >= 6 and len(np.unique(place[on])) >= faint.cover*bins:
-            found.append((slope, intercept, x[on].min(), x[on].max()))
-    return found
+            use = closer
+    return float(slope), float(offset-slope*config.lookahead_m), float(x[use].min()), float(x[use].max())
 
 
-def darker_than_floor(gray, camera, line, config, faint):
-    """True if the line is darker than the floor on both sides, measured along its whole visible length."""
-    x = np.arange(faint.near, faint.far, .01)
-    floor = np.stack((np.broadcast_to(x[:, None], (len(x), len(ACROSS))), line[0]*x[:, None]+line[1]+ACROSS), -1)
-    pixels = camera.pixels(floor.reshape(-1, 2), config.floor_z)
-    if pixels is None:
-        return False
-    pixels = pixels.reshape(len(x), len(ACROSS), 2)
-    inside = ((pixels >= 0) & (pixels < (gray.shape[1], gray.shape[0]))).all((1, 2))
-    if inside.sum() < 15:
-        return False
-    value = gray[pixels[inside][..., 1], pixels[inside][..., 0]].astype(float)
-    tape = value[:, np.abs(ACROSS) < .0075].mean(1)
-    right, left = value[:, ACROSS < -.015].mean(1), value[:, ACROSS > .015].mean(1)
-    both = np.maximum((left+right)/2, 1.)
-    return (np.median((both-tape)/both) >= faint.contrast and
-            np.median((np.minimum(left, right)-tape)/both) >= faint.side_contrast)
+def stripe_width(plain, value, view, line):
+    """Width in metres of the dark stripe along a line, at half its depth.
+
+    Only the nearest visible rows are used. Further away, blur makes thin joints as wide as tape.
+    """
+    centre = (line[0]*view.x+line[1]-SIDE[0])/CELL
+    reach = int(.036/CELL)
+    rows = np.flatnonzero((view.x >= line[2]) & (view.x <= line[3]) &
+                          (centre > reach+1) & (centre < len(SIDE)-reach-2))
+    rows = rows[np.isfinite(value[rows, np.rint(centre[rows]).astype(int)])][:WIDTH_ROWS]
+    if len(rows) < 4:
+        return 0.
+    across = np.arange(-reach, reach+.01, .25)
+    profile = np.mean([row/max(row.mean(), 1.) for row in
+                       (np.interp(centre[i]+across, np.arange(len(SIDE)), plain[i]) for i in rows)], axis=0)
+    away = np.abs(across*CELL)
+    depth = np.median(profile[away > .020])-profile
+    deepest = int(np.argmax(np.where(away < .008, depth, -np.inf)))
+    light = np.flatnonzero(depth <= depth[deepest]/2)
+    left, right = light[light < deepest], light[light > deepest]
+    if depth[deepest] <= 0 or not len(left) or not len(right):
+        return 0.
+    return .25*CELL*(right[0]-left[-1])
 
 
 def find_faint_lanes(gray, camera, config, faint=FaintConfig()):
-    """Pairs of lines (left, right), each as (slope, intercept, first x, last x)."""
-    smooth = cv2.GaussianBlur(gray, (faint.blur, faint.blur), 0)
-    lines = straight_lines(tape_points(smooth, camera, config, faint), config, faint)
-    lines.sort(key=lambda line: line[0]*config.lookahead_m+line[1], reverse=True)
+    """Lanes as pairs of lines (left, right), each (slope, intercept, first x, last x). Best lane first."""
+    view = floor_view(camera, gray.shape, config, faint)
+    plain, value = stripe_filter(gray, view, config.tape_width)
     width = config.lane_width+(config.tape_width if config.width_convention == "inner_edges" else 0)
-    pairs = []
-    for i, left in enumerate(lines):
-        for right in lines[i+1:]:
-            slope = (left[0]+right[0])/2
-            gap = (left[0]-right[0])*config.lookahead_m+left[1]-right[1]
-            error = gap/np.hypot(1, slope)-width
-            if (abs(error) <= faint.spacing and
-                    abs(left[0]-right[0]-faint.spread*error) <= faint.parallel):
-                pairs.append((left, right))
-    dark = {line: darker_than_floor(gray, camera, line, config, faint) for pair in pairs for line in pair}
-    return [pair for pair in pairs if dark[pair[0]] and dark[pair[1]]]
+    best, left_step, right_step = lane_scores(line_scores(value, view, faint), width, faint)
+    best[:, np.abs(OFFSETS) > faint.centre] = -1.
+    lanes = []
+    while True:
+        i, j = np.unravel_index(np.argmax(best), best.shape)
+        if best[i, j] < faint.score:
+            return lanes
+        lines = [refine(value, view, SLOPES[i+step[i, j, 0]], OFFSETS[j+step[i, j, 1]], config)
+                 for step in (left_step, right_step)]
+        found = None not in lines
+        if found:
+            widths = np.array([stripe_width(plain, value, view, line) for line in lines])/config.tape_width
+            found = widths.mean() >= faint.min_width and widths.min() >= faint.min_each
+        if found:
+            lanes.append(tuple(lines))
+        best[:, np.abs(OFFSETS-OFFSETS[j]) < (.75*width if found else .02)] = -1.
