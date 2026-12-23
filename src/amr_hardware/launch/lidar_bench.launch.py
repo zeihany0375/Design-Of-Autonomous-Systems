@@ -20,13 +20,13 @@ def mount(context):
 
 def generate_launch_description():
     return LaunchDescription([
-        DeclareLaunchArgument("port", default_value="/dev/ttyAMA0"),
+        DeclareLaunchArgument("lidar_port", default_value="/dev/ttyAMA0"),
         DeclareLaunchArgument("geometry", default_value=str(default_file())),
         OpaqueFunction(function=mount),
         Node(package="ldlidar_stl_ros2", executable="ldlidar_stl_ros2_node", name="ld06",
              output="screen",
              parameters=[{"product_name": "LDLiDAR_LD06", "topic_name": "scan",
-                          "frame_id": FRAMES["lidar"], "port_name": LaunchConfiguration("port"),
+                          "frame_id": FRAMES["lidar"], "port_name": LaunchConfiguration("lidar_port"),
                           "port_baudrate": 230400, "laser_scan_dir": True,
                           "enable_angle_crop_func": False}]),
     ])

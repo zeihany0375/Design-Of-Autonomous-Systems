@@ -14,8 +14,9 @@ IMU values are raw counts in the IMU's own axes. This node keeps them in the
 so consumers such as state_estimation rotate them into the robot frame.
 
 Timestamps: each sample carries the ESP32 clock (micros). The node maps it onto
-ROS time with a minimum-latency filter, so USB delivery jitter does not reach
-the stamps, stamps never lie in the future and always increase.
+the Pi's raw clock with a minimum-latency filter, so USB delivery jitter does not
+reach the stamps, and converts to ROS time last. Time sync over a phone hotspot moves
+the normal clock by 0.2 s within minutes. The raw clock is never adjusted.
 """
 
 import math
@@ -146,6 +147,16 @@ class ClockMap:
         return value
 
 
+class HostClock:
+    """The Pi's raw clock, and its conversion to ROS time at this moment."""
+
+    def __init__(self, ros_now, raw_now=lambda: time.clock_gettime(time.CLOCK_MONOTONIC_RAW)):
+        self.ros_now, self.raw_now = ros_now, raw_now
+
+    def to_ros(self, raw):
+        return raw + self.ros_now() - self.raw_now()
+
+
 def set_stamp(header, stamp):
     header.stamp.sec, header.stamp.nanosec = divmod(int(round(stamp*1e9)), 1_000_000_000)
 
@@ -166,6 +177,7 @@ class Esp32Bridge(Node):
         self.accel_var = float(p("accel_variance", 4.2e-3).value)  # (m/s^2)^2, worst axis
         self.publisher = self.create_publisher(Imu, p("imu_topic", "/imu/data").value,
                                                qos_profile_sensor_data)
+        self.host_clock = HostClock(self.host_now)
         self.clock_map = ClockMap()
         self.wheel_clock = ClockMap()  # its own, because IMU and wheel lines may arrive out of order
         self.port = None
@@ -205,7 +217,7 @@ class Esp32Bridge(Node):
                     while not self.stop.is_set():
                         raw = port.readline()
                         if raw:
-                            self.handle_line(raw.decode("ascii", errors="replace"), self.host_now())
+                            self.handle_line(raw.decode("ascii", errors="replace"), self.host_clock.raw_now())
             except (OSError, serial.SerialException) as error:
                 self.port = None
                 if not self.stop.is_set():
@@ -290,7 +302,7 @@ class Esp32Bridge(Node):
             self.counts["skipped"] += 1
             return
         msg = JointState(name=JOINTS, position=positions, velocity=self.wheels.to_wheels(speeds))
-        set_stamp(msg.header, stamp)
+        set_stamp(msg.header, self.host_clock.to_ros(stamp))
         self.joints.publish(msg)
         self.counts["wheels"] += 1
 
@@ -310,7 +322,7 @@ class Esp32Bridge(Node):
             return
         msg = Imu()
         msg.header.frame_id = self.frame_id
-        set_stamp(msg.header, stamp)
+        set_stamp(msg.header, self.host_clock.to_ros(stamp))
         msg.orientation_covariance[0] = -1.0  # no orientation estimate from this sensor
         acc = G / self.acc_lsb
         gyr = math.radians(1.0) / self.gyr_lsb

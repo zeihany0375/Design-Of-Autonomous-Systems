@@ -18,12 +18,12 @@ def mount(context):
     return [Node(package="tf2_ros", executable="static_transform_publisher", name="imu_mount", output="screen",
                  arguments=transform_arguments(sensor_pose(geometry, "imu"), FRAMES["imu"])),
             Node(package="amr_hardware", executable="esp32_bridge", output="screen",
-                 parameters=[{"port": LaunchConfiguration("port"), **wheel_parameters(geometry)}])]
+                 parameters=[{"port": LaunchConfiguration("esp32_port"), **wheel_parameters(geometry)}])]
 
 
 def generate_launch_description():
     return LaunchDescription([
-        DeclareLaunchArgument("port", default_value="/dev/serial/by-id/"
+        DeclareLaunchArgument("esp32_port", default_value="/dev/serial/by-id/"
                               "usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0"),
         DeclareLaunchArgument("geometry", default_value=str(default_file())),
         OpaqueFunction(function=mount),

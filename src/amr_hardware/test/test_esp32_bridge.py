@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from amr_hardware.esp32_bridge import ClockMap, WRAP_US, Wheels, frame_line, parse_info, parse_line
+from amr_hardware.esp32_bridge import ClockMap, HostClock, WRAP_US, Wheels, frame_line, parse_info, parse_line
 
 
 def frame(body):
@@ -44,6 +44,19 @@ def test_clock_map_removes_jitter_and_stays_monotonic():
     steps = [b - a for a, b in zip(stamps, stamps[1:])]
     assert all(s > 0 for s in steps)
     assert max(abs(s - 0.005) for s in steps[10:]) < 1e-5  # jitter removed (drift allowance creeps ~1 us)
+
+
+def test_stamps_stay_fresh_while_time_sync_moves_the_clock():
+    """Seen on the robot: time sync moved the Pi clock by 0.27 s and all wheel data became too old."""
+    now = {"raw": 50., "ros": 1000.}
+    host, clock, stamps = HostClock(lambda: now["ros"], lambda: now["raw"]), ClockMap(), []
+    for i in range(200*300):  # 5 minutes at 200 Hz, first forwards and then backwards
+        now["raw"] += .005
+        now["ros"] += .005*(1.002 if i < 30000 else .998)
+        stamp = clock.stamp(int((now["raw"]-49)*1e6)-2000, host.raw_now())  # 2 ms on the way
+        stamps.append(host.to_ros(stamp))
+        assert -1e-6 <= now["ros"]-stamps[-1] < .01
+    assert all(b > a for a, b in zip(stamps, stamps[1:]))
 
 
 def test_clock_map_wraparound_and_reboot():
