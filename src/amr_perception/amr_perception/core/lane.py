@@ -207,6 +207,11 @@ def stripe_pixels(contour, mask):
     return runs
 
 
+def straight(x, y):
+    slope, intercept = np.linalg.lstsq(np.column_stack((x, np.ones(len(x)))), y, rcond=None)[0]
+    return slope, intercept, np.sqrt(np.mean((y - slope * x - intercept)**2))
+
+
 def fit(points, config):
     if len(points) < config.min_bins:
         return None
@@ -217,10 +222,19 @@ def fit(points, config):
     low, high = ordered[0, 0], ordered[-1, 0]
     if len(x) < config.min_bins or high - low < config.min_span:
         return None
-    slope, intercept = np.linalg.lstsq(np.column_stack((x, np.ones(len(x)))), y, rcond=None)[0]
-    residual = np.sqrt(np.mean((y - slope * x - intercept)**2))
-    if residual > config.max_residual:
-        return None
+    slope, intercept, residual = straight(x, y)
+    if residual > config.max_residual:  # a floor joint or an object may touch one end of the tape
+        i, j = np.triu_indices(len(x), 1)
+        typical = np.median((y[j] - y[i]) / (x[j] - x[i]))
+        off = y - typical * x
+        keep = np.abs(off - np.median(off)) <= 2 * config.max_residual
+        x, y = x[keep], y[keep]
+        if len(x) < max(config.min_bins, .6 * len(keep)) or x[-1] - x[0] < config.min_span:
+            return None
+        low, high = x[0], x[-1]
+        slope, intercept, residual = straight(x, y)
+        if residual > config.max_residual:
+            return None
     return Boundary(slope, intercept, low, high, residual, len(points))
 
 

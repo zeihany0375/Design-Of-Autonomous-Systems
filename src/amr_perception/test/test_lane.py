@@ -3,7 +3,7 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from amr_perception.core.lane import Boundary, GroundCamera, LaneConfig, detect, pair
+from amr_perception.core.lane import Boundary, GroundCamera, LaneConfig, detect, fit, pair
 from amr_test_fixtures import camera
 from amr_test_fixtures.lane_cases import expected_geometry, make_cases
 from amr_test_fixtures.model import Rig
@@ -69,6 +69,16 @@ def test_pairing_uses_perpendicular_width_and_rejects_extrapolation():
              for y in (separation, 0., -0.7, -0.7-separation)]
     assert len(pair(lines, config)) == 2
     assert not pair(lines, replace(config, lookahead_m=0.3))
+
+
+def test_tape_is_found_when_a_floor_joint_touches_its_end():
+    """Seen on the robot: the far end of the right tape joined with a joint across the lane."""
+    x = np.linspace(.5, 1.5, 101)
+    y = np.full_like(x, -.15)
+    y[x > 1.35] += np.linspace(0, .3, np.sum(x > 1.35))
+    line = fit(np.column_stack((x, y)), LaneConfig())
+    assert abs(line.y(.8)+.15) < .005 and abs(line.slope) < .01 and line.high < 1.4
+    assert fit(np.column_stack((x, .3*np.sin(6*x))), LaneConfig()) is None  # a curve is still no tape
 
 
 def test_nonzero_morphology_can_preserve_visible_tape(model):
