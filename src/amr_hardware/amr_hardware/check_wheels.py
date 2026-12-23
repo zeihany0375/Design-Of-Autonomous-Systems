@@ -5,6 +5,7 @@ Stop the robot software first. LIFT THE WHEELS OFF THE GROUND before using --spi
   ros2 run amr_hardware check_wheels                       turn wheels by hand and watch the counts
   ros2 run amr_hardware check_wheels --spin M1             drive one motor forward and measure its speed
   ros2 run amr_hardware check_wheels --spin both --turns 0.5
+  ros2 run amr_hardware check_wheels --spin both --turns 5 --seconds 10     compare the motors at driving speed
 
 After --spin the tool stops sending commands on purpose, to check that the ESP32 stops by itself.
 """
@@ -20,13 +21,13 @@ PORT = "/dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_
 
 
 def read_wheels(port):
-    """(counts, speeds, state) of the next encoder line, or None after a timeout."""
+    """(counts, speeds, state, volts) of the next encoder line, or None after a timeout."""
     end = time.monotonic()+1.
     while time.monotonic() < end:
         parsed = parse_line(port.readline().decode("ascii", errors="replace"))
         if parsed and parsed[0] == "ENC" and len(parsed[1]) == 9:
             f = parsed[1]
-            return (int(f[2]), int(f[3])), (float(f[4]), float(f[5])), int(f[8])
+            return (int(f[2]), int(f[3])), (float(f[4]), float(f[5])), int(f[8]), (float(f[6])/1000, float(f[7])/1000)
         if parsed and parsed[0] == "ERR":
             print("ESP32 error:", ",".join(parsed[1]))
     return None
@@ -66,16 +67,22 @@ def spin(port, motors, target, seconds):
             port.write(frame_line("CMD,0,0,0,0,0"))
             return 1
     silent = time.monotonic()
-    ok = True
+    ok, needed = True, {}
     for i, name in enumerate(("M1", "M2")):
         if name not in motors:
             continue
         settled = [s[1][i] for s in samples[len(samples)//2:]]
         mean = sum(settled)/len(settled)
+        volts = [abs(s[3][i]) for s in samples[len(samples)//2:]]
+        needed[name] = sum(volts)/len(volts)
         good = abs(mean-target) < .05*abs(target)
         ok &= good
         print(f"{'PASS' if good else 'FAIL'}: {name} wanted {target:.0f}, reached {mean:.0f} counts/s "
-              f"(from {min(settled):.0f} to {max(settled):.0f}), moved {samples[-1][0][i]-start[0][i]} counts")
+              f"(from {min(settled):.0f} to {max(settled):.0f}), moved {samples[-1][0][i]-start[0][i]} counts, needed {needed[name]:.1f} V")
+    if len(needed) == 2:
+        weak = max(needed, key=needed.get)
+        more = 100*(needed[weak]/max(min(needed.values()), .1)-1)
+        print(f"{weak} needs {more:.0f}% more voltage than the other motor at the same speed.")
     stopped = None
     while time.monotonic()-silent < 1.5 and stopped is None:
         sample = read_wheels(port)
@@ -92,11 +99,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--port", default=PORT)
     parser.add_argument("--spin", choices=["M1", "M2", "both"], help="wheels must be off the ground")
-    parser.add_argument("--turns", type=float, default=1., help="wheel turns per second, at most 3")
+    parser.add_argument("--turns", type=float, default=1., help="wheel turns per second, at most 6")
     parser.add_argument("--seconds", type=float, default=3.)
     args = parser.parse_args()
-    if not 0 < abs(args.turns) <= 3 or not .5 <= args.seconds <= 20:
-        parser.error("use up to 3 turns per second, for 0.5 to 20 seconds")
+    if not 0 < abs(args.turns) <= 6 or not .5 <= args.seconds <= 20:
+        parser.error("use up to 6 turns per second, for 0.5 to 20 seconds")
     import serial
     per_turn = load_geometry(default_file(), [])["robot"]["encoder_counts_per_wheel_turn"]
     try:
