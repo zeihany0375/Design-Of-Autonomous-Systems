@@ -149,3 +149,22 @@ def test_hybrid_adds_voltage_and_speed_loop_does_not(P):
         assert command.speed == pytest.approx(.3)
         assert (command.left_voltage > .5) == (motor is not None)
         assert command.left_voltage == pytest.approx(command.right_voltage)
+
+
+def test_position_noise_does_not_kick_the_motors(P):
+    rng = np.random.default_rng(1)
+    controller = MotionController(PathLqr(.01), Limits(wheel_radius=.0325, track_width=.26, max_wheel_speed=70.), P)
+    path, now, x, measured, volts = Path(0., 0., 0., 0., 1., 10.), 0., 0., 0., []
+    for _ in range(300):
+        dt = rng.uniform(.005, .015)  # the timer on the Pi is not exact
+        now += dt
+        x += measured*dt
+        track = Track(now-.02, True, x, -.022+rng.normal(0, .001), .025+rng.normal(0, .01), max(measured+rng.normal(0, .03), 0.),
+                      rng.normal(0, .3))
+        command = controller.step(now, track, path)
+        measured += .2*(command.speed-measured)
+        volts.append((command.left_voltage, command.right_voltage))
+    steps = np.abs(np.diff(volts[1:], axis=0))
+    assert steps[:60].max() < 1.  # starting, up to 0.3 m/s
+    assert steps.max() < 3.       # steering at full speed, with more noise than on the robot
+    assert np.min(volts) >= 0.

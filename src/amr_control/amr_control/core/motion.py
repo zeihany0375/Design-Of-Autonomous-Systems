@@ -70,7 +70,7 @@ class MotionController:
     def stop(self):
         self.last = Command()
         self.last_time = None
-        self.lag = self.speed_before = 0.
+        self.lag = self.speed_before = self.acceleration = 0.
         self.top_speed = math.inf
         return self.last
 
@@ -86,18 +86,21 @@ class MotionController:
         speed = self.speed(x, dt, path)
         speed = self.keep_steering_reserve(speed, max(track.speed, 0.), dt)
         turn = self.steering.turn_rate(x, y, heading, speed, path) if speed > 0 else 0.
-        turn = min(max(turn, -lim.max_turn_rate), lim.max_turn_rate)
-        # Steering has priority: slow down rather than turn less when a wheel is at its limit.
         half = lim.track_width/2
+        most = min(lim.max_turn_rate, speed/half)  # no wheel turns backwards while driving forwards
+        turn = min(max(turn, -most), most)
+        # Steering has priority: slow down rather than turn less when a wheel is at its limit.
         turn = min(max(turn, -lim.max_wheel_speed*lim.wheel_radius/half), lim.max_wheel_speed*lim.wheel_radius/half)
         speed = min(speed, lim.max_wheel_speed*lim.wheel_radius-abs(turn)*half)
         left, right = (speed-turn*half)/lim.wheel_radius, (speed+turn*half)/lim.wheel_radius
         voltage = np.zeros(2)
         if self.motor is not None and speed > 0:
-            a, alpha = ((speed-self.last.speed)/dt, (turn-self.last.turn_rate)/dt) if dt > 0 else (0., 0.)
+            a = (speed-self.last.speed)/dt if dt > 0 else 0.
             a = min(max(a, -lim.max_braking), lim.max_acceleration)
-            alpha = min(max(alpha, -10.), 10.)
-            voltage = protect(feedforward(self.motor, speed, a, turn, alpha), np.array([right, left]), self.motor)[0]
+            self.acceleration += min(dt/.1, 1.)*(a-self.acceleration)
+            # Turning acceleration is left to the wheel loop. Calculated from noisy positions, it made the
+            # voltage jump by up to 14 V, and that disturbed the encoders (first LQR drive, 2026-12-23).
+            voltage = protect(feedforward(self.motor, speed, self.acceleration, turn, 0.), np.array([right, left]), self.motor)[0]
         self.last = Command(speed, turn, left, right, float(voltage[1]), float(voltage[0]))
         return self.last
 
