@@ -32,6 +32,9 @@ def nodes(context):
                 "motor_model_file": str(CONFIG/"motor_model.yaml")}
     if value("speed"):
         settings["speed"] = float(value("speed"))
+    if value("distance"):
+        settings["course_length"] = float(value("distance"))
+        settings["finish_overrun"] = 0.
     wanted = list(NODES)
     if value("task") == "task2":
         wanted.append(("amr_perception", "lane_occupancy"))
@@ -48,6 +51,7 @@ def generate_launch_description():
         DeclareLaunchArgument("control", default_value="speed_loop", choices=["speed_loop", "hybrid"]),
         DeclareLaunchArgument("robot_config", description="Robot parameter files, separated by commas"),
         DeclareLaunchArgument("speed", default_value="", description="Replaces the task speed in m/s"),
+        DeclareLaunchArgument("distance", default_value="", description="Stop after this many metres (short tests)"),
         DeclareLaunchArgument("use_sim_time", default_value="false", choices=["true", "false"]),
         DeclareLaunchArgument("debug", default_value="false", choices=["true", "false"],
                               description="Publish the camera overlay and LiDAR markers"),

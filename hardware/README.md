@@ -57,6 +57,10 @@ tilts 25-57 deg, 0.27-0.49 m, captured with `hardware/tools/calib_view.py`, fitt
 
 ### Camera pose, measured from lane tape
 
+**In use since 2026-12-23** (`hardware/tools/detect_view.py`, 5 robot positions, 0.65 px error, 0.14 deg
+uncertainty): 52.7 mm high, 16.9 deg down, 3.1 deg to the right, leaning 1.8 deg sideways. The table below is
+the first measurement, which assumed no lean.
+
 Robot centred in a straight 40 cm taped lane on the floor, then `hardware/tools/tape_pose.py`
 (three runs, identical within 0.05 deg / 0.4 mm):
 

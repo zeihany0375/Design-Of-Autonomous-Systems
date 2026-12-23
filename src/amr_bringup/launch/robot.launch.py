@@ -1,6 +1,7 @@
 """Start the real robot: camera, LiDAR, ESP32 and the autonomy nodes.
 
   ros2 launch amr_bringup robot.launch.py task:=task1
+  ros2 launch amr_bringup robot.launch.py task:=task1 speed:=0.15 distance:=0.6   # short first test
   ros2 launch amr_bringup robot.launch.py task:=task2 control:=hybrid
   ros2 service call /start std_srvs/srv/Trigger      # after 2 s standing still
 
@@ -55,7 +56,7 @@ def robot(context):
              parameters=[str(camera), {"calibration_file": str(calibration)}],
              on_exit=Shutdown(reason="Camera exited")),
         include(BRINGUP/"launch/autonomy.launch.py", task=value("task"), control=value("control"),
-                speed=value("speed"), debug=value("debug"), robot_config=",".join(map(str, files))),
+                speed=value("speed"), distance=value("distance"), debug=value("debug"), robot_config=",".join(map(str, files))),
     ]
 
 
@@ -64,6 +65,7 @@ def generate_launch_description():
         DeclareLaunchArgument("task", choices=["task1", "task2"]),
         DeclareLaunchArgument("control", default_value="speed_loop", choices=["speed_loop", "hybrid"]),
         DeclareLaunchArgument("speed", default_value=""),
+        DeclareLaunchArgument("distance", default_value="", description="Stop after this many metres (short tests)"),
         DeclareLaunchArgument("debug", default_value="false"),
         DeclareLaunchArgument("geometry", default_value=str(default_file())),
         DeclareLaunchArgument("calibration", default_value="~/.ros/mct443s/imx219.yaml"),

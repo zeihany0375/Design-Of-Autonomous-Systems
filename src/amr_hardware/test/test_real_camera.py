@@ -21,9 +21,15 @@ INFO = load_info(ROOT/"hardware/calibration/imx219_full_20261222.yaml", (640, 48
 K, D = np.reshape(INFO.k, (3, 3)), np.array(INFO.d)
 
 
-def ground_camera(pitch=0., yaw=0., lean=0., higher=0.):
+FIRST = [180., 16.5, -2.2], .056  # first measured pose, before the sideways lean was known
+
+
+def ground_camera(pitch=0., yaw=0., lean=0., higher=0., start=None):
     """The camera in robot_geometry.yaml, with an error in degrees (or metres) added."""
     geometry = load_geometry(CONFIG/"robot_geometry.yaml", ["camera"])
+    if start:
+        geometry["camera"]["rpy_deg"] = list(start[0])
+        geometry["camera"]["xyz_from_axle_m"][2] = start[1]-geometry["robot"]["wheel_radius_m"]
     geometry["camera"]["rpy_deg"][1] += pitch
     geometry["camera"]["rpy_deg"][2] += yaw
     geometry["camera"]["rpy_deg"][0] += lean
@@ -81,10 +87,18 @@ def test_overlay_draws_floor_points_where_the_camera_sees_them():
 @pytest.mark.parametrize("centre", [-.12, -.05, 0., .05, .12])
 def test_far_tape_in_a_blurred_picture_with_tile_gaps(centre):
     """As on the lab floor 2026-12-23: a grey tile gap ran along the lane, the left tape was thin and grey."""
-    leaning = ground_camera(pitch=.5, lean=-1.6)
+    leaning = ground_camera(pitch=.5, lean=-1.6, start=FIRST)
     picture = photo(centre, camera=leaning, tile_gaps=(-.11, .02, .6), blur=1.2)
-    found = lanes(picture, ground_camera())
+    found = lanes(picture, ground_camera(start=FIRST))
     assert len(found) == 1 and abs(found[0].center_y_m-centre) < .045
+
+
+@pytest.mark.parametrize("error", [dict(pitch=.7), dict(pitch=-.7), dict(lean=1.), dict(lean=-1.)])
+@pytest.mark.parametrize("centre", [-.1, 0., .1])
+def test_blurred_picture_with_the_present_pose(error, centre):
+    picture = photo(centre, camera=ground_camera(**error), tile_gaps=(-.11, .02), blur=1.2)
+    found = lanes(picture, ground_camera())
+    assert len(found) == 1 and abs(found[0].center_y_m-centre) < .035
 
 
 def test_dark_objects_next_to_the_tape_are_ignored():
@@ -108,9 +122,8 @@ def test_tile_gaps_alone_are_not_a_lane():
 
 
 def test_camera_pose_from_several_robot_positions():
-    geometry = load_geometry(CONFIG/"robot_geometry.yaml", ["camera"])
-    present = geometry["camera"]["rpy_deg"]
-    true = ground_camera(pitch=.6, lean=-1.7, yaw=.8, higher=.003)
+    present = FIRST[0]
+    true = ground_camera(pitch=.6, lean=-1.7, yaw=.8, higher=.003, start=FIRST)
     places = [(0, 0), (.05, .01), (-.05, -.01), (.03, 0), (-.03, 0)]
     pictures = [find_tapes(photo(c, t, camera=true), K, D, LANE, present, .056) for c, t in places]
     assert all(pictures)
