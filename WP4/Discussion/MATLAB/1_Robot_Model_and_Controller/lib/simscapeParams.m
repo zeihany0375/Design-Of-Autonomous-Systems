@@ -20,5 +20,7 @@ sm.start = S.start;  sm.z0 = P.r - P.m*raw.gravity/(3*sm.k_contact); % start clo
 % ---- scene ----
 sm.tape_y = [-0.2 0.2 0.2];  sm.obs_opacity = 0;  sm.obs = [4 -0.2 0.2 0.2; 8 0.2 0.2 0.2];
 if task == 2, sm.tape_y = S.tapes;  sm.obs_opacity = 1;  sm.obs = S.obstacles; end
+boxes = localizationSettings().obstacles;                    % other boxes for the lane check; the scene draws two
+if task == 2 && ~isempty(boxes), sm.obs = boxes([1 min(2, end)], :); end
 sm.tape_width = S.tape_width;  sm.finish_x = S.finish_x;
 end

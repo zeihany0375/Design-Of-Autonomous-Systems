@@ -1,5 +1,6 @@
 function buildRobotModel()
 %BUILDROBOTMODEL Create AMR_RobotModel.slx from scratch (only needed if the model is lost or changed here).
+%   Kalman filter (10 ms, passes the sensors through when it is off), then
 %   Controller C1 (10 ms): Latency compensator -> Reference -> Feed-forward + Scheduled LQR -> Actuator protection.
 %   Robot: DC motors + Simscape Multibody (free chassis, two driven wheels and a caster in contact with the
 %   floor), shown in Mechanics Explorer. Sensors: camera, wheel encoders and gyro with their delays.
@@ -13,6 +14,16 @@ set_param(mdl, 'SolverType', 'Variable-step', 'Solver', 'ode23t', 'MaxStep', '1e
     'SaveTime', 'off', 'SaveOutput', 'off', 'SaveState', 'off', ...
     'PreLoadFcn', 'run(fullfile(fileparts(which(''AMR_RobotModel.slx'')), ''RobotParameters.mlx''));', ...
     'InitFcn', 'sm = simscapeParams(raw, P, task); wp04_slBlocks(''reset'', task, sl_opt, P);');
+
+% ================= Kalman filter =================
+fcn(mdl, 'Kalman filter', [30 250 125 340], '0.01', '[0.80 1.00 0.90]', { ...
+    'function [cam_f, enc_f, est] = kalman(t, cam, enc)', ...
+    '% Predict with encoders and gyro, correct with every new picture (lib/ekfStep.m).', ...
+    '% Off (localizationSettings.m): camera, encoders and gyro pass through unchanged.', ...
+    '% est = [y; gyro offset; sigma of y; sigma of the offset]', ...
+    'coder.extrinsic(''wp04_slBlocks'');', 'cam_f = zeros(3, 1);  enc_f = zeros(2, 1);  est = zeros(4, 1);', ...
+    '[cam_f, enc_f, est] = wp04_slBlocks(''ekf'', t, cam, enc);'});
+blk(mdl, 'Filter [y offset sigma_y sigma_offset]', 'simulink/Sinks/Scope', [250 300 290 330]);
 
 % ================= controller =================
 blk(mdl, 'Clock 10 ms', 'simulink/Sources/Digital Clock', [30 45 80 75], 'SampleTime', '0.01');
@@ -121,24 +132,27 @@ blk(N, 'Camera delay', 'simulink/Discrete/Delay', [260 30 310 70], 'DelayLength'
     'InitialCondition', 'repmat([-1;0;0], [1 1 max(1, round(1000*sl_opt.cam_delay))])');
 blk(N, 'Camera to 10 ms', 'simulink/Signal Attributes/Rate Transition', [350 30 390 70], 'OutPortSampleTime', '0.01');
 fcn(N, 'Encoders and gyro', [120 150 220 210], '0.01', '[0.90 0.90 0.90]', { ...
-    'function enc = encoders(X, w, P)', '% forward speed from the two wheel encoders, turn rate from the gyro', 'enc = [P.r*(w(1) + w(2))/2; X(5)];'});
+    'function enc = encoders(X, w, t, P)', '% forward speed from the two wheel encoders, turn rate from the gyro, plus sensor errors if switched on', ...
+    'coder.extrinsic(''wp04_slBlocks'');', 'enc = [P.r*(w(1) + w(2))/2; X(5)];', 'enc = wp04_slBlocks(''encoders'', t, enc);'});
 paramP(N, 'Encoders and gyro');
 blk(N, 'Encoder delay', 'simulink/Discrete/Delay', [260 160 310 200], 'DelayLength', 'max(1, round(sl_opt.enc_delay/0.01))', 'InitialCondition', '0', 'SampleTime', '0.01');
 blk(N, 'State 10 ms', 'simulink/Discrete/Zero-Order Hold', [260 100 310 130], 'SampleTime', '0.01');
 io(N, 'camera', 'Out1', [440 43 470 57]);  io(N, 'encoders and gyro', 'Out1', [440 173 470 187]);  io(N, 'X for LiDAR', 'Out1', [440 108 470 122]);
 L(N, {'Clock 1 ms/1','Camera 30 Hz/1'; 'X true/1','Camera 30 Hz/2'; 'Camera 30 Hz/1','Camera delay/1'; 'Camera delay/1','Camera to 10 ms/1'
-      'Camera to 10 ms/1','camera/1'; 'X true/1','Encoders and gyro/1'; 'wheel speeds/1','Encoders and gyro/2'; 'Encoders and gyro/1','Encoder delay/1'
+      'Camera to 10 ms/1','camera/1'; 'X true/1','Encoders and gyro/1'; 'wheel speeds/1','Encoders and gyro/2'; 'Clock 1 ms/1','Encoders and gyro/3'; 'Encoders and gyro/1','Encoder delay/1'
       'Encoder delay/1','encoders and gyro/1'; 'X true/1','State 10 ms/1'; 'State 10 ms/1','X for LiDAR/1'});
 r = 'Robot (Simscape Multibody)';
 L(mdl, {'Actuator protection/1',[r '/1']; [r '/1'],'Sensors with delays/1'; [r '/2'],'Sensors with delays/2'
-        'Sensors with delays/1','Latency compensator/2'; 'Sensors with delays/2','Latency compensator/3'; 'Sensors with delays/3','Latency compensator/4'});
+        'Clock 10 ms/1','Kalman filter/1'; 'Sensors with delays/1','Kalman filter/2'; 'Sensors with delays/2','Kalman filter/3'
+        'Kalman filter/1','Latency compensator/2'; 'Kalman filter/2','Latency compensator/3'; 'Sensors with delays/3','Latency compensator/4'
+        'Kalman filter/3','Filter [y offset sigma_y sigma_offset]/1'});
 
 % ================= logging =================
 blk(mdl, 'Errors [e_y e_psi e_v e_Omega]', 'simulink/Sinks/Scope', [630 230 670 260]);
 blk(mdl, 'Voltages [V_R V_L]', 'simulink/Sinks/Scope', [1130 220 1170 250]);
 L(mdl, {'Reference/2','Errors [e_y e_psi e_v e_Omega]/1'; 'Actuator protection/1','Voltages [V_R V_L]/1'});
 logs = {'t_log','Clock 10 ms/1'; 'X_log','Sensors with delays/3'; 'U_log','Actuator protection/1'; 'sat_log','Actuator protection/2'
-        'e_log','Reference/2'; 'ref_log','Reference/1'};
+        'e_log','Reference/2'; 'ref_log','Reference/1'; 'ekf_log','Kalman filter/3'};
 for k = 1:size(logs, 1)
     blk(mdl, logs{k, 1}, 'simulink/Sinks/To Workspace', [1130 270+35*k 1190 290+35*k], 'VariableName', logs{k, 1}, 'SaveFormat', 'Array', 'SampleTime', '0.01');
     L(mdl, {logs{k, 2}, [logs{k, 1} '/1']});

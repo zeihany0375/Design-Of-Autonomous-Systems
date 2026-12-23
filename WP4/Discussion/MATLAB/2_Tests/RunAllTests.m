@@ -1,7 +1,7 @@
 function RunAllTests(which)
 %RUNALLTESTS Run every MATLAB test and save its numbers as CSV in Discussion/Results/MATLAB.
 %   RunAllTests            all tests
-%   RunAllTests('gear')    one test: 'simscape', 'controllertest', 'compare' or 'gear'
+%   RunAllTests('gear')    one test: 'simscape', 'controllertest', 'compare', 'gear' or 'filter'
 %   The PNG plots are made from these CSV files by Results/MATLAB/make_plots.py (see Results/README.md).
 if nargin < 1, which = 'all'; end
 here = fileparts(mfilename('fullpath'));  addpath(here);
@@ -11,6 +11,7 @@ if on('simscape'),       simscapeTest(here, fullfile(res, '1_Simscape_Robot_Mode
 if on('controllertest'), controllerTest(fullfile(res, '2_Controller_Test', 'data')); end
 if on('compare'),        compareTest(fullfile(res, '3_Controller_Comparison', 'data')); end
 if on('gear'),           gearTest(fullfile(res, '4_Gear_Ratio_Test', 'data')); end
+if on('filter'),         filterTest(fullfile(res, '5_Kalman_Filter', 'data')); end
 end
 
 function simscapeTest(here, out)
@@ -76,6 +77,28 @@ end
 function A = runGear()
 GearSweep;
 A = [SW.ratios(:), SW.T, SW.vtop, max(SW.Tpk, [], 2), max(SW.Irms, [], 2), max(SW.Ipk, [], 2), max(SW.eypk, [], 2), max(SW.over, [], 2), ok, (1:nR).' == ib];
+end
+
+function filterTest(out)
+% Kalman filter on and off with sensor errors, and the lane check.
+CF = runFilter();
+save_csv(out, 'filter_all_runs.csv', ['task,variant,seed,T_finish_s,ey_rms_mm,ey_peak_mm,tape_contacts,collisions,saturated_s,' ...
+    'y_estimate_rms_mm,psi_estimate_rms_deg,x_estimate_rms_mm,x_estimate_end_mm,gyro_offset_end_radps'], CF.rows);
+save_csv(out, 'lane_check.csv', 'case,lane_check,T_finish_s,collisions,stop_x_m,gap_to_box_m,ey_peak_mm,tape_contacts', CF.lane);
+for i = 1:2
+    for v = 1:3
+        G = CF.logs{v, i};  n = numel(G.t);  y_true = [NaN; G.X(1:n-1, 2)];              % the estimate is one sample old
+        save_csv(out, sprintf('task%d_variant%d_seed1.csv', i, v), 't_s,x_m,y_m,V_R_V,V_L_V,y_est_m,y_true_same_time_m,sigma_y_m,gyro_offset_est_radps,sigma_offset_radps', ...
+            [G.t, G.X(:, 1:2), G.U, G.ekf.y, y_true, G.ekf.sigma(:, 2), G.ekf.offset, G.ekf.sigma(:, 4)]);
+    end
+end
+for k = 1:2
+    G = CF.laneLogs{2, k};
+    save_csv(out, sprintf('box_in_both_lanes_check%d.csv', k-1), 't_s,x_m,y_m,v_mps', [G.t, G.X(:, [1 2 4])]);
+end
+end
+function CF = runFilter()
+CompareFilter;
 end
 
 function a = cols(a, k), a = a(:, k); end
