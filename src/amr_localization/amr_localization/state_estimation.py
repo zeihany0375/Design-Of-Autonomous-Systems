@@ -68,6 +68,8 @@ class StateEstimation(Node):
             self.create_subscription(String,"~/history_query",self.query,5)
         self.last_valid=None
         self.said=""
+        self.need_gyro=self.param("require_gyro_calibration",False)  # no odometry before it
+        self.calibrated=False
         self.stamps={}
         self.last_gyro=None
         self.sync_ms=None
@@ -153,6 +155,10 @@ class StateEstimation(Node):
         self.drain(self.now(),time.perf_counter_ns())
         if self.estimator.status!=last:
             self.report()
+        if self.estimator.cal.valid!=self.calibrated:
+            self.calibrated=self.estimator.cal.valid
+            if self.calibrated:
+                self.get_logger().info(f"Gyro calibrated, {np.degrees(self.estimator.cal.bias):+.2f} deg/s at rest. Ready to drive.")
         problem=self.estimator.reason if self.estimator.status=="INVALID" else ""
         if problem!=self.said:
             self.said=problem
@@ -167,7 +173,7 @@ class StateEstimation(Node):
             source=self.stamps.pop(motion.stamp,None)
             if source is None:
                 continue
-            if motion.valid:
+            if motion.valid and (self.estimator.cal.valid or not self.need_gyro):
                 self.emit(motion,source)
                 self.last_valid=motion.stamp
             self.processing_ms=core_ms/len(outputs)

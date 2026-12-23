@@ -130,6 +130,24 @@ def test_short_data_gap_is_bridged_without_losing_distance(gap, valid):
         assert outputs[-1][0].pose[0]-before == pytest.approx(22*.1*.034)
 
 
+@pytest.mark.parametrize("moving", [False, True])
+def test_gyro_calibrates_despite_data_gaps_but_only_at_rest(moving):
+    estimator = Estimator(settings=Settings(method="M2", bridge_gap=2.))
+    align = Alignment(estimator)
+    for i in range(1200):  # 6 s with 60 ms missing every 0.5 s
+        t = 1+.005*i
+        if i % 100 < 12:
+            continue
+        align.imu(sample(t, .009), t)
+        if i % 4 == 0:
+            angle = .05*i if moving else 0.
+            align.wheel(t, [-angle, angle], t)
+        align.drain(t)
+    assert estimator.cal.valid != moving
+    if not moving:
+        assert estimator.cal.bias == pytest.approx(.009)
+
+
 def test_impossible_wheel_jump_is_never_bridged():
     estimator = Estimator(settings=Settings(method="M2", bridge_gap=2.))
     assert estimator.step(1., [0., 0.]) is None

@@ -116,7 +116,8 @@ class Estimator:
             dw=wheel_yaw*self.geometry.track/2
             self.cal.observe(np.array([ds-dw,ds+dw])/dt,aligned[2],dt)
         elif mode!="M1":
-            self.cal.window.clear()
+            if wheel_yaw or ds:
+                self.cal.window.clear()
             self.cal.stationary=False
         fused=bool(aligned and self.cal.valid and mode!="M1")
         self.status=("VALID" if mode=="M1" or fused else

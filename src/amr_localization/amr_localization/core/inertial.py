@@ -66,6 +66,8 @@ class ImuBuffer:
 
 
 class BiasCalibration:
+    MAX_GAP=.3  # s. The wheels show that the robot stood still, so short data gaps do no harm
+
     def __init__(self,duration=2.,policy="stationary"):
         self.duration=duration
         self.policy=policy
@@ -87,7 +89,7 @@ class BiasCalibration:
             return
         for s in samples:
             if self.last_sample is None or s.stamp>self.last_sample:
-                if self.last_sample is not None and s.stamp-self.last_sample>.025:
+                if self.last_sample is not None and s.stamp-self.last_sample>self.MAX_GAP:
                     self.window.clear()
                 self.window.append(s)
                 self.last_sample=s.stamp

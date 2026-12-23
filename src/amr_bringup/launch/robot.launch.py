@@ -5,15 +5,17 @@
   ros2 launch amr_bringup robot.launch.py task:=task2 control:=hybrid
   ros2 service call /start std_srvs/srv/Trigger      # after 2 s standing still
 
+Every run is recorded in ~/.ros/mct443s/drives (about 15 MB per minute, no pictures). record:=false turns it off.
 Before the first drive, use `ros2 run amr_hardware check_wheels` with the wheels off the ground.
 """
 
+from datetime import datetime
 from pathlib import Path
 import tempfile
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction, Shutdown
+from launch.actions import DeclareLaunchArgument, ExecuteProcess, IncludeLaunchDescription, OpaqueFunction, Shutdown
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
@@ -25,10 +27,19 @@ from amr_hardware.geometry import FRAMES, default_file, load_geometry, sensor_po
 
 BRINGUP = Path(get_package_share_directory("amr_bringup"))
 HARDWARE = Path(get_package_share_directory("amr_hardware"))
+RECORDED = ["/track_state", "/task_state", "/path_reference", "/lane_info", "/lane_occupancy", "/odom", "/imu/data",
+            "/joint_states", "/cmd_vel", "/wheel_command", "/scan", "/diagnostics", "/rosout", "/tf", "/tf_static"]
 
 
 def include(path, **arguments):
     return IncludeLaunchDescription(PythonLaunchDescriptionSource(str(path)), launch_arguments=arguments.items())
+
+
+def recorder(task):
+    folder = Path("~/.ros/mct443s/drives").expanduser()
+    folder.mkdir(parents=True, exist_ok=True)
+    return ExecuteProcess(cmd=["ros2", "bag", "record", "-o", str(folder/f"{datetime.now():%Y%m%d_%H%M%S}_{task}"),
+                               "--topics", *RECORDED], output="log")
 
 
 def robot(context):
@@ -47,7 +58,7 @@ def robot(context):
     generated = Path(tempfile.mkdtemp(prefix="amr-"))/"dimensions.yaml"
     generated.write_text(yaml.safe_dump(parameters(geometry)))
     files = [HARDWARE/"config/lane_detection.yaml", BRINGUP/"config/robot/robot.yaml", generated]
-    return [
+    return ([recorder(value("task"))] if value("record") == "true" else [])+[
         include(HARDWARE/"launch/lidar_bench.launch.py", geometry=value("geometry")),
         include(HARDWARE/"launch/imu_bench.launch.py", geometry=value("geometry")),
         Node(package="tf2_ros", executable="static_transform_publisher", name="camera_mount",
@@ -67,6 +78,7 @@ def generate_launch_description():
         DeclareLaunchArgument("speed", default_value=""),
         DeclareLaunchArgument("distance", default_value="", description="Stop after this many metres (short tests)"),
         DeclareLaunchArgument("debug", default_value="false"),
+        DeclareLaunchArgument("record", default_value="true", choices=["true", "false"]),
         DeclareLaunchArgument("geometry", default_value=str(default_file())),
         DeclareLaunchArgument("calibration", default_value="~/.ros/mct443s/imx219.yaml"),
         OpaqueFunction(function=robot),
