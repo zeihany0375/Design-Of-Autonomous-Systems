@@ -79,6 +79,36 @@ def test_wheels_map_motors_to_left_and_right():
     assert wheels.positions((0, 224)) == pytest.approx([4*math.pi, math.pi])
 
 
+def test_a_burst_of_false_encoder_pulses_does_not_move_the_robot():
+    """Real counts of the drive of 24 December: 80 instead of about 22 in 20 ms on the left wheel."""
+    wheels = Wheels("M2", 1, 1, 224)
+    left = right = 0
+    wheels.positions((right, left), None)
+    for change in (21, 19, 22, 20, 80, 23, 19):
+        left, right = left+change, right+21
+        before = wheels.total[1]
+        wheels.positions((right, left), .02)
+        assert wheels.noisy == ([1] if change == 80 else [])
+        if change == 80:
+            assert wheels.total[1]-before == pytest.approx(20)
+            assert wheels.believable([1050., 19970.]) == pytest.approx([1050., 1000.])
+            assert wheels.side(1) == "left"
+    assert wheels.total == pytest.approx([147, 144])
+
+
+def test_a_broken_encoder_is_not_hidden():
+    wheels = Wheels("M1", 1, 1, 224)
+    counts = 0
+    wheels.positions((0, 0), None)
+    jumps = []
+    for _ in range(8):
+        counts += 200
+        before = wheels.total[0]
+        wheels.positions((counts, 0), .02)
+        jumps.append(wheels.total[0]-before)
+    assert jumps == [0]*5+[200]*3  # the state estimation then stops the robot
+
+
 def test_wheels_refuse_bad_settings_and_commands():
     for bad in (("", 1, 1, 224), ("M1", 0, 1, 224), ("M1", 1, 1, 0)):
         with pytest.raises(ValueError):

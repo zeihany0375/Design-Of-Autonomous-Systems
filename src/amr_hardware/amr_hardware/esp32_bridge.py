@@ -65,6 +65,9 @@ def frame_line(body):
 class Wheels:
     """Translate between left/right wheels in radians and motors M1/M2 in encoder counts."""
 
+    TOP_SPEED = 60.  # rad/s. The motors reach about 50, so more than this is electrical noise on the encoder wire
+    FORGIVE = 5  # false readings in a row. After more, the encoder is really broken and the robot has to stop
+
     def __init__(self, left_motor, left_direction, right_direction, counts_per_turn):
         if left_motor not in ("M1", "M2") or {left_direction, right_direction}-{-1, 1} or counts_per_turn <= 0:
             raise ValueError("left_motor must be M1 or M2, directions 1 or -1, counts_per_turn positive")
@@ -73,16 +76,40 @@ class Wheels:
         self.counts_per_rad = counts_per_turn/(2*math.pi)
         self.total = [0, 0]
         self.last = None
+        self.rate = [0., 0.]  # last believable counts per second of M1 and M2
+        self.false_in_a_row = [0, 0]
+        self.noisy = []  # motors with a false reading in the last call
 
     def restart(self):
         """The ESP32 counts from zero again. Keep the wheel angles continuous."""
         self.last = None
 
-    def positions(self, counts):
+    def positions(self, counts, seconds=None):
+        """Wheel angles. `seconds` since the previous counts makes it replace false readings."""
+        self.noisy = []
         if self.last is not None:
-            self.total = [t+c-l for t, c, l in zip(self.total, counts, self.last)]
+            for m in (0, 1):
+                change = counts[m]-self.last[m]
+                if seconds is not None and 0 < seconds < .5:
+                    if abs(change) > self.TOP_SPEED*self.counts_per_rad*seconds:
+                        self.noisy.append(m)
+                        self.false_in_a_row[m] += 1
+                        if self.false_in_a_row[m] <= self.FORGIVE:
+                            change = self.rate[m]*seconds
+                    else:
+                        self.false_in_a_row[m] = 0
+                        self.rate[m] = change/seconds
+                self.total[m] += change
         self.last = list(counts)
         return self.to_wheels(self.total)
+
+    def believable(self, speeds):
+        """The reported speeds, with the last good value for a wheel whose reading was false."""
+        return [self.rate[m] if m in self.noisy and self.false_in_a_row[m] <= self.FORGIVE else speeds[m]
+                for m in (0, 1)]
+
+    def side(self, motor):
+        return ("left", "right")[self.motor.index(motor)]
 
     def to_wheels(self, motors):
         return [motors[m]*d/self.counts_per_rad for m, d in zip(self.motor, self.direction)]
@@ -188,6 +215,7 @@ class Esp32Bridge(Node):
         self.command_seq = 0
         self.drive_state = 0
         self.wheels = None
+        self.wheel_us = None  # ESP32 time of the last wheel line
         left = p("left_motor", "").value
         directions = p("left_direction", 1).value, p("right_direction", 1).value
         counts = p("counts_per_turn", 0).value
@@ -302,12 +330,17 @@ class Esp32Bridge(Node):
                                         "It drives again after a zero command (/stop).")
         if self.wheels is None:
             return
-        positions = self.wheels.positions((m1, m2))
+        seconds = None if self.wheel_us is None else ((t_us-self.wheel_us) % 2**32)*1e-6
+        self.wheel_us = t_us
+        positions = self.wheels.positions((m1, m2), seconds)
+        for motor in self.wheels.noisy:
+            self.get_logger().warning(f"False encoder pulses on the {self.wheels.side(motor)} wheel. Check its "
+                                      "encoder cable. Using the last good speed.", throttle_duration_sec=1.0)
         stamp = self.wheel_clock.stamp(t_us, host)
         if stamp is None:
             self.counts["skipped"] += 1
             return
-        msg = JointState(name=JOINTS, position=positions, velocity=self.wheels.to_wheels(speeds))
+        msg = JointState(name=JOINTS, position=positions, velocity=self.wheels.to_wheels(self.wheels.believable(speeds)))
         set_stamp(msg.header, self.host_clock.to_ros(stamp))
         self.joints.publish(msg)
         self.voltage.publish(Float32MultiArray(data=self.wheels.to_volts(millivolts)))  # left, right
