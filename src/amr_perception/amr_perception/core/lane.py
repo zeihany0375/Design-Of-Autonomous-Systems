@@ -12,6 +12,8 @@ class LaneConfig:
     threshold: int = 100           # fixed mode: darker than this is tape
     auto_ratio: float = 0.6        # auto mode: tape is darker than this fraction of the floor
     auto_min_floor: int = 40       # auto mode: rows darker than this have no usable floor
+    thin_ratio: float = 0.8        # auto mode: far tape is thin and blurred, so it looks lighter
+    thin_rows: int = 31            # auto mode: compare with the floor this many rows around it
     roi_top: float = 0.08
     roi_bottom: float = 1.0
     opening: int = 0
@@ -31,12 +33,14 @@ class LaneConfig:
     min_span: float = 0.16
     max_residual: float = 0.015
     max_tape_width_ratio: float = 2.2
+    min_tape_width_ratio: float = 0.  # above 0: reject lines that are too narrow, such as tile gaps
     max_extrapolation: float = 0.06
 
     def __post_init__(self):
         if not 0 <= self.roi_top < self.roi_bottom <= 1:
             raise ValueError("invalid ROI")
         if (self.threshold_mode not in ("fixed", "auto") or not 0 < self.auto_ratio < 1 or
+                not 0 < self.thin_ratio < 1 or self.thin_rows < 3 or
                 not 0 <= self.threshold <= 255 or min(self.opening, self.closing) < 0):
             raise ValueError("invalid mask settings")
         if not 0 < self.min_x <= self.lookahead_m <= self.max_x or self.bin_width <= 0:
@@ -84,13 +88,17 @@ def dark_mask(gray, config):
 
     Auto mode compares each pixel with the median brightness of its own image row.
     The floor fills most of a row, so the median follows the room lighting and the
-    fixed number no longer has to be tuned for every room.
+    fixed number no longer has to be tuned for every room. Thin lines are also marked when they
+    are darker than the floor just before and behind them. Other thin lines, such as gaps between
+    tiles, are marked too. Their width on the floor tells them apart later.
     """
     if config.threshold_mode == "fixed":
         return cv2.threshold(gray, config.threshold, 255, cv2.THRESH_BINARY_INV)[1]
     floor = np.median(gray[:, ::4], axis=1)
     limit = np.where(floor >= config.auto_min_floor, config.auto_ratio * floor, -1.)
-    return np.where(gray <= limit[:, None], 255, 0).astype(np.uint8)
+    around = cv2.morphologyEx(gray, cv2.MORPH_CLOSE, np.ones((config.thin_rows, 1), np.uint8))
+    thin = (gray < config.thin_ratio*around) & (around >= config.auto_min_floor)
+    return np.where((gray <= limit[:, None]) | thin, 255, 0).astype(np.uint8)
 
 
 def preprocess(image, config):
@@ -149,6 +157,14 @@ class GroundCamera:
             flat = cv2.undistortPoints(points, self.k, self.distortion).reshape(-1, 2)
             return np.column_stack((flat, np.ones(len(flat)))) @ self.rotation.T
         return np.column_stack((pixels, np.ones(len(pixels)))) @ self.inverse.T @ self.rotation.T
+
+    def near_floor(self, shape, config, beyond=0.5):
+        """True for pixels that see the floor up to a little beyond max_x (lens distortion ignored)."""
+        turn = self.rotation @ self.inverse
+        # Forward distance on the floor, written without a division.
+        row = (self.origin[2]-config.floor_z)*turn[0]+(config.max_x+beyond-self.origin[0])*turn[2]
+        rows, cols = np.ogrid[:shape[0], :shape[1]]
+        return row[0]*cols+row[1]*rows+row[2] < 0
 
     def ground(self, pixels, config, *, keep_invalid=False):
         rays = self.rays(pixels)
@@ -231,6 +247,8 @@ def detect(image, camera, config=LaneConfig(), evidence=None):
         gray, roi, raw, mask = preprocess(image, config)
     except ValueError as error:
         return LaneResult(config.lookahead_m, reason=str(error))
+    if config.threshold_mode == "auto":  # objects behind the track must not join with the tape
+        mask = np.where(camera.near_floor(mask.shape, config), mask, 0).astype(np.uint8)
     samples = [] if evidence is not None else None
     result = detect_mask(mask, camera, config, samples)
     if evidence is not None:
@@ -259,7 +277,8 @@ def detect_mask(mask, camera, config, candidates=None):
                     if len(valid):
                         width = np.median(np.abs(valid[:, 1] - line.slope * valid[:, 0]))
                         width /= np.hypot(1, line.slope)
-                        if width > config.tape_width * config.max_tape_width_ratio:
+                        if not (config.min_tape_width_ratio <= width / config.tape_width
+                                <= config.max_tape_width_ratio):
                             line = None
                     if line is not None:
                         boundaries.append(line)

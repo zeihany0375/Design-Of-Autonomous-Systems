@@ -32,7 +32,7 @@ def ground_camera(pitch=0., yaw=0., lean=0., higher=0.):
     return GroundCamera(K, Rotation.from_quat(pose[3:]).as_matrix(), pose[:3], D)
 
 
-def photo(centre=0., turned=0., tapes=(.2, -.2), noise=5., camera=None):
+def photo(centre=0., turned=0., tapes=(.2, -.2), noise=5., camera=None, tile_gaps=(), blur=0.):
     """Raw image of straight tapes. centre is the lane centre to the left of the robot, in metres."""
     fine, camera = 3, camera or ground_camera()
     u, v = np.meshgrid((np.arange(640*fine)+.5)/fine-.5, (np.arange(480*fine)+.5)/fine-.5)
@@ -43,9 +43,11 @@ def photo(centre=0., turned=0., tapes=(.2, -.2), noise=5., camera=None):
     x, y = (camera.origin[i]+rays[:, i]*scale for i in (0, 1))
     across = -x*np.sin(turned)+y*np.cos(turned)-centre
     tape = np.any([np.abs(across-t) < .009 for t in tapes], axis=0) & (x < 6)
-    picture = np.where(tape, 40., 180.).reshape(480*fine, 640*fine)
+    gap = np.any([np.abs(across-t) < .002 for t in tile_gaps], axis=0) & (x < 6)
+    picture = np.where(tape, 43., np.where(gap, 95., 145.)).reshape(480*fine, 640*fine)
     picture = cv2.resize(picture, (640, 480), interpolation=cv2.INTER_AREA)
-    picture = cv2.GaussianBlur(picture, (3, 3), 0)+np.random.default_rng(443).normal(0, noise, (480, 640))
+    picture = cv2.GaussianBlur(picture, (0, 0), blur) if blur else cv2.GaussianBlur(picture, (3, 3), 0)
+    picture = picture+np.random.default_rng(443).normal(0, noise, (480, 640))
     return cv2.cvtColor(np.clip(picture, 0, 255).astype(np.uint8), cv2.COLOR_GRAY2BGR)
 
 
@@ -74,6 +76,19 @@ def test_overlay_draws_floor_points_where_the_camera_sees_them():
     camera = ground_camera()
     floor = np.array([[.6, .1], [.8, -.2], [1.2, .2]])
     np.testing.assert_allclose(camera.ground(camera.pixels(floor, 0.), LANE), floor, atol=.02)
+
+
+@pytest.mark.parametrize("centre", [-.12, -.05, 0., .05, .12])
+def test_far_tape_in_a_blurred_picture_with_tile_gaps(centre):
+    """As on the lab floor 2026-12-23: a grey tile gap ran along the lane, the left tape was thin and grey."""
+    leaning = ground_camera(pitch=.5, lean=-1.6)
+    picture = photo(centre, camera=leaning, tile_gaps=(-.11, .02, .6), blur=1.2)
+    found = lanes(picture, ground_camera())
+    assert len(found) == 1 and abs(found[0].center_y_m-centre) < .045
+
+
+def test_tile_gaps_alone_are_not_a_lane():
+    assert not lanes(photo(tapes=(), tile_gaps=(.2, -.2), blur=1.2), ground_camera())
 
 
 def test_camera_pose_from_several_robot_positions():

@@ -3,7 +3,7 @@
 Start `ros2 launch amr_hardware vision_bench.launch.py`, then run this and open http://<pi>:8085.
 The page saves the view from several robot positions and calculates the camera tilt, sideways lean,
 yaw and height from them. It does not change the robot settings. Saved positions stay in
-~/.ros/mct443s/camera_positions.json until "Start again". Exits 20 minutes after the page is closed.
+~/.ros/mct443s/camera_positions.json until "Start again", with the pictures next to it. Exits 20 minutes after the page is closed.
 """
 import json
 import os
@@ -90,6 +90,7 @@ def save():
             return 'Not saved: two clear tapes must be visible.'
         saved.append(state['tapes'])
         store()
+        cv2.imwrite(str(STORE.with_name(f'position_{len(saved)}.png')), state['frame'])
         return f'Position {len(saved)} saved.'
 
 
