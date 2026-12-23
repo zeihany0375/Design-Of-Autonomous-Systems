@@ -213,6 +213,12 @@ class TrackFilter:
         """One Kalman update per seen lane, or None if the image does not fit the prediction."""
         cfg = self.config
         noise = np.diag([cfg.center_sigma**2, cfg.lane_heading_sigma**2])
+        if len(lanes) > cfg.lane_count:  # tape beside the course, for example the second lane in Task 1
+            def misfit(first):
+                return sum(abs(lanes[first+i][0]-expected_lane(mean, (cfg.lane_count-1-i)*cfg.lane_spacing, lookahead)[0][0])
+                           for i in range(cfg.lane_count))
+            first = min(range(len(lanes)-cfg.lane_count+1), key=misfit)
+            lanes = lanes[first:first+cfg.lane_count]
         options = []
         # Seen lanes are neighbours, so one number fixes which lane each of them is.
         for leftmost in range(len(lanes)-1, cfg.lane_count):

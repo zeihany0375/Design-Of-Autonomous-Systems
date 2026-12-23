@@ -117,3 +117,14 @@ def test_camera_correction_across_the_middle_keeps_the_position(before, after, h
             f.add_odometry(i*.03, [0., 0., 0.])
             f.add_lanes(i*.03, LOOKAHEAD, camera_view((0., after, heading), rng))
             assert abs(f.mean[1]-after) < .05
+
+
+@pytest.mark.parametrize("extra", [.4, -.4])
+def test_second_lane_beside_a_one_lane_course_is_ignored(extra):
+    track = TrackFilter(FilterConfig(lane_count=1))
+    track.start(0.)
+    for k in range(1, 40):
+        track.add_odometry(k*.05, [.01, 0., 0.])
+        lanes = sorted([(-.03, 0.), (-.03+extra, 0.)], reverse=True)
+        assert track.add_lanes(k*.05, .8, lanes)
+    assert track.mean[1] == pytest.approx(.03, abs=.01)
