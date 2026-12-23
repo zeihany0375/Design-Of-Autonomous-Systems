@@ -77,7 +77,11 @@ def look():
             text = (f'LANE FOUND. Its centre is {abs(lane.center_y_m) * 100:.1f} cm to the {side} of the robot, '
                     f'angle {np.degrees(lane.heading_error_rad):+.1f} deg, '
                     f'measured lane width {(lane.left_y_m - lane.right_y_m) * 100:.1f} cm')
-        text += '' if tapes else '. Two clear tapes are not visible, this position cannot be saved.'
+        if not tapes:
+            text += '. Two clear tapes are not visible, this position cannot be saved.'
+        elif not result.valid:
+            text = ('LANE LOST, but both tapes are visible, so this position can be saved. '
+                    'The camera angle in the robot settings is probably wrong. Measure it with this page.')
         jpeg = cv2.imencode('.jpg', picture, [cv2.IMWRITE_JPEG_QUALITY, 85])[1].tobytes()
         with changed:
             state.update(jpeg=jpeg, seq=state['seq'] + 1, tapes=tapes, text=text, ok=result.valid)

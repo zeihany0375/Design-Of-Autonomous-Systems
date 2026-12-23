@@ -6,6 +6,8 @@ from itertools import combinations
 import cv2
 import numpy as np
 
+from .faint import find_faint_lanes
+
 
 @dataclass(frozen=True)
 class LaneConfig:
@@ -36,6 +38,7 @@ class LaneConfig:
     max_tape_width_ratio: float = 2.2
     min_tape_width_ratio: float = 0.  # above 0: reject lines that are too narrow, such as tile gaps
     max_extrapolation: float = 0.06
+    faint_tape: bool = False          # if no lane is found, search for tape hardly darker than the floor
 
     def __post_init__(self):
         if not 0 <= self.roi_top < self.roi_bottom <= 1:
@@ -273,6 +276,11 @@ def detect(image, camera, config=LaneConfig(), evidence=None):
         mask = np.where(camera.near_floor(mask.shape, config), mask, 0).astype(np.uint8)
     samples = [] if evidence is not None else None
     result = detect_mask(mask, camera, config, samples)
+    if config.faint_tape and not result.lanes:
+        lines = {Boundary(*line, 0., 0) for pair_ in find_faint_lanes(gray, camera, config) for line in pair_}
+        lanes = pair(lines, config)
+        if lanes:
+            result = LaneResult(config.lookahead_m, lanes)
     if evidence is not None:
         evidence.update(gray=gray, roi=roi, raw=raw, mask=mask, candidates=samples)
     return result

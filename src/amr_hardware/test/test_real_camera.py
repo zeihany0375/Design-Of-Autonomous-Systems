@@ -57,6 +57,28 @@ def photo(centre=0., turned=0., tapes=(.2, -.2), noise=5., camera=None, tile_gap
     return cv2.cvtColor(np.clip(picture, 0, 255).astype(np.uint8), cv2.COLOR_GRAY2BGR)
 
 
+def granite(number):
+    """Real picture of the shiny granite hallway. The part above the floor is painted grey."""
+    return cv2.imread(str(Path(__file__).with_name(f"granite_{number}.png")))
+
+
+@pytest.mark.parametrize("number", [1, 2])
+def test_finds_grey_tape_on_shiny_granite(number):
+    # The camera had been tilted up by 1.2 deg since the last measurement.
+    lane, = lanes(granite(number), ground_camera(pitch=-1.23))
+    assert abs(lane.center_y_m) < .03 and abs(lane.left_y_m-lane.right_y_m-.40) < .02
+    assert abs(np.degrees(lane.heading_error_rad)) < 2
+    assert find_tapes(granite(number), K, D, LANE, [178.2, 16.9, -3.1], .0527) is not None
+
+
+@pytest.mark.parametrize("number", [1, 2])
+@pytest.mark.parametrize("pitch", [-1.8, -1.23, -.6, 0.])
+def test_bare_granite_is_not_a_lane(number, pitch):
+    picture = granite(number)
+    picture[280:385] = picture[175:280]  # floor from nearer the robot over the rows with tape
+    assert not lanes(picture, ground_camera(pitch=pitch))
+
+
 def lanes(image, camera):
     return detect(image, camera, LANE).lanes
 

@@ -13,10 +13,12 @@ import numpy as np
 from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation
 
+from amr_perception.core.faint import find_faint_lanes
 from amr_perception.core.lane import GroundCamera, detect
 
 OPTICAL = np.array([[0, 0, 1], [-1, 0, 0], [0, -1, 0]], float)  # optical axes in the camera body
 MIN_POSITIONS = 3
+TILT_ERRORS = 0., -.6, .6, -1.2, 1.2, -1.8, 1.8  # deg, tried for faint tape, which needs a nearly correct tilt
 MIN_ROWS = 20  # shorter lines are specks or objects, not tape
 
 
@@ -56,7 +58,24 @@ def find_tapes(image, k, d, config, rpy_deg, height):
     pairs = [(abs(abs(p[0]-q[0])-config.lane_width), max(p, q, key=lambda t: t[0])[1], min(p, q, key=lambda t: t[0])[1])
              for p, q in combinations(tapes, 2)]
     best = min(pairs, key=lambda p: p[0], default=(np.inf,))
-    return best[1:] if best[0] < .4*config.lane_width else None
+    if best[0] < .4*config.lane_width:
+        return best[1:]
+    return faint_tapes(image, k, d, config, rpy_deg, height) if config.faint_tape else None
+
+
+def faint_tapes(image, k, d, config, rpy_deg, height):
+    """The same for tape hardly darker than the floor. The present tilt may be up to 2 deg wrong."""
+    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    for error in TILT_ERRORS:
+        turn = rotation((rpy_deg[0], rpy_deg[1]+error, rpy_deg[2]))
+        lanes = find_faint_lanes(gray, GroundCamera(k, turn, [0, 0, height], d), config)
+        if lanes:
+            tapes = []
+            for slope, intercept, low, high in min(lanes, key=lambda lane: abs(lane[0][1]+lane[1][1])):
+                ends = np.array([[x, slope*x+intercept, -height] for x in (low, high)]) @ turn
+                tapes.append(ends[:, :2]/ends[:, 2:])
+            return tuple(tapes)
+    return None
 
 
 def solve(pictures, k, rpy_deg, height, lane_width):
