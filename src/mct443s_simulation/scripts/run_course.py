@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Start a live Gazebo course with the reviewed navigation and test controller."""
+"""Drive a course in Gazebo with the same autonomy nodes as the real robot."""
 
 import argparse
 from math import isfinite
@@ -13,6 +13,7 @@ import time
 from xml.etree import ElementTree
 
 from ament_index_python.packages import PackageNotFoundError, get_package_share_directory
+from amr_msgs.msg import TaskState
 from diagnostic_msgs.msg import DiagnosticArray
 import rclpy
 from rclpy.node import Node
@@ -20,12 +21,18 @@ from rclpy.qos import qos_profile_sensor_data
 from rclpy.signals import SignalHandlerOptions
 from rosgraph_msgs.msg import Clock
 from sensor_msgs.msg import Imu, JointState
+from std_srvs.srv import Trigger
 import yaml
 
 from mct443s_simulation.noise_config import load_profile, parse_seed
 
 
-COURSE_SPEEDS = {"task1": 0.18, "task2": 0.22}
+COURSES = ("task1", "task2")
+
+
+# Grey gaps between floor tiles. One ran along the lane, 0.11 m right of its centre, on the lab floor.
+# The tile size is an estimate.
+TILE, GAP, GAP_FROM_LANE = 0.60, 0.004, -0.11
 
 
 class RosParameterDumper(yaml.SafeDumper):
@@ -37,6 +44,27 @@ RosParameterDumper.add_representer(
 )
 
 
+def tile_gaps(course):
+    """Thin grey lines on the 12 x 3 m floor, below the tape. They have no collision shape."""
+    lane_y, floor_z = {"task1": (0., 0.), "task2": (-0.20, 0.04)}[course]
+    model = ElementTree.Element("model", name="floor_tile_gaps")
+    ElementTree.SubElement(model, "static").text = "true"
+    link = ElementTree.SubElement(model, "link", name="gaps")
+    along = [lane_y + GAP_FROM_LANE + TILE * k for k in range(-2, 3)]
+    across = [TILE * k for k in range(-9, 10)]
+    lines = [(0., y, 12., GAP) for y in along] + [(x, 0., GAP, 3.) for x in across]
+    for number, (x, y, length, width) in enumerate(lines):
+        visual = ElementTree.SubElement(link, "visual", name=f"gap_{number}")
+        ElementTree.SubElement(visual, "pose").text = f"{x:.4f} {y:.4f} {floor_z + 0.00005} 0 0 0"
+        box = ElementTree.SubElement(ElementTree.SubElement(visual, "geometry"), "box")
+        ElementTree.SubElement(box, "size").text = f"{length} {width} 0.0001"
+        material = ElementTree.SubElement(visual, "material")
+        for kind in ("ambient", "diffuse"):
+            ElementTree.SubElement(material, kind).text = "0.45 0.45 0.45 1"
+        ElementTree.SubElement(material, "specular").text = "0 0 0 1"
+    return model
+
+
 class CourseLaunch(Node):
     def __init__(self, workspace, course):
         super().__init__("simulation_course_startup")
@@ -46,6 +74,7 @@ class CourseLaunch(Node):
         self.clock = 0.0
         self.clock_rolled_back = False
         self.with_tools = False
+        self.task = None
         self.sensor_samples = set()
         self.continuity_lost = False
         self.estimator_ready = False
@@ -58,8 +87,9 @@ class CourseLaunch(Node):
         self.create_subscription(Imu, "/imu/data", lambda _: self.sensor_samples.add("imu"), qos_profile_sensor_data)
         self.create_subscription(JointState, "/joint_states",
                                  lambda _: self.sensor_samples.add("joint_states"), qos_profile_sensor_data)
-        self.create_subscription(DiagnosticArray, "/perception/diagnostics", self.on_diagnostics,
+        self.create_subscription(DiagnosticArray, "/diagnostics", self.on_diagnostics,
                                  qos_profile_sensor_data)
+        self.create_subscription(TaskState, "/task_state", self.on_task, 10)
 
     def on_clock(self, message):
         now = message.clock.sec + message.clock.nanosec * 1e-9
@@ -67,9 +97,12 @@ class CourseLaunch(Node):
             self.clock_rolled_back = True
         self.clock = now
 
+    def on_task(self, message):
+        self.task = message
+
     def on_diagnostics(self, message):
         for status in message.status:
-            if status.name == "B4 state estimation":
+            if status.name == "state_estimation":
                 values = {entry.key: entry.value for entry in status.values}
                 if status.message == "INVALID" and int(values.get("discontinuities", "0")) > 0:
                     self.continuity_lost = True
@@ -96,10 +129,10 @@ class CourseLaunch(Node):
         if self.clock_rolled_back:
             raise RuntimeError("Gazebo time reset during a course. Start a new course to restore sensors.")
         if self.continuity_lost:
-            raise RuntimeError("M2 lost pose continuity. Restart the full course in a fresh session. "
+            raise RuntimeError("The wheel and gyro estimate was interrupted. Restart the full course in a fresh session. "
                                "Close optional viewers if the host is overloaded.")
         for name, child in self.children.items():
-            if name in ("controller", "RViz", "RQT"):
+            if name in ("RViz", "RQT"):
                 continue
             if child.poll() is not None:
                 raise RuntimeError(f"{name} exited with code {child.returncode}.")
@@ -112,23 +145,21 @@ class CourseLaunch(Node):
             if self.get_publishers_info_by_topic(topic):
                 raise RuntimeError(f"{topic} is already in use. Stop the existing course or use another ROS domain.")
 
-    def perception_subscribers_present(self):
+    def autonomy_ready(self):
         return all(
-            any(endpoint.node_namespace == "/perception" and endpoint.node_name == name
+            any(endpoint.node_name == name
                 for endpoint in self.get_subscriptions_info_by_topic(topic))
             for topic, name in (
                 ("/camera/image_raw", "lane_detection"),
-                ("/scan", "obstacle_detection"),
+                *([("/scan", "lane_occupancy")] if self.course == "task2" else []),
                 ("/imu/data", "state_estimation"),
                 ("/joint_states", "state_estimation"),
             )
         )
 
-    def perception_config(self, args):
-        profile = self.simulation / "config/gazebo_perception.yaml"
-        settings = yaml.safe_load(profile.read_text())
-        if self.course == "task1":
-            settings["/**/lane_detection"]["ros__parameters"]["threshold"] = 65
+    def robot_config(self, args):
+        settings = yaml.safe_load((self.simulation / "config/gazebo_robot.yaml").read_text())
+        self.settings = settings
         self.noise = load_profile(self.simulation / "config/sensor_noise.yaml",
                                   args.sensor_noise_profile, args.sensor_noise_overrides or None)
         parse_seed(args.sensor_noise_seed)
@@ -139,14 +170,22 @@ class CourseLaunch(Node):
             if not isfinite(coefficient) or coefficient < 0:
                 raise ValueError("Motion noise coefficient must be finite and nonnegative.")
             estimator["motion_noise_per_m"] = coefficient
-        print(f"M2 ticks={estimator['ticks']}, k={estimator['motion_noise_per_m']} m", flush=True)
-        temporary_config = self.workspace / "perception.yaml"
+        temporary_config = self.workspace / "robot.yaml"
         temporary_config.write_text(yaml.dump(settings, Dumper=RosParameterDumper, sort_keys=False))
         return temporary_config
 
+    def add_camera_delay(self, args):
+        layer = yaml.safe_load(Path(args.sensor_noise_overrides).read_text()) if args.sensor_noise_overrides else {}
+        layer.setdefault("camera", {})["delivery_delay_s"] = args.camera_delay
+        path = self.workspace / "noise_overrides.yaml"
+        path.write_text(yaml.safe_dump(layer))
+        return str(path)
+
     def world_file(self, scene_broadcaster):
         source = self.simulation / "worlds" / f"{self.course}.sdf"
-        if scene_broadcaster is None and not self.with_tools:
+        shift = getattr(self, "obstacle_shift", None)
+        tiles = getattr(self, "tiles", False)
+        if scene_broadcaster is None and not self.with_tools and not shift and not tiles:
             return source
         world = ElementTree.parse(source)
         broadcaster = world.find("./world/plugin[@filename='gz-sim-scene-broadcaster-system']")
@@ -157,6 +196,15 @@ class CourseLaunch(Node):
         if self.with_tools:
             # Give rendering and DDS extra wall time without changing dt or sensor rates.
             world.find("./world/physics/real_time_factor").text = "0.35"
+        if shift:
+            boxes = [model for model in world.findall("./world/model") if "obstacle" in model.get("name")]
+            if len(boxes) != len(shift):
+                raise ValueError(f"{source.name} has {len(boxes)} obstacles, but {len(shift)} shifts were given.")
+            for model, distance in zip(boxes, shift):
+                pose = model.find("pose").text.split()
+                model.find("pose").text = " ".join([str(float(pose[0]) + distance), *pose[1:]])
+        if tiles:
+            world.find("./world").append(tile_gaps(self.course))
         temporary_world = self.workspace / source.name
         world.write(temporary_world, encoding="utf-8", xml_declaration=True)
         return temporary_world
@@ -184,21 +232,24 @@ class CourseLaunch(Node):
 
     def bringup(self, args):
         self.validate_graph()
-        navigation = Path(get_package_share_directory("mct443s_navigation"))
-        if not (navigation / "launch/perception_estimation.launch.py").is_file():
-            raise RuntimeError("Build mct443s_navigation in this workspace.")
+        get_package_share_directory("amr_bringup")  # fails early if the workspace is not built
         self.with_tools = getattr(args, "with_tools", False)
-        config = self.perception_config(args)
+        if getattr(args, "camera_delay", 0.):
+            args.sensor_noise_overrides = self.add_camera_delay(args)
+        config = self.robot_config(args)
+        self.tiles = getattr(args, "tiles", False)
+        self.obstacle_shift = getattr(args, "obstacle_shift", None)
         world_file = self.world_file(args.scene_broadcaster)
         if args.scene_broadcaster is not None:
             print(f"Gazebo scene plugin override: {args.scene_broadcaster}", flush=True)
         camera = self.description / "config/camera_mono.yaml"
 
-        self.start("perception", "ros2", "launch", "mct443s_navigation", "perception_estimation.launch.py",
-                   f"config_file:={config}", "base_frame:=base_footprint", "odom_topic:=/odom",
-                   "publish_odom_tf:=true", "lane_info_topic:=/perception/dev/lane_info",
-                   "obstacle_info_topic:=/perception/dev/obstacle_info")
-        self.wait_for(self.perception_subscribers_present, 25, "Perception sensor subscribers did not appear.")
+        self.start("autonomy", "ros2", "launch", "amr_bringup", "autonomy.launch.py",
+                   f"task:={self.course}", f"control:={getattr(args, 'control', 'speed_loop')}",
+                   f"robot_config:={config}", "use_sim_time:=true",
+                   f"debug:={str(self.with_tools).lower()}",
+                   *([f"speed:={float(args.speed)}"] if getattr(args, "speed", None) else []))
+        self.wait_for(self.autonomy_ready, 25, "The autonomy nodes did not appear.")
         if self.with_tools:
             self.start_tools()
         self.start("Gazebo server", "ros2", "launch", "mct443s_simulation", "simulation.launch.py",
@@ -206,6 +257,8 @@ class CourseLaunch(Node):
                    "headless:=true", f"sensor_noise_profile:={args.sensor_noise_profile}",
                    f"sensor_noise_seed:={args.sensor_noise_seed}",
                    f"motion_only:={str(getattr(args, 'motion_only', False)).lower()}",
+                   f"start_offset:={getattr(args, 'start_offset', 0.)}",
+                   f"start_heading:={getattr(args, 'start_heading', 0.)}",
                    f"condition:={args.condition}", f"slip_compliance:={args.slip_compliance}",
                    *([f"sensor_noise_overrides:={args.sensor_noise_overrides}"]
                      if args.sensor_noise_overrides else []))
@@ -223,22 +276,41 @@ class CourseLaunch(Node):
         self.calibrate()
         self.drive_course(args)
 
-    def start_controller(self, args):
-        command = ["ros2", "run", "mct443s_simulation", f"{self.course}_lane_test.py", "--speed", str(args.speed)]
-        if self.course == "task1":
-            command.extend(("--distance", "10.0"))
-        return self.start("controller", *command)
+    def press_start(self):
+        """Ask the task manager to start, and repeat until it has a valid position."""
+        client = self.create_client(Trigger, "/start")
+        answer = [None]
+        deadline = self.clock + 15.0
+
+        def started():
+            if self.clock > deadline:
+                raise RuntimeError(f"The task manager refused to start: {answer[0]}")
+            if not client.service_is_ready():
+                return False
+            future = client.call_async(Trigger.Request())
+            rclpy.spin_until_future_complete(self, future, timeout_sec=1.0)
+            if not future.done():
+                return False
+            answer[0] = future.result().message
+            return future.result().success or answer[0] == "already started"
+
+        self.wait_for(started, 120, "The task manager did not start.")
+        self.started_at = self.clock
 
     def drive_course(self, args):
-        controller = self.start_controller(args)
-        while controller.poll() is None:
+        self.press_start()
+        while self.task is None or self.task.state != TaskState.FINISHED:
             self.check_children()
+            if self.clock - self.started_at > args.time_limit:
+                state = self.task.reason if self.task else "no task state"
+                raise RuntimeError(f"Not finished after {args.time_limit:.0f} s. {state}")
             rclpy.spin_once(self, timeout_sec=0.10)
-        if controller.returncode:
-            raise RuntimeError(f"Controller exited with code {controller.returncode}.")
+        self.finished_at = self.clock
+        print(f"{self.course} finished in {self.finished_at - self.started_at:.1f} s of simulation time after "
+              f"{self.task.distance_m:.2f} m, with {self.task.lane_changes} lane changes.", flush=True)
         if args.exit_on_finish:
             return
-        print(f"{self.course} controller finished. Press Ctrl+C to shut down.", flush=True)
+        print("Press Ctrl+C to shut down.", flush=True)
         while self.children["Gazebo server"].poll() is None:
             viewer = self.children.get("Gazebo window")
             if viewer is not None and viewer.poll() is not None:
@@ -276,9 +348,18 @@ class CourseLaunch(Node):
         self.destroy_node()
 
 
-def parse_args():
+def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("course", choices=COURSE_SPEEDS)
+    parser.add_argument("course", choices=COURSES)
+    parser.add_argument("--control", choices=("speed_loop", "hybrid"), default="speed_loop",
+                        help="speed_loop is pure pursuit. hybrid is LQR with motor voltage feedforward.")
+    parser.add_argument("--obstacle-shift", type=float, nargs=2, metavar=("FIRST", "SECOND"),
+                        help="Move the two Task 2 boxes along the track by these distances in metres.")
+    parser.add_argument("--tiles", action="store_true", help="Add grey gaps between floor tiles.")
+    parser.add_argument("--start-offset", type=float, default=0., help="Start this far left of the lane centre, in metres.")
+    parser.add_argument("--start-heading", type=float, default=0., help="Start turned left by this many degrees.")
+    parser.add_argument("--camera-delay", type=float, default=0., help="Deliver pictures this late, in seconds.")
+    parser.add_argument("--time-limit", type=float, default=150.0, help="Simulated seconds before giving up.")
     parser.add_argument("--condition", choices=("reference", "disturbed"), default="reference")
     parser.add_argument("--slip-compliance", type=float, default=2.0)
     parser.add_argument("--exit-on-finish", action="store_true")
@@ -288,7 +369,7 @@ def parse_args():
     display.add_argument("--headless", action="store_true", help="Run without opening a Gazebo window.")
     parser.add_argument("--motion-noise-per-m", type=float,
                         help="Override the simulation motion variance coefficient k in metres.")
-    parser.add_argument("--speed", type=float, help="Forward speed in m/s.")
+    parser.add_argument("--speed", type=float, help="Replaces the task speed in m/s.")
     parser.add_argument("--sensor-noise-profile", choices=("baseline", "nominal", "stress"),
                         default="baseline", help="Simulation measurement noise profile.")
     parser.add_argument("--sensor-noise-seed", default="443", help="Nonnegative integer noise seed.")
@@ -297,16 +378,18 @@ def parse_args():
         "--scene-broadcaster", type=Path, default=os.getenv("MCT443S_SCENE_BROADCASTER"),
         help="Path to a compatible scene plugin. Defaults to MCT443S_SCENE_BROADCASTER.",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     args.sensor_noise_overrides = (
         str(args.sensor_noise_overrides.expanduser().resolve()) if args.sensor_noise_overrides else ""
     )
-    if args.speed is None:
-        args.speed = COURSE_SPEEDS[args.course]
-    if args.course == "task1" and not 0.03 <= args.speed <= 0.35:
-        parser.error("Task 1 speed must be 0.03 to 0.35 m/s.")
-    if args.course == "task2" and not 0.10 <= args.speed <= 0.30:
-        parser.error("Task 2 speed must be 0.10 to 0.30 m/s.")
+    if args.speed is not None and not 0.05 <= args.speed <= 1.5:
+        parser.error("Speed must be 0.05 to 1.5 m/s.")
+    if not (abs(args.start_offset) <= 0.10 and abs(args.start_heading) <= 15.):
+        parser.error("Start at most 0.10 m and 15 degrees away from the lane centre.")
+    if not 0. <= args.camera_delay <= 1.:
+        parser.error("Camera delay must be 0 to 1 s.")
+    if args.obstacle_shift and args.course != "task2":
+        parser.error("Only Task 2 has obstacles.")
     if args.scene_broadcaster is not None:
         args.scene_broadcaster = args.scene_broadcaster.expanduser().resolve()
         if not args.scene_broadcaster.is_file():

@@ -33,6 +33,8 @@ def robot_nodes(context, description_share, package_share):
         "task1": ("-5", "0", "0.03"),
         "task2": ("-5", "-0.20", "0.07"),
     }.get(world, ("0", "0", "0.03"))
+    spawn_y = str(float(spawn_y) + float(LaunchConfiguration("start_offset").perform(context)))
+    spawn_yaw = str(math.radians(float(LaunchConfiguration("start_heading").perform(context))))
     config_paths = {
         name: str(Path(LaunchConfiguration(name).perform(context)).expanduser().resolve())
         for name in ("camera_config", "lidar_config", "imu_config")
@@ -65,7 +67,7 @@ def robot_nodes(context, description_share, package_share):
             "-world", world,
             "-string", robot,
             "-name", "auto_car",
-            "-x", spawn_x, "-y", spawn_y, "-z", spawn_z, "-Y", "0",
+            "-x", spawn_x, "-y", spawn_y, "-z", spawn_z, "-Y", spawn_yaw,
         ],
         output="screen",
     )
@@ -158,6 +160,10 @@ def generate_launch_description():
             "imu_config", default_value=str(description_share / "config" / "imu.yaml"),
             description="YAML file containing the simulated BMI160 settings.",
         ),
+        DeclareLaunchArgument("start_offset", default_value="0.0",
+                              description="Metres to the left of the lane centre at the start."),
+        DeclareLaunchArgument("start_heading", default_value="0.0",
+                              description="Degrees turned to the left at the start."),
         DeclareLaunchArgument("motion_only", default_value="false", choices=["true", "false"]),
         DeclareLaunchArgument("condition", default_value="reference", choices=["reference", "disturbed"]),
         DeclareLaunchArgument("slip_compliance", default_value="2.0",

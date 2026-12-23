@@ -9,7 +9,7 @@ On the existing computer:
 ```bash
 cd ~/auto_ws/simulation
 source /opt/ros/jazzy/setup.bash
-colcon build --base-paths src --packages-select mct443s_description mct443s_navigation mct443s_simulation
+colcon build --base-paths src --packages-up-to mct443s_simulation
 source setup_integration.bash
 ros2 pkg prefix mct443s_simulation
 ```
@@ -17,10 +17,10 @@ ros2 pkg prefix mct443s_simulation
 On a new computer, clone the final branch first.
 
 ```bash
-git clone --branch final-simulation https://github.com/zeihany0375/Design-Of-Autonomous-Systems.git mct443s
+git clone --branch hardware-architecture https://github.com/zeihany0375/Design-Of-Autonomous-Systems.git mct443s
 cd mct443s
 source /opt/ros/jazzy/setup.bash
-colcon build --base-paths src --packages-select mct443s_description mct443s_navigation mct443s_simulation
+colcon build --base-paths src --packages-up-to mct443s_simulation
 source setup_integration.bash
 ```
 
@@ -38,13 +38,21 @@ bash demo.bash task1
 bash demo.bash task2
 ```
 
-Allow the window to load and M2 to calibrate. Task 1 follows the 10 m straight lane. Task 2 switches left around the first obstacle, switches right around the second, and stops at the finish. Press Ctrl+C in the launch terminal to end the session.
+Allow the window to load and the gyro to calibrate. Task 1 follows the 10 m straight lane. Task 2 changes to the free lane whenever the LiDAR sees an obstacle in its own lane, and stops at the finish. Press Ctrl+C in the launch terminal to end the session.
 
 The default noise profile is baseline. For noisy demonstrations:
 
 ```bash
 bash demo.bash task2 --sensor-noise-profile nominal --sensor-noise-seed 443
 bash demo.bash task2 --sensor-noise-profile stress --sensor-noise-seed 443
+```
+
+Other useful options:
+
+```bash
+bash demo.bash task2 --control hybrid              # LQR instead of pure pursuit
+bash demo.bash task2 --obstacle-shift 0.8 -0.6     # move the two boxes along the track, in metres
+ros2 run mct443s_simulation score_course.py task2  # headless run, scored with the true position
 ```
 
 Choose one command per session.
@@ -119,8 +127,8 @@ In a second terminal, source the workspace and inspect:
 
 ```bash
 ros2 topic list -t
-ros2 topic echo /perception/diagnostics --once
-ros2 param get /perception/state_estimation motion_noise_per_m
+ros2 topic echo /diagnostics --once
+ros2 param get /state_estimation motion_noise_per_m
 ros2 topic info -v /odom
 ros2 topic hz /joint_states
 ```
@@ -142,6 +150,5 @@ Press Ctrl+C in the launch terminal and wait for shutdown. Close optional viewer
 From the sourced workspace root:
 
 ```bash
-python3 validation/verify_submission.py
-python3 -m pytest -q src/mct443s_navigation/test src/mct443s_simulation/test validation/b4/test_motion_noise.py validation/integration
+python3 -m pytest -q src/amr_*/test/test_*.py src/mct443s_simulation/test
 ```

@@ -1,1 +1,1 @@
-"""amr_control - WP04 path-tracking controller C1: feed-forward + gain-scheduled LQR + latency compensator."""
+"""Path tracking: pure pursuit, LQR and motor feedforward."""

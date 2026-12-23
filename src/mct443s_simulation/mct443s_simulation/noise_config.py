@@ -10,6 +10,7 @@ import yaml
 ZERO_AXES = (0.0, 0.0, 0.0)
 WHEEL_TOPICS = ("/joint_states", "/sim/joint_states/raw")
 IMAGE_TOPICS = ("/camera/image_raw", "/sim/camera/image_raw")
+CAMERA_INFO_TOPICS = ("/camera/camera_info", "/sim/camera/camera_info")
 
 
 @dataclass(frozen=True)
@@ -48,6 +49,7 @@ class CameraConfig:
     pixel_sigma: float = 0.0
     brightness_sigma: float = 0.0
     blur_width: int = 1
+    delivery_delay_s: float = 0.0
 
     @property
     def active(self):
@@ -96,6 +98,8 @@ def _sensor_values(sensor, config, values):
                 raise ValueError(f"{path} must contain three values in x, y, z order")
             minimum = None if key in ("bias", "initial_bias") else 0
             value = tuple(_number(axis, path, minimum) for axis in value)
+        elif key == "delivery_delay_s":
+            value = _number(value, path, 0, 1)
         elif key == "range_bias":
             value = _number(value, path)
         else:
@@ -126,6 +130,8 @@ class NoiseConfig:
         remappings = [WHEEL_TOPICS]
         if self.camera.active:
             remappings.append(IMAGE_TOPICS)
+        if self.camera.delivery_delay_s:
+            remappings.append(CAMERA_INFO_TOPICS)
         return remappings
 
 

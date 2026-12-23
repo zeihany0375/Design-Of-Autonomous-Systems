@@ -166,7 +166,7 @@ class LidarNoise(_RandomEpoch):
 class CameraNoise(_RandomEpoch):
     def __init__(self, config, seed):
         self.config = config
-        self.active = config.active
+        self.active = bool(config.pixel_sigma or config.brightness_sigma or config.blur_width != 1)
         super().__init__(seed, (7, 8))
 
     def measure(self, stamp_ns, data, width, height, step, encoding, *, in_place=False):

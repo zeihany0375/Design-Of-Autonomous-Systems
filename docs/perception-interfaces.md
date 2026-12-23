@@ -1,3 +1,5 @@
+> Superseded on this branch. The JSON development topics were replaced by the messages in `src/amr_msgs`. See [architecture.md](architecture.md).
+
 # ROS 2 perception interfaces — proposal pending planning and control approval
 
 Frames use metres, radians, +x forward, +y left and +z up for the body, with positive yaw counterclockwise. Camera optical axes are right, down and forward. Use acquisition stamps and one ROS time base. Consume simulation time from `/clock` with `use_sim_time`. Clear state on backward time jumps. Match calibration and transforms to the acquisition time. Do not refresh stale source stamps.

@@ -24,14 +24,14 @@ install(
 )
 
 install(
-  PROGRAMS scripts/task1_lane_test.py scripts/task2_lane_test.py
-  DESTINATION lib/${PROJECT_NAME}
-)
-
-install(
   PROGRAMS scripts/run_course.py
   DESTINATION lib/${PROJECT_NAME}
   RENAME run_course
+)
+
+install(
+  PROGRAMS scripts/run_course.py scripts/score_course.py
+  DESTINATION lib/${PROJECT_NAME}
 )
 
 ament_package()

@@ -97,6 +97,8 @@
   <gazebo reference="LiDAR_Link">
     <sensor name="ld06" type="gpu_lidar">
       <topic>/mct443s/scan</topic>
+      <!-- Older ros_gz_bridge versions ignore frame_id in bridge.yaml, so name the frame here. -->
+      <gz_frame_id>LiDAR_Link</gz_frame_id>
       <update_rate>${lidar.update_rate_hz}</update_rate>
       <lidar>
         <scan>
@@ -119,6 +121,8 @@
   <gazebo reference="IMU_Link">
     <sensor name="bmi160" type="imu">
       <topic>/mct443s/imu/raw</topic>
+      <!-- Older ros_gz_bridge versions ignore frame_id in bridge.yaml, so name the frame here. -->
+      <gz_frame_id>IMU_Link</gz_frame_id>
       <update_rate>${imu.update_rate_hz}</update_rate>
       <imu>
         <enable_orientation>false</enable_orientation>

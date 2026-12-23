@@ -4,7 +4,7 @@ baseline: {}
 
 nominal:
   encoder:
-    counts_per_revolution: 600
+    counts_per_revolution: 224
   gyro:
     white_sigma: [0.01, 0.01, 0.01]
     initial_bias: [0.0, 0.0, 0.018]
@@ -19,7 +19,7 @@ nominal:
 # Elevated sensor noise within the existing stationary calibration envelope.
 stress:
   encoder:
-    counts_per_revolution: 600
+    counts_per_revolution: 224
   gyro:
     white_sigma: [0.012, 0.012, 0.012]
     initial_bias: [0.0, 0.0, 0.022]

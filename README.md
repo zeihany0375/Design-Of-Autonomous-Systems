@@ -24,7 +24,7 @@ To rebuild after source edits in a fresh terminal, use
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-colcon build --base-paths src --packages-select mct443s_description mct443s_navigation mct443s_simulation
+colcon build --base-paths src --packages-up-to mct443s_simulation
 source setup_integration.bash
 ```
 
@@ -34,12 +34,20 @@ source setup_integration.bash
 | --- | --- |
 | [src/mct443s_description](src/mct443s_description/) | Robot geometry, wheel and sensor frames, and model assets |
 | [src/mct443s_simulation](src/mct443s_simulation/) | Task worlds, sensor bridges, measurement models and live course launcher |
-| [src/mct443s_navigation](src/mct443s_navigation/) | Lane and obstacle detection, state estimation, task behavior and control |
+| [src/amr_perception](src/amr_perception/) | Lane detection, obstacle detection, how free each lane is |
+| [src/amr_localization](src/amr_localization/) | Wheel and gyro odometry, camera-corrected position on the track |
+| [src/amr_planning](src/amr_planning/) | When to start, change lane, stop and finish |
+| [src/amr_control](src/amr_control/) | Pure pursuit, LQR and motor voltage feedforward |
+| [src/amr_hardware](src/amr_hardware/) | Camera, ESP32 bridge, robot dimensions, calibration and bench checks |
+| [src/amr_bringup](src/amr_bringup/) | Launch files and settings for both tasks and both control setups |
+| [src/amr_msgs](src/amr_msgs/) | Messages between the nodes |
+| [src/amr_test_fixtures](src/amr_test_fixtures/) | Synthetic sensor data for the tests |
+| [hardware](hardware/) | ESP32 firmware, Pi setup, wiring notes and bench viewers |
 | [validation](validation/) | Experiment scripts, offline evaluation and tests |
 | [evidence](evidence/) | Measured trajectories, ROS graphs, diagnostics and results |
 | [docs](docs/) | TA notes, handover and historical project documentation |
 
-This directory contains the simulation portion of the team repository. Hardware and MATLAB work are outside this checkout. For current results and limitations use the [final report](FINAL_REPORT.md).
+See the [architecture](docs/architecture.md) for how the nodes fit together. The [final report](FINAL_REPORT.md), `evidence/` and `validation/` describe the earlier simulation version, which is on the `main` branch. Their scripts import the old `mct443s_navigation` package and do not run on this branch.
 
 ## Submission
 

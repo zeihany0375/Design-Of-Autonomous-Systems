@@ -1,5 +1,7 @@
 # Validation
 
+> Archive. These scripts and results belong to the earlier `mct443s_navigation` package on `main`. They are kept unchanged and do not run on this branch. Use `score_course.py` in `mct443s_simulation` to score the current nodes.
+
 Record simulation and hardware results for both tasks. Retain all timed trials and identify the best completion time for each task. The brief allows three runs per task and at most five minutes between runs.
 
 | Run ID | Simulation or hardware | Task | Completion time (s) | Completed? | Wheel-tape contacts | Collisions | Notes or evidence |

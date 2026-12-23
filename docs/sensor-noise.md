@@ -24,7 +24,7 @@ The profiles are defined in [sensor_noise.yaml](../src/mct443s_simulation/config
 
 | YAML key | Units | Baseline | Nominal | Stress |
 | --- | --- | --- | --- | --- |
-| `encoder.counts_per_revolution` | Effective counts per wheel revolution | 0 | 600 | 600 |
+| `encoder.counts_per_revolution` | Effective counts per wheel revolution | 0 | 224 | 224 |
 | `gyro.white_sigma` | rad/s per axis | 0 | 0.01 | 0.012 |
 | `gyro.initial_bias` | rad/s per axis | 0 | [0, 0, 0.018] | [0, 0, 0.022] |
 | `gyro.initial_bias_sigma` | rad/s per axis | 0 | 0 | 0 |
@@ -38,6 +38,7 @@ The profiles are defined in [sensor_noise.yaml](../src/mct443s_simulation/config
 | `camera.pixel_sigma` | 8-bit intensity levels per channel | 0 | 3 | 4 |
 | `camera.brightness_sigma` | 8-bit intensity levels per frame | 0 | 0 | 0 |
 | `camera.blur_width` | Pixels, positive odd integer | 1 | 1 | 1 |
+| `camera.delivery_delay_s` | s, 0 to 1 | 0 | 0 | 0 |
 
 **Wheel encoders.** For count `N`, the angular step is `q = 2π/N` radians. Each driven position becomes `q × round(position / q)`, with nearest-even rounding at ties. Positions remain signed and continuous across turns. For available velocity arrays, the driven velocities are the differences of successive published positions divided by the acquisition interval. The first sample and repeated or backward stamps use zero for the driven velocities. The same position always quantizes to the same count. The estimator uses position deltas, and joint-state consumers retain the existing names, signs and optional velocity field.
 
@@ -47,11 +48,11 @@ The profiles are defined in [sensor_noise.yaml](../src/mct443s_simulation/config
 
 **LiDAR.** Finite in-range hits receive an additive bias and Gaussian noise. The source's invalid values, positive-infinity no-returns and finite values within 1 µm of maximum range keep their original encoding. A perturbed hit outside the valid hit interval becomes `NaN`, including values that round to the maximum-range band in the float32 ROS message. An optional outlier replaces a hit with a uniformly sampled range. An optional dropout takes precedence and becomes `NaN`. The obstacle detector treats `NaN` as unknown and uses original positive-infinity returns as free-space observations in the Gazebo configuration. Angle metadata, intensity, and the snapshot timing convention are preserved.
 
-**Camera.** The adapter optionally applies a centered horizontal box blur with replicated edges, then adds a frame-wide Gaussian brightness offset and independent Gaussian noise per pixel and channel. Values are rounded and clipped to 0–255. `rgb8`, `bgr8` and `mono8` retain their channel order, frame, dimensions, stride and padding. An unsupported or malformed image passes through with a warning. Camera calibration is directly bridged with the same optical frame and acquisition stamp.
+**Camera.** The adapter optionally applies a centered horizontal box blur with replicated edges, then adds a frame-wide Gaussian brightness offset and independent Gaussian noise per pixel and channel. Values are rounded and clipped to 0–255. `rgb8`, `bgr8` and `mono8` retain their channel order, frame, dimensions, stride and padding. An unsupported or malformed image passes through with a warning. With `delivery_delay_s`, each picture and its calibration are published that much later and keep the time the picture was taken. Without it, the calibration is directly bridged with the same optical frame and acquisition stamp.
 
 ## Hardware basis and limitations
 
-- The project specifies GA25-370 motors and encoders, a 10.65:1 motor-to-wheel transmission ratio, and a 0.034 m simulation wheel radius with a 0.1885 m track. The 600 effective counts per wheel revolution is a provisional experiment setting pending encoder resolution and quadrature confirmation. WP4 uses a 0.0325 m radius, which requires team confirmation.
+- The project specifies GA25-370 motors and encoders, a 10.65:1 motor-to-wheel transmission ratio, and a 0.034 m simulation wheel radius with a 0.1885 m track. The 224 counts per wheel revolution are the value in `amr_hardware/config/robot_geometry.yaml`, still to be confirmed by turning the wheel once. WP4 uses a 0.0325 m radius, which requires team confirmation.
 - The IMU is the Bosch BMI160. The gyro and accelerometer profile values are provisional. The navigation synthetic fixtures and B5 use related sensitivity settings. [BMI160 datasheet](https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi160-ds000.pdf) · [B5 assumptions](../validation/b5/config/hardware_and_baseline.json)
 - The LDROBOT LD06 datasheet specifies a typical 10 mm ranging standard deviation above 0.30 m and through 12 m. The nominal model applies that constant to all valid hits, including the shorter range. The stress sigma and faults are provisional. An optional signed bias such as ±0.02 m or outlier probability such as 0.01 can be selected explicitly. [LD06 datasheet, Table 2](https://www.debix.io/Uploads/Temp/file/20220921/LDrobot_LD06_Datasheet.pdf#page=4)
 - The Raspberry Pi Camera Module V2 uses the Sony IMX219. The simulated 640 × 480 mode at 30 Hz and profile noise are experimental. Horizontal blur is a configurable approximation of image smear. [Raspberry Pi camera hardware specifications](https://www.raspberrypi.com/documentation/accessories/camera.html#hardware-specifications)

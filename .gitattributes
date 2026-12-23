@@ -1,0 +1,4 @@
+# Never convert line endings in binary documents
+*.pdf binary
+# Shell scripts run on the Pi: always LF line endings
+*.sh text eol=lf

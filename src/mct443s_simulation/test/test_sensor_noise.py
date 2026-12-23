@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from mct443s_simulation.camera_delay import CameraDelay
 from mct443s_simulation.noise_config import (
     AccelConfig, CameraConfig, EncoderConfig, GyroConfig, LidarConfig, NoiseConfig,
     load_profile, parse_seed,
@@ -41,7 +42,7 @@ def test_profile_and_partial_overrides(tmp_path):
     overrides.write_text("camera:\n  pixel_sigma: 0\ngyro:\n  white_sigma: [0.0, 0.001, 0.0]\n",
                          encoding="utf-8")
     nominal = load_profile(PROFILES, "nominal", overrides)
-    assert nominal.encoder.counts_per_revolution == 600
+    assert nominal.encoder.counts_per_revolution == 224
     assert nominal.gyro.initial_bias == (0, 0, .018)
     assert nominal.gyro.white_sigma == (0, .001, 0)
     assert nominal.bridge_remappings() == [("/joint_states", "/sim/joint_states/raw")]
@@ -287,3 +288,21 @@ def test_wheel_sampling():
         assert sampler.accept(1_103_000_000)
         assert not sampler.accept(1_104_000_000)
         assert sampler.accept(1_120_000_000)
+
+
+def test_camera_delay_holds_pairs_back():
+    config = NoiseConfig.from_layers({"camera": {"delivery_delay_s": .05}})
+    assert ("/camera/camera_info", "/sim/camera/camera_info") in config.bridge_remappings()
+    delay = CameraDelay(config.camera.delivery_delay_s)
+    delay.receive(1_000_000_000, "image", "picture")
+    assert delay.release(1_100_000_000) == []
+    delay.receive(1_000_000_000, "info", "calibration")
+    assert delay.release(1_049_999_999) == []
+    assert delay.release(1_050_000_000) == [("picture", "calibration")]
+    assert delay.release(1_060_000_000) == []
+
+
+@pytest.mark.parametrize("value", [-.1, 1.001])
+def test_invalid_camera_delay(value):
+    with pytest.raises(ValueError):
+        NoiseConfig.from_layers({"camera": {"delivery_delay_s": value}})

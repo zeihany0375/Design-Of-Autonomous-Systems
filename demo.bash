@@ -8,12 +8,12 @@ if [[ ${1:-} != task1 && ${1:-} != task2 ]]; then
 fi
 source /opt/ros/jazzy/setup.bash
 if [[ ! -x install/mct443s_simulation/lib/mct443s_simulation/run_course ||
-      ! -f install/mct443s_navigation/share/mct443s_navigation/package.xml ||
+      ! -f install/amr_bringup/share/amr_bringup/package.xml ||
       ! -f install/mct443s_description/share/mct443s_description/package.xml ]]; then
-    colcon build --base-paths src --packages-select mct443s_description mct443s_navigation mct443s_simulation
+    colcon build --base-paths src --packages-up-to mct443s_simulation
 fi
 source setup_integration.bash
-for package in mct443s_description mct443s_simulation mct443s_navigation; do
+for package in mct443s_description mct443s_simulation amr_bringup; do
     if [[ $(ros2 pkg prefix "$package") != "$PWD/install/$package" ]]; then
         echo "Wrong overlay for $package. Rebuild from this directory in a fresh Ubuntu terminal." >&2
         exit 1

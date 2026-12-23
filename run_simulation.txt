@@ -60,8 +60,8 @@ INSPECT in a second sourced terminal during a course
 Prefer the exported graphs for assessed runs. Opening viewers mid-run can overload M2.
     ros2 topic list -t
     ros2 topic info -v /joint_states
-    ros2 topic echo /perception/diagnostics --once
-    ros2 param get /perception/state_estimation ticks
+    ros2 topic echo /diagnostics --once
+    ros2 param get /state_estimation ticks
     ros2 run tf2_ros tf2_echo odom base_footprint
     ros2 run rqt_graph rqt_graph
     rviz2 -d "$(ros2 pkg prefix --share mct443s_simulation)/config/course.rviz" --ros-args -p use_sim_time:=true
@@ -136,7 +136,7 @@ To rebuild the optional plugin with the matching 8.15.0 development headers
 CHECKS after sourcing
     python3 validation/verify_submission.py
     python3 validation/model.py
-    python3 -m pytest -q src/mct443s_navigation/test src/mct443s_simulation/test validation/b4/test_motion_noise.py validation/integration
+    python3 -m pytest -q src/amr_*/test/test_*.py src/mct443s_simulation/test
 
 See FINAL_REPORT.md for results and docs/TA.md for equations and the ROS graph.
 

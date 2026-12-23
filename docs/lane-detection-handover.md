@@ -4,7 +4,7 @@ B2 is independently implemented and validated. Final system acceptance is pendin
 
 ## Approved production configuration and pipeline
 
-The node matches each raw image and CameraInfo by acquisition stamp and resolves the optical-to-base transform at that time. It converts supported mono8, BGR8 or RGB8 images to grayscale for processing. When raw calibration supplies supported nonzero distortion coefficients, the wrapper rectifies the image once. The core crops the useful floor region, applies fixed inverse thresholding, finds separate tape contours and samples one centerline per stripe. It projects these samples to the floor, fits boundary lines, rejects unsupported fits, and pairs neighboring boundaries by physical width, heading and common support. It reports supported lanes and optionally renders a debug image.
+The node matches each raw image and CameraInfo by acquisition stamp and resolves the optical-to-base transform at that time. It converts supported mono8, BGR8 or RGB8 images to grayscale for processing. When raw calibration supplies supported nonzero distortion coefficients, the measured tape points are corrected for it. The image itself is not rectified, because its black edges would join with the tape. The core crops the useful floor region, applies fixed inverse thresholding, finds separate tape contours and samples one centerline per stripe. It projects these samples to the floor, fits boundary lines, rejects unsupported fits, and pairs neighboring boundaries by physical width, heading and common support. It reports supported lanes and optionally renders a debug image.
 
 | Decisions | Approved approach |
 | --- | --- |
