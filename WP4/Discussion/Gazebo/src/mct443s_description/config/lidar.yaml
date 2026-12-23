@@ -1,0 +1,5 @@
+horizontal_fov_deg: 360.0
+samples: 450
+range_min_m: 0.02
+range_max_m: 12.0
+update_rate_hz: 10.0

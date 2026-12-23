@@ -1,0 +1,8 @@
+# MATLAB caches and large Gazebo recordings
+slprj/
+*.slxc
+*.asv
+*.autosave
+__pycache__/
+Results/Gazebo/recordings/
+Results/Gazebo/Old_robot_1.857kg_0.1885m/recordings/

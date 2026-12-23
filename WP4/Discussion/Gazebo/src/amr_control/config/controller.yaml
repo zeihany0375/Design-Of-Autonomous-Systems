@@ -1,0 +1,33 @@
+# controller.yaml - timing, safety and interface settings of the path_tracking_controller node (WP04).
+# Plain YAML read by amr_control/params.py. Every value: meaning [unit], source.
+# The robot model is in robot_params.yaml; the gains are in the generated lqr_gains.yaml.
+
+# ---------------------------------------------------------------- course
+task: 1                        # 1 = single lane, 2 = two lanes with lane changes [-], launch argument
+lane_centres_task1: [0.0]      # lane centre(s) in the track frame, Task 1 [m], course rules
+lane_centres_task2: [-0.2, 0.2]  # right and left lane centres, Task 2 [m], course rules (40 cm lanes)
+stop_x: 10.8                   # end of the default path; the robot brakes to 0 before it [m], WP04
+default_path: true             # build the straight start-lane path if WP03 sends none [-], WP04
+
+# ---------------------------------------------------------------- timing
+actuation_delay: 0.01          # command -> motor reaction delay T_act [s], amrSim default (measure!)
+path_ds: 0.005                 # path sample spacing [m], amrSim
+
+# ---------------------------------------------------------------- safety
+cam_timeout_dr: 0.3            # camera age above which only dead-reckoning is used [s], WP04 plan
+cam_timeout_stop: 0.6          # camera age above which a controlled stop at a_max/2 starts [s], WP04 plan
+sensor_timeout: 0.1            # encoder/IMU age above which the output is zeroed at once [s], WP04
+overrun_limit: 5               # consecutive steps longer than Ts that trigger a controlled stop [-], WP04
+auto_run: false                # true: start RUN without /task/state (bench tests only) [-], WP04
+
+# ---------------------------------------------------------------- sensors
+right_wheel_joint: Right_Wheel_Joint  # joint name of the right wheel in /joint_states [-], team URDF
+left_wheel_joint: Left_Wheel_Joint    # joint name of the left wheel in /joint_states [-], team URDF
+right_wheel_sign: 1.0          # +1 if a positive joint velocity drives the robot forward [-], interface agreement
+left_wheel_sign: 1.0           # +1 if a positive joint velocity drives the robot forward [-], team URDF axes
+encoder_wheel_radius: 0.0325   # wheel radius used to turn encoder rad/s into m/s [m], calibrate (sim: 0.034)
+battery_voltage_default: 10.6  # V_bat used for duty = V / V_bat until /battery/state arrives [V], estimate
+battery_timeout: 2.0           # /battery/state older than this falls back to the default [s], WP04
+
+# ---------------------------------------------------------------- outputs
+diagnostics_rate: 10.0         # /control/diagnostics publish rate [Hz], WP04 plan
