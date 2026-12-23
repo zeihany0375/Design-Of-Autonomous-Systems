@@ -8,12 +8,12 @@ P.g = 9.81;                         % gravity [m/s^2]
 %% ---------------- Robot --------------------------------------------------
 % Source key:  [URDF] taken from the robot URDF - verify on the physical robot
 %              [meas] measured
-P.b  = 0.1885;      % [URDF] track width: wheel centre to wheel centre [m]   (b = W)
+P.b  = 0.26;      % [URDF] track width: wheel centre to wheel centre [m]   (b = W)
                     %        (was 0.195 - verify on the robot)
 P.L  = 0.1253;      % [meas] wheelbase: rear axle -> front caster [m]
 P.r  = 0.0325;      % [URDF] drive wheel radius [m] (65 mm wheel)
 P.L1 = 0.044607;    % [URDF] signed COM offset d from the rear axle [m], positive forward
-P.m  = 1.457;       % [meas] total mass incl. wheels [kg] - verify; count the wheels only once
+P.m  = 1.8;       % [meas] total mass incl. wheels [kg] - verify; count the wheels only once
 P.h  = 0.039467;    % [URDF] COM height above the GROUND [m] (URDF origin offset included)
 P.I_A = 0.005405;   % [URDF] yaw moment of inertia about the COM [kg*m^2]
 P.J_A = 0.008304;   % [URDF] yaw moment of inertia about the axle midpoint [kg*m^2]

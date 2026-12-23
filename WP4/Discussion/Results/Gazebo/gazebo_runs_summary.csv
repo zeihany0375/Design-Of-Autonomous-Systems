@@ -1,0 +1,9 @@
+recording,task,camera_delay_ms,label,result,T_finish_s,ey_rms_mm,ey_peak_mm,epsi_peak_deg,tape_contacts,collisions,sat_time_s,I_peak_A,I_rms_A,speed_ratio_est_true
+Task1_cam50ms_run1,1,50,headless:=true,PASS,7.62,0.6349,1.651,0.4812,0,0,0.63,1.133,0.2708,0.9948
+Task1_cam50ms_run2,1,50,headless:=true,PASS,7.63,0.5683,1.308,0.2946,0,0,0.57,1.133,0.2706,0.9949
+Task1_cam50ms_run3,1,50,headless:=true,PASS,7.62,0.3755,1.043,0.3257,0,0,0.61,1.133,0.2708,0.9947
+Task2_cam150ms_run1,2,150,headless:=true cam_delay:=0.15,PASS,7.68,3.417,10.06,0.875,0,0,1.6,1.133,0.2717,0.9947
+Task2_cam150ms_run2,2,150,headless:=true cam_delay:=0.15,PASS,7.69,3.541,10.41,0.8834,0,0,1.53,1.133,0.2712,0.9947
+Task2_cam50ms_run1,2,50,headless:=true,PASS,7.69,3.172,9.429,0.5994,0,0,1.56,1.133,0.2712,0.9948
+Task2_cam50ms_run2,2,50,headless:=true,PASS,7.69,2.851,8.607,0.6538,0,0,1.53,1.133,0.2715,0.9947
+Task2_cam50ms_run3,2,50,headless:=true,PASS,7.69,3.141,8.899,0.7295,0,0,1.58,1.133,0.2716,0.9949
