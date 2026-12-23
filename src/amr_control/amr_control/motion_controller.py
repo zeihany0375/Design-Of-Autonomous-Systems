@@ -45,6 +45,8 @@ class MotionControllerNode(Node):
             raise ValueError('mode must be "speed_loop" or "hybrid"')
         self.controller = MotionController(steering, limits, motor)
         self.track = self.path = self.path_stamp = None
+        self.settings = f"{self.mode} {asdict(limits)} " + (str(asdict(steering)) if motor is None else str(
+            {k: self.get_parameter(k).value for k in ("allowed_e_y", "allowed_e_psi_deg", "allowed_turn_rate")}))
         self.twist = self.create_publisher(Twist, "/cmd_vel", 10)
         self.wheels = self.create_publisher(WheelCommand, "wheel_command", 10)
         self.create_subscription(TrackState, "track_state", self.read_track, 10)
@@ -76,6 +78,9 @@ class MotionControllerNode(Node):
         self.send(self.controller.step(now, self.track, self.path if fresh else None))
 
     def send(self, command):
+        if command.speed > 0 and self.settings:  # once per drive, so the recording shows what was used
+            self.get_logger().info(f"Driving with {self.settings}")
+            self.settings = ""
         twist = Twist()
         twist.linear.x, twist.angular.z = command.speed, command.turn_rate
         self.twist.publish(twist)

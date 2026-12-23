@@ -17,6 +17,23 @@ NODES = [("amr_perception", "lane_detection"), ("amr_localization", "state_estim
          ("amr_control", "motion_controller")]
 
 
+LIMITS = {"max_acceleration", "max_braking", "max_turn_rate", "max_wheel_speed", "max_lateral_acceleration",
+          "actuation_delay", "max_speed_lead", "lag_time", "top_speed_share"}
+TUNABLE = {"speed_loop": LIMITS | {"base_lookahead", "lookahead_time", "max_lookahead"},
+           "hybrid": LIMITS | {"allowed_e_y", "allowed_e_psi_deg", "allowed_turn_rate"}}
+
+
+def controller_settings(control, tune, full_power):
+    """"a=1,b=2" as parameters. A wrong name is an error, because ROS would silently ignore it."""
+    settings = {"max_speed_lead": 100.} if full_power else {}
+    for item in filter(None, tune.replace(" ", "").split(",")):
+        name, _, number = item.partition("=")
+        if name not in TUNABLE[control]:
+            raise ValueError(f"tune: {name} is not a setting of {control}. Use: {', '.join(sorted(TUNABLE[control]))}")
+        settings[name] = float(number)
+    return settings
+
+
 def nodes(context):
     def value(name):
         return LaunchConfiguration(name).perform(context)
@@ -40,8 +57,10 @@ def nodes(context):
         wanted.append(("amr_perception", "lane_occupancy"))
     if debug:
         wanted.append(("amr_perception", "obstacle_detection"))  # corridor markers for RViz
+    extra = {"amr_localization": {"publish_tf": True},
+             "amr_control": controller_settings(value("control"), value("tune"), value("full_power") == "true")}
     return [Node(package=package, executable=name, name=name, output="screen",
-                 parameters=[*map(str, files), settings | ({"publish_tf": True} if package == "amr_localization" else {})])
+                 parameters=[*map(str, files), settings | extra.get(package, {})])
             for package, name in wanted]
 
 
@@ -52,6 +71,10 @@ def generate_launch_description():
         DeclareLaunchArgument("robot_config", description="Robot parameter files, separated by commas"),
         DeclareLaunchArgument("speed", default_value="", description="Replaces the task speed in m/s"),
         DeclareLaunchArgument("distance", default_value="", description="Stop after this many metres (short tests)"),
+        DeclareLaunchArgument("tune", default_value="",
+                              description="Controller settings for this run, such as base_lookahead=0.2,lookahead_time=0.1"),
+        DeclareLaunchArgument("full_power", default_value="false", choices=["true", "false"],
+                              description="Do not keep any motor power back for steering"),
         DeclareLaunchArgument("use_sim_time", default_value="false", choices=["true", "false"]),
         DeclareLaunchArgument("debug", default_value="false", choices=["true", "false"],
                               description="Publish the camera overlay and LiDAR markers"),

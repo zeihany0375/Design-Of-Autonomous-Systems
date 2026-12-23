@@ -120,6 +120,16 @@ def test_finds_the_real_top_speed_and_keeps_some_for_steering():
     assert controller.top_speed == math.inf  # the next drive measures it again
 
 
+def test_slow_speeding_up_is_not_the_top_speed():
+    controller = MotionController(PurePursuit(), Limits(wheel_radius=.0325, track_width=.26, max_wheel_speed=70.,
+                                                        max_acceleration=2.))
+    path, measured = Path(0., 0., 0., 0., 1.5, 100.), 0.
+    for i in range(300):
+        command = controller.step(i*.02, Track(i*.02, True, 0., 0., 0., measured, 0.), path)
+        measured = min(command.speed, measured+.4*.02)  # these motors need longer than asked
+    assert command.speed == pytest.approx(1.5)
+
+
 @pytest.mark.parametrize("track", [None, Track(0., True, 0, 0, 0, 0, 0), Track(5., False, 0, 0, 0, 0, 0)])
 def test_missing_old_or_invalid_position_stops_at_once(track):
     controller = MotionController(PurePursuit(), LIMITS)

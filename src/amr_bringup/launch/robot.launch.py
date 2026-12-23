@@ -67,7 +67,8 @@ def robot(context):
              parameters=[str(camera), {"calibration_file": str(calibration)}],
              on_exit=Shutdown(reason="Camera exited")),
         include(BRINGUP/"launch/autonomy.launch.py", task=value("task"), control=value("control"),
-                speed=value("speed"), distance=value("distance"), debug=value("debug"), robot_config=",".join(map(str, files))),
+                speed=value("speed"), distance=value("distance"), tune=value("tune"),
+                full_power=value("full_power"), debug=value("debug"), robot_config=",".join(map(str, files))),
     ]
 
 
@@ -77,6 +78,8 @@ def generate_launch_description():
         DeclareLaunchArgument("control", default_value="speed_loop", choices=["speed_loop", "hybrid"]),
         DeclareLaunchArgument("speed", default_value=""),
         DeclareLaunchArgument("distance", default_value="", description="Stop after this many metres (short tests)"),
+        DeclareLaunchArgument("tune", default_value="", description="Controller settings, such as lookahead_time=0.1"),
+        DeclareLaunchArgument("full_power", default_value="false", choices=["true", "false"]),
         DeclareLaunchArgument("debug", default_value="false"),
         DeclareLaunchArgument("record", default_value="true", choices=["true", "false"]),
         DeclareLaunchArgument("geometry", default_value=str(default_file())),

@@ -20,7 +20,7 @@ class Limits:
     max_lateral_acceleration: float = 1.0
     actuation_delay: float = 0.03       # s from this command to the wheels
     # Motors at full voltage cannot steer. If the robot stays max_speed_lead behind its command for
-    # lag_time, it has found its real top speed and drives at top_speed_share of it from then on.
+    # lag_time and no longer speeds up, it has found its real top speed and drives at top_speed_share of it from then on.
     max_speed_lead: float = 0.10        # m/s
     lag_time: float = 0.25              # s
     top_speed_share: float = 0.92
@@ -70,7 +70,7 @@ class MotionController:
     def stop(self):
         self.last = Command()
         self.last_time = None
-        self.lag = 0.
+        self.lag = self.speed_before = 0.
         self.top_speed = math.inf
         return self.last
 
@@ -104,9 +104,16 @@ class MotionController:
     def keep_steering_reserve(self, speed, measured, dt):
         lim = self.limits
         behind = speed > measured+lim.max_speed_lead
-        self.lag = self.lag+dt if behind and measured > .3 else 0.
+        if not behind or measured < .3:
+            self.lag = 0.
+        elif self.lag == 0.:
+            self.lag, self.speed_before = dt, measured
+        else:
+            self.lag += dt
         if self.lag >= lim.lag_time:
-            self.top_speed, self.lag = min(self.top_speed, lim.top_speed_share*measured), 0.
+            if measured-self.speed_before < .1*lim.lag_time:  # slower than 0.1 m/s^2
+                self.top_speed = min(self.top_speed, lim.top_speed_share*measured)
+            self.lag = 0.
         return min(speed, measured+lim.max_speed_lead, self.top_speed)
 
     def speed(self, x, dt, path):
