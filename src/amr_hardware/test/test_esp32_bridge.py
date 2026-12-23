@@ -89,3 +89,7 @@ def test_wheels_refuse_bad_settings_and_commands():
 
 def test_sent_lines_can_be_parsed():
     assert parse_line(frame_line("CMD,1,2.0,3.0,0,0").decode()) == ("CMD", ["1", "2.0", "3.0", "0", "0"])
+
+
+def test_motor_voltage_is_reported_as_left_and_right():
+    assert Wheels("M2", 1, -1, 224).to_volts([-3000., 6000.]) == [6., 3.]

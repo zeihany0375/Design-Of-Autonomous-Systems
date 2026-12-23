@@ -19,6 +19,11 @@ class Limits:
     max_braking: float = 0.8            # m/s^2
     max_lateral_acceleration: float = 1.0
     actuation_delay: float = 0.03       # s from this command to the wheels
+    # Motors at full voltage cannot steer. If the robot stays max_speed_lead behind its command for
+    # lag_time, it has found its real top speed and drives at top_speed_share of it from then on.
+    max_speed_lead: float = 0.10        # m/s
+    lag_time: float = 0.25              # s
+    top_speed_share: float = 0.92
     max_state_age: float = 0.20         # s, older positions stop the robot
 
     def __post_init__(self):
@@ -65,6 +70,8 @@ class MotionController:
     def stop(self):
         self.last = Command()
         self.last_time = None
+        self.lag = 0.
+        self.top_speed = math.inf
         return self.last
 
     def step(self, now, track, path):
@@ -77,6 +84,7 @@ class MotionController:
             return self.stop()
         x, y, heading = look_ahead_in_time(track, now-track.stamp+lim.actuation_delay)
         speed = self.speed(x, dt, path)
+        speed = self.keep_steering_reserve(speed, max(track.speed, 0.), dt)
         turn = self.steering.turn_rate(x, y, heading, speed, path) if speed > 0 else 0.
         turn = min(max(turn, -lim.max_turn_rate), lim.max_turn_rate)
         # Steering has priority: slow down rather than turn less when a wheel is at its limit.
@@ -92,6 +100,14 @@ class MotionController:
             voltage = protect(feedforward(self.motor, speed, a, turn, alpha), np.array([right, left]), self.motor)[0]
         self.last = Command(speed, turn, left, right, float(voltage[1]), float(voltage[0]))
         return self.last
+
+    def keep_steering_reserve(self, speed, measured, dt):
+        lim = self.limits
+        behind = speed > measured+lim.max_speed_lead
+        self.lag = self.lag+dt if behind and measured > .3 else 0.
+        if self.lag >= lim.lag_time:
+            self.top_speed, self.lag = min(self.top_speed, lim.top_speed_share*measured), 0.
+        return min(speed, measured+lim.max_speed_lead, self.top_speed)
 
     def speed(self, x, dt, path):
         lim = self.limits

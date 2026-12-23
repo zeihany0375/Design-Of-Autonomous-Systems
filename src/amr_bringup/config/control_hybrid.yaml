@@ -9,5 +9,5 @@
     max_acceleration: 0.5
     max_braking: 0.8
     max_turn_rate: 2.0
-    max_wheel_speed: 25.0
+    max_wheel_speed: 70.0
     actuation_delay: 0.03

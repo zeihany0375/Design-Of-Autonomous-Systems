@@ -98,13 +98,26 @@ def test_follows_a_lane_change_and_stops_at_the_end(steering, speed):
 
 
 def test_steering_keeps_priority_over_speed():
-    limits = Limits(wheel_radius=.0325, track_width=.26, max_wheel_speed=10., max_acceleration=100.)
+    limits = Limits(wheel_radius=.0325, track_width=.26, max_wheel_speed=10., max_acceleration=100.,
+                    max_speed_lead=10.)
     controller = MotionController(PurePursuit(), limits)
     path = Path(0., 0., 0., .15, .5, 10.)
     controller.step(0., Track(0., True, 0., 0., 0., 0., 0.), path)
     command = controller.step(.02, Track(.02, True, 0., 0., 0., 0., 0.), path)
     assert max(abs(command.left), abs(command.right)) <= 10.+1e-9
     assert command.turn_rate == pytest.approx(PurePursuit().turn_rate(0., 0., 0., .5, path)) and command.speed < .5
+
+
+def test_finds_the_real_top_speed_and_keeps_some_for_steering():
+    limits = Limits(wheel_radius=.0325, track_width=.26, max_wheel_speed=70.)
+    controller = MotionController(PurePursuit(), limits)
+    path, measured = Path(0., 0., 0., 0., 2., 100.), 0.
+    for i in range(500):
+        command = controller.step(i*.02, Track(i*.02, True, 0., 0., 0., measured, 0.), path)
+        measured = min(command.speed, 1.2)  # these motors cannot go faster
+    assert command.speed == pytest.approx(.92*1.2)
+    controller.stop()
+    assert controller.top_speed == math.inf  # the next drive measures it again
 
 
 @pytest.mark.parametrize("track", [None, Track(0., True, 0, 0, 0, 0, 0), Track(5., False, 0, 0, 0, 0, 0)])

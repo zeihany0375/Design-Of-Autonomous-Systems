@@ -28,7 +28,7 @@ from amr_hardware.geometry import FRAMES, default_file, load_geometry, sensor_po
 BRINGUP = Path(get_package_share_directory("amr_bringup"))
 HARDWARE = Path(get_package_share_directory("amr_hardware"))
 RECORDED = ["/track_state", "/task_state", "/path_reference", "/lane_info", "/lane_occupancy", "/odom", "/imu/data",
-            "/joint_states", "/cmd_vel", "/wheel_command", "/scan", "/diagnostics", "/rosout", "/tf", "/tf_static"]
+            "/joint_states", "/cmd_vel", "/wheel_command", "/motor_voltage", "/scan", "/diagnostics", "/rosout", "/tf", "/tf_static"]
 
 
 def include(path, **arguments):

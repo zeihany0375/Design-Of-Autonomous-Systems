@@ -28,6 +28,7 @@ import rclpy
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import Imu, JointState
+from std_msgs.msg import Float32MultiArray
 
 G = 9.80665
 WRAP_US = 1 << 32
@@ -85,6 +86,9 @@ class Wheels:
 
     def to_wheels(self, motors):
         return [motors[m]*d/self.counts_per_rad for m, d in zip(self.motor, self.direction)]
+
+    def to_volts(self, millivolts):
+        return [millivolts[m]*d/1000 for m, d in zip(self.motor, self.direction)]
 
     def command(self, speeds, volts):
         """[m1_cps, m2_cps, m1_volt, m2_volt] for left and right wheel speeds and voltages."""
@@ -190,6 +194,7 @@ class Esp32Bridge(Node):
         if left:
             self.wheels = Wheels(left, *directions, counts)
             self.joints = self.create_publisher(JointState, "/joint_states", qos_profile_sensor_data)
+            self.voltage = self.create_publisher(Float32MultiArray, "/motor_voltage", qos_profile_sensor_data)
             self.create_subscription(WheelCommand, "/wheel_command", self.send_command, 1)
         else:
             self.get_logger().warning("drive.left_motor is not set in robot_geometry.yaml. IMU only, no wheels.")
@@ -285,6 +290,7 @@ class Esp32Bridge(Node):
         try:
             t_us, m1, m2 = (int(v) for v in fields[1:4])
             speeds = [float(v) for v in fields[4:6]]
+            millivolts = [float(v) for v in fields[6:8]]
             state = int(fields[8])
         except ValueError:
             self.counts["bad"] += 1
@@ -304,6 +310,7 @@ class Esp32Bridge(Node):
         msg = JointState(name=JOINTS, position=positions, velocity=self.wheels.to_wheels(speeds))
         set_stamp(msg.header, self.host_clock.to_ros(stamp))
         self.joints.publish(msg)
+        self.voltage.publish(Float32MultiArray(data=self.wheels.to_volts(millivolts)))  # left, right
         self.counts["wheels"] += 1
 
     def publish_imu(self, fields, host):
