@@ -109,6 +109,34 @@ def test_alignment_wait_fallback_and_latched_wheel_loss():
     assert estimator.status == "INITIALIZING" and estimator.continuous
 
 
+@pytest.mark.parametrize("gap,valid", [(1.5, True), (2.5, False)])
+def test_short_data_gap_is_bridged_without_losing_distance(gap, valid):
+    estimator = Estimator(settings=Settings(method="M2", bridge_gap=2.))
+    align = Alignment(estimator)
+    estimator.cal.valid = True
+    step = np.array([-.1, .1])  # 3.4 mm forward per 20 ms
+    outputs = []
+    for i in range(10):
+        align.wheel(1+.02*i, step*i, 1+.02*i)
+        outputs += align.drain(1.021+.02*i)
+    before = outputs[-1][0].pose[0]
+    assert not align.drain(1.5) and estimator.status == "INVALID"  # nothing is published during the gap
+    for i in range(2):
+        t = 1.18+gap+.02*i
+        align.wheel(t, step*(30+i), t)
+        outputs += align.drain(t+.021)
+    assert outputs[-1][0].valid == valid
+    if valid:
+        assert outputs[-1][0].pose[0]-before == pytest.approx(22*.1*.034)
+
+
+def test_impossible_wheel_jump_is_never_bridged():
+    estimator = Estimator(settings=Settings(method="M2", bridge_gap=2.))
+    assert estimator.step(1., [0., 0.]) is None
+    assert estimator.step(1.02, [50., 50.]) is None
+    assert not estimator.step(1.04, [50., 50.]).valid
+
+
 def test_history_interpolates_rigid_motion_and_rejects_gaps():
     geometry = Geometry()
     history = History()

@@ -32,9 +32,9 @@ class Geometry:
                 {self.left_sign,self.right_sign} - {-1,1} or self.ticks < 0 or self.motion_noise_per_m < 0):
             raise ValueError("invalid wheel geometry or measurement settings")
 
-    def increment(self, previous, current, dt):
+    def increment(self, previous, current, dt, max_interval=None):
         delta=np.asarray(current)-previous
-        if delta.shape != (2,) or not np.isfinite(delta).all() or not 0 < dt <= self.max_interval:
+        if delta.shape != (2,) or not np.isfinite(delta).all() or not 0 < dt <= (max_interval or self.max_interval):
             raise ValueError("missing or invalid wheel interval")
         if self.wrapped:
             if dt*self.max_wheel_rate >= np.pi:

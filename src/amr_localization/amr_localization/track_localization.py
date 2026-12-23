@@ -34,7 +34,7 @@ class TrackLocalization(Node):
         self.min_updates = self.param("min_camera_updates", 5)
         self.max_blind = self.param("max_blind_distance_m", 1.5)
         self.max_sigma_y = self.param("max_sigma_y_m", 0.10)
-        self.max_gap = self.param("max_odometry_gap_s", 0.25)
+        self.max_gap = self.param("max_odometry_gap_s", 2.5)  # longer than bridge_gap of state_estimation
         self.filter = TrackFilter(self.config)
         self.previous = None
         self.tf = TransformBroadcaster(self) if self.param("publish_tf", True) else None
@@ -42,6 +42,8 @@ class TrackLocalization(Node):
         self.create_subscription(Odometry, self.param("odom_topic", "/odom"), self.read_odometry, 20)
         self.create_subscription(LaneInfo, "lane_info", self.read_lanes, 10)
         self.create_service(Trigger, "~/reset", self.reset)
+        self.published = -1e9
+        self.create_timer(.2, self.watch_odometry)
 
     def param(self, name, default):
         return self.declare_parameter(name, default).value
@@ -68,6 +70,18 @@ class TrackLocalization(Node):
             self.filter.add_odometry(stamp, relative(old_pose, pose))
         self.previous = stamp, pose
         self.publish(msg, pose)
+
+    def watch_odometry(self):
+        """Without odometry, still say why there is no position."""
+        now = self.get_clock().now()
+        if 0 <= now.nanoseconds*1e-9-self.published <= .5:
+            return
+        f = self.filter
+        message = TrackState(valid=False, reason="no odometry. Robot still for 2 s? ESP32 connected? See the launch window",
+                             x_m=float(f.mean[0]), y_m=float(f.mean[1]), heading_rad=float(f.mean[2]),
+                             lane=f.belief.lane, lane_probability=f.belief.p.tolist())
+        message.header.stamp, message.header.frame_id = now.to_msg(), "map"
+        self.publisher.publish(message)
 
     def read_lanes(self, msg):
         if msg.valid:
@@ -97,6 +111,7 @@ class TrackLocalization(Node):
         message.header.stamp = odometry.header.stamp
         message.header.frame_id = "map"
         self.publisher.publish(message)
+        self.published = self.get_clock().now().nanoseconds*1e-9
         if self.tf:
             # REP 105: this node moves the odom frame, state_estimation moves the robot in it.
             yaw = f.mean[2]-pose[2]

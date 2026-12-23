@@ -23,13 +23,15 @@ class Settings:
     gyro_weight_variance: float = 1.
     disagreement_gate: float = 9.
     adapt_limit: float = .95
+    bridge_gap: float = 0.  # s. After a shorter data gap, continue from the total wheel angles
 
     def __post_init__(self):
         nums=[self.alpha,self.calibration_s,self.gyro_gap,self.q_rate,self.q_bias,self.q_speed,
               self.wheel_weight_variance,self.gyro_weight_variance,self.disagreement_gate,self.adapt_limit]
         if (self.method not in tuple(f"M{i}" for i in range(1,7)) or
                 self.bias_policy not in ("fixed","stationary") or not np.isfinite(nums).all() or
-                not 0<=self.alpha<=1 or not 0<self.adapt_limit<=1 or min(nums[1:5])<=0 or min(nums[5:])<=0):
+                not 0<=self.alpha<=1 or not 0<self.adapt_limit<=1 or min(nums[1:5])<=0 or min(nums[5:])<=0 or
+                not 0<=self.bridge_gap<=5):
             raise ValueError("invalid estimator settings")
 
 
@@ -70,6 +72,7 @@ class Estimator:
         self.cal=BiasCalibration(self.settings.calibration_s,self.settings.bias_policy)
         self.previous=None
         self.continuous=True
+        self.lost=False  # wheel motion is missing, not only late
         self.latest=None
         self.status="INITIALIZING"
         self.reason="awaiting wheel positions"
@@ -88,6 +91,7 @@ class Estimator:
     def step(self, stamp, wheel, aligned=None):
         if not np.isfinite(stamp) or np.shape(wheel)!=(2,) or not np.isfinite(wheel).all():
             self.invalidate_wheels("invalid encoder sample")
+            self.lost=True
             return None
         if self.previous is not None and stamp<=self.previous[0]:
             return None
@@ -97,10 +101,14 @@ class Estimator:
             return None
         dt=stamp-previous[0]
         try:
-            (ds, wheel_yaw),u=self.geometry.increment(previous[1],wheel,dt)
+            (ds, wheel_yaw),u=self.geometry.increment(
+                previous[1],wheel,dt,max(self.settings.bridge_gap,self.geometry.max_interval))
         except ValueError as error:
             self.invalidate_wheels(str(error))
+            self.lost=True
             return None
+        if not self.continuous and not self.lost and dt<=self.settings.bridge_gap:
+            self.continuous=True
         if aligned is None:
             aligned=self.imu.interval(previous[0],stamp,self.settings.gyro_gap)
         mode=self.settings.method
@@ -162,7 +170,7 @@ class Estimator:
             self.evidence["gyro_weight"]=alpha
         if not self.continuous:
             self.status="INVALID"
-            self.reason="local pose continuity lost; reset required"
+            self.reason="wheel data was missing for too long; restart the launch"
         pose,j=base_pose(self.pose,self.geometry.offset)
         twist,t=base_twist(speed,rate,self.geometry.offset)
         p=j@self.p[:3,:3]@j.T

@@ -1,3 +1,7 @@
+/**/state_estimation:
+  ros__parameters:
+    bridge_gap: 2.0             # s. A shorter gap in the wheel data is bridged with the total wheel angles
+
 # Uncertainties of the camera-corrected position. Used on the robot and in simulation.
 /**/track_localization:
   ros__parameters:

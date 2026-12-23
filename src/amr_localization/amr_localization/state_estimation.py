@@ -67,6 +67,7 @@ class StateEstimation(Node):
             self.query_output=self.create_publisher(String,"~/history_result",5)
             self.create_subscription(String,"~/history_query",self.query,5)
         self.last_valid=None
+        self.said=""
         self.stamps={}
         self.last_gyro=None
         self.sync_ms=None
@@ -152,6 +153,11 @@ class StateEstimation(Node):
         self.drain(self.now(),time.perf_counter_ns())
         if self.estimator.status!=last:
             self.report()
+        problem=self.estimator.reason if self.estimator.status=="INVALID" else ""
+        if problem!=self.said:
+            self.said=problem
+            if problem:
+                self.get_logger().warning(f"No position: {problem}",throttle_duration_sec=2.0)
 
     def drain(self,now,started):
         start_core=time.perf_counter_ns()
