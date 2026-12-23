@@ -17,6 +17,7 @@ from amr_perception.core.lane import GroundCamera, detect
 
 OPTICAL = np.array([[0, 0, 1], [-1, 0, 0], [0, -1, 0]], float)  # optical axes in the camera body
 MIN_POSITIONS = 3
+MIN_ROWS = 20  # shorter lines are specks or objects, not tape
 
 
 @dataclass(frozen=True)
@@ -46,7 +47,7 @@ def find_tapes(image, k, d, config, rpy_deg, height):
     detect(image, camera, replace(config, min_x=.05, max_x=config.max_x), evidence)
     tapes = []
     for _, pixels, _, line in evidence.get("candidates", ()):
-        if line is None:
+        if line is None or len(pixels) < MIN_ROWS:
             continue
         points = cv2.undistortPoints(np.array(pixels, float).reshape(-1, 1, 2), k, d).reshape(-1, 2)
         vx, vy, x, y = cv2.fitLine(points.astype(np.float32), cv2.DIST_HUBER, 0, .001, .001).ravel()
@@ -83,11 +84,14 @@ def solve(pictures, k, rpy_deg, height, lane_width):
     fit = least_squares(errors, start, x_scale="jac", loss="soft_l1")
     rms = float(np.sqrt(np.mean(errors(fit.x)**2)))
     try:
-        spread = np.sqrt(np.diag(np.linalg.inv(fit.jac.T @ fit.jac)))*max(rms, .5)
+        variance = np.diag(np.linalg.inv(fit.jac.T @ fit.jac))[:2]
     except np.linalg.LinAlgError as error:
         raise ValueError("The positions are too similar") from error
+    if not np.all(variance > 0):
+        raise ValueError("The positions are too similar")
+    spread = np.sqrt(variance)*max(rms, .5)
     # A robot that stands straight sees the lane at angle 0. What is left is camera yaw.
     headings = np.degrees(fit.x[4::2])
     roll = (roll0+fit.x[0]+180) % 360-180
     return CameraPose((float(roll), float(pitch0+fit.x[1]), float(yaw-np.median(headings))),
-                      float(height+fit.x[2]/100), rms, float(max(spread[:2])))
+                      float(height+fit.x[2]/100), rms, float(max(spread)))

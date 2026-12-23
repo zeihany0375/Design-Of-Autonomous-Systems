@@ -1,6 +1,7 @@
 """Calibrated straight tape boundaries and adjacent lane estimates."""
 
 from dataclasses import dataclass
+from itertools import combinations
 
 import cv2
 import numpy as np
@@ -224,22 +225,29 @@ def fit(points, config):
 
 
 def pair(boundaries, config):
+    """Lanes between parallel lines at the right distance. Specks between two tapes are ignored."""
     x = config.lookahead_m
     ordered = sorted(boundaries, key=lambda line: line.y(x), reverse=True)
     width = config.lane_width + (config.tape_width if config.width_convention == "inner_edges" else 0)
-    lanes = []
-    for left, right in zip(ordered, ordered[1:]):
+    found = []
+    for left, right in combinations(ordered, 2):
         low, high = max(left.low, right.low), min(left.high, right.high)
         if high - low < config.min_span / 2 or not low - config.max_extrapolation <= x <= high + config.max_extrapolation:
             continue
         slope = (left.slope + right.slope) / 2
         ly, ry = left.y(x), right.y(x)
         spacing = (ly - ry) / np.hypot(1, slope)
-        if (abs(spacing - width) <= config.width_tolerance and
-                abs(np.arctan(left.slope) - np.arctan(right.slope)) <= config.heading_tolerance):
-            lanes.append(LaneEstimate(float(ly), float(ry), float((ly + ry) / 2),
-                                      float(np.arctan(slope))))
-    return tuple(lanes)
+        angle = abs(np.arctan(left.slope) - np.arctan(right.slope))
+        if abs(spacing - width) <= config.width_tolerance and angle <= config.heading_tolerance:
+            doubt = (abs(spacing - width) / config.width_tolerance + angle / config.heading_tolerance +
+                     config.min_span / (high - low))
+            found.append((doubt, LaneEstimate(float(ly), float(ry), float((ly + ry) / 2),
+                                              float(np.arctan(slope)))))
+    lanes = []
+    for _, lane in sorted(found, key=lambda one: one[0]):  # best first, one lane per place
+        if all(abs(lane.center_y_m - other.center_y_m) > width / 2 for other in lanes):
+            lanes.append(lane)
+    return tuple(sorted(lanes, key=lambda lane: lane.center_y_m, reverse=True))
 
 
 def detect(image, camera, config=LaneConfig(), evidence=None):

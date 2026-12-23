@@ -87,6 +87,22 @@ def test_far_tape_in_a_blurred_picture_with_tile_gaps(centre):
     assert len(found) == 1 and abs(found[0].center_y_m-centre) < .045
 
 
+def test_dark_objects_next_to_the_tape_are_ignored():
+    camera, picture = ground_camera(), photo()
+    for x, y, size in ((1.6, .07, (3, 3)), (.75, -.33, (25, 6))):  # speck between the tapes, object beside them
+        u, v = camera.pixels(np.array([[x, y]]), 0.)[0]
+        cv2.ellipse(picture, (int(u), int(v)), size, 15, 0, 360, (45, 45, 45), -1)
+    found = lanes(picture, camera)
+    assert len(found) == 1 and abs(found[0].center_y_m) < .01
+    present = load_geometry(CONFIG/"robot_geometry.yaml", ["camera"])["camera"]["rpy_deg"]
+    left, right = find_tapes(picture, K, D, LANE, present, .056)
+    assert left[:, 0] @ right[:, 0] < 0  # one tape on each side of the picture
+    try:  # one position saved three times must never look reliable
+        assert solve([(left, right)]*3, K, present, .056, .4).uncertainty_deg > .4
+    except ValueError as error:
+        assert "similar" in str(error)
+
+
 def test_tile_gaps_alone_are_not_a_lane():
     assert not lanes(photo(tapes=(), tile_gaps=(.2, -.2), blur=1.2), ground_camera())
 
