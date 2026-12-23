@@ -52,6 +52,36 @@ int main() {
   for (float factor : {.8f, 1.f, 1.2f}) for (float tau : {.05f, .1f, .25f}) for (float friction : {.3f, 1.2f})
     for (float target : {110.f, 275.f, 440.f, 1100.f, -275.f}) speedLoop(factor, tau, friction, target);
 
+  {  // spikes on the encoder wire do not count, real edges in both directions do
+    Edges e;
+    uint32_t t = 0;
+    const bool a[4] = {1, 1, 0, 0}, b[4] = {1, 0, 0, 1};
+    e.edge(0, 1, t);
+    const int32_t start = e.count;
+    for (int k = 0; k < 400; ++k) {
+      if (k % 2 == 0) e.edge(a[k % 4], b[k % 4], t += 900);
+      for (int s = 0; s < 3; ++s) e.edge(a[k % 4], b[k % 4], t += 5);  // the spike is over when the pin is read
+    }
+    CHECK(e.count - start == 200);
+    CHECK(fabsf(e.speed(t) - 2e6f / (900 * 2 + 60)) < 40);
+    for (int k = 398; k >= 0; k -= 2) e.edge(a[(k + 2) % 4] ? 0 : 1, b[(k + 2) % 4], t += 900);
+    CHECK(e.count < start + 200);
+  }
+  {  // a magnet that is off centre must not look like a changing speed
+    Edges e;
+    float low = 1e9, high = 0;
+    double turns = 0;
+    uint32_t t = 0;
+    int edges = 0;
+    for (; t < 400000u; t += 20) {
+      turns += 1100. / 22 * 20e-6;  // about 1 m/s
+      const double seen = turns + .015 * sin(2 * M_PI * turns);
+      while (edges < (int)floor(seen * 22)) e.add(1, t), ++edges;
+      if (t > 100000u && t % 10000u == 0) low = fminf(low, e.speed(t)), high = fmaxf(high, e.speed(t));
+    }
+    if (high - low > 40) printf("speed seems to swing by %.0f of 1100\n", high - low);
+    CHECK(high - low <= 40);
+  }
   {  // commands stop: brake within the timeout, then release
     Drive d;
     const float moving[2] = {200, 200};

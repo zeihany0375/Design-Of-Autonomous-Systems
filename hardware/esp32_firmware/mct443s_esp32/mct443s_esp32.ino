@@ -27,7 +27,7 @@
 #include "protocol.h"
 #include "wheel.h"
 
-static const char *FW_VERSION = "0.2.0";
+static const char *FW_VERSION = "0.2.1";
 static const uint32_t SERIAL_BAUD = 460800;
 static const uint32_t I2C_HZ = 400000;
 
@@ -180,10 +180,10 @@ static Drive drive;
 static LineReader reader;
 
 static void IRAM_ATTR onEdge(int i) {
-  const bool same = digitalRead(PIN_ENC_A[i]) == digitalRead(PIN_ENC_B[i]);
+  const bool a = digitalRead(PIN_ENC_A[i]), b = digitalRead(PIN_ENC_B[i]);
   const uint32_t now = micros();
   portENTER_CRITICAL_ISR(&edgeLock);
-  edges[i].add(same ? 1 : -1, now);
+  edges[i].edge(a, b, now);
   portEXIT_CRITICAL_ISR(&edgeLock);
 }
 static void IRAM_ATTR onEdge1() { onEdge(0); }

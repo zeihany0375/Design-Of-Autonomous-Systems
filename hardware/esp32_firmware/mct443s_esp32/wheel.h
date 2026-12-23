@@ -10,11 +10,21 @@ static inline float limit(float v, float most) { return v > most ? most : (v < -
 // Remembers when the last encoder edges came. At 0.25 m/s there are only 2 or 3 counts per loop,
 // so timing the edges is much more accurate than counting them.
 struct Edges {
-  static const int N = 16;
+  static const int N = 32;
+  static const uint32_t TURN = 22;  // edges per turn of the motor shaft
   int32_t count = 0;
   uint32_t time[N] = {};
   int32_t at[N] = {};
   uint32_t total = 0;  // edges seen
+  int8_t level = -1;   // channel A after the last edge
+
+  // a and b are the pin levels read after the interrupt. If A is as before, it was an electrical spike:
+  // the motors make them, and each one used to count as movement.
+  void edge(bool a, bool b, uint32_t now_us) {
+    if (a == level) return;
+    level = a;
+    add(a == b ? 1 : -1, now_us);
+  }
 
   void add(int direction, uint32_t now_us) {
     count += direction;
@@ -24,7 +34,8 @@ struct Edges {
   }
 
   // Counts per second. Uses an even number of edges, because the high and low parts of the
-  // encoder signal are not equally long.
+  // encoder signal are not equally long. Averages up to one motor turn, because the encoder magnet is
+  // not perfectly centred and the speed would seem to swing with every turn.
   float speed(uint32_t now_us) const {
     if (total < 3) return 0;
     const uint32_t last = total - 1;
@@ -35,7 +46,7 @@ struct Edges {
       i -= 2;
       const uint32_t span = time[last % N] - time[i % N];
       if (span > 0) result = (at[last % N] - at[i % N]) * 1e6f / span;
-      if (span >= 8000u) break;
+      if (last - i >= TURN || span >= 20000u) break;
     }
     const uint32_t quiet = now_us - time[last % N];
     if ((int32_t)quiet <= 0) return result;

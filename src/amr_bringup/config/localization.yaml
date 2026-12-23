@@ -1,5 +1,6 @@
 /**/state_estimation:
   ros__parameters:
+    max_wheel_rate: 80.0        # rad/s. A faster reading is an encoder fault. The motors reach about 50
     bridge_gap: 2.0             # s. A shorter gap in the wheel data is bridged with the total wheel angles
 
 # Uncertainties of the camera-corrected position. Used on the robot and in simulation.
