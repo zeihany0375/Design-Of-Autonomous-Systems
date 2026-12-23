@@ -62,6 +62,34 @@ def frame_line(body):
     return f"${body}*{checksum:02X}\n".encode("ascii")
 
 
+class Watchdog:
+    """After the Pi was switched on, the ESP32 sometimes sends only unreadable data until it is reset.
+
+    Never acts once a good line came, so it cannot reset the ESP32 during a drive.
+    """
+
+    WAIT, TRIES = 3., 3  # s without a good line, resets before giving up
+
+    def __init__(self, now):
+        self.since, self.resets, self.alive = now, 0, False
+
+    def reset_due(self, now, good):
+        self.alive = self.alive or good
+        if self.alive or self.resets >= self.TRIES or now-self.since < self.WAIT:
+            return False
+        self.since, self.resets = now, self.resets+1
+        return True
+
+
+def reset_esp32(port):
+    """The same signals the upload tool uses: RTS pulls the EN pin low, DTR would choose upload mode."""
+    port.dtr = False
+    port.rts = True
+    time.sleep(.1)
+    port.rts = False
+    port.reset_input_buffer()
+
+
 class Wheels:
     """Translate between left/right wheels in radians and motors M1/M2 in encoder counts."""
 
@@ -247,10 +275,16 @@ class Esp32Bridge(Node):
                     self.restart()
                     port.reset_input_buffer()
                     self.port = port
+                    watchdog = Watchdog(time.monotonic())
                     while not self.stop.is_set():
                         raw = port.readline()
-                        if raw:
-                            self.handle_line(raw.decode("ascii", errors="replace"), self.host_clock.raw_now())
+                        good = bool(raw) and self.handle_line(raw.decode("ascii", errors="replace"),
+                                                              self.host_clock.raw_now())
+                        if watchdog.reset_due(time.monotonic(), good):
+                            self.get_logger().warning("No readable data from the ESP32. Resetting it "
+                                                      f"({watchdog.resets} of {watchdog.TRIES}).")
+                            reset_esp32(port)
+                            self.restart()
             except (OSError, serial.SerialException) as error:
                 self.port = None
                 if not self.stop.is_set():
@@ -293,7 +327,7 @@ class Esp32Bridge(Node):
         parsed = parse_line(raw)
         if parsed is None:
             self.counts["bad"] += 1
-            return
+            return False
         kind, fields = parsed
         if kind == "IMU" and len(fields) == 8:
             self.publish_imu(fields, host)
@@ -313,6 +347,7 @@ class Esp32Bridge(Node):
             self.get_logger().warning("ESP32 error: " + ",".join(fields))
         else:
             self.counts["bad"] += 1
+        return True
 
     def publish_wheels(self, fields, host):
         try:

@@ -4,7 +4,8 @@ import math
 
 import pytest
 
-from amr_hardware.esp32_bridge import ClockMap, HostClock, WRAP_US, Wheels, frame_line, parse_info, parse_line
+from amr_hardware.esp32_bridge import (ClockMap, HostClock, WRAP_US, Watchdog, Wheels, frame_line, parse_info,
+                                       parse_line, reset_esp32)
 
 
 def frame(body):
@@ -107,6 +108,29 @@ def test_a_broken_encoder_is_not_hidden():
         wheels.positions((counts, 0), .02)
         jumps.append(wheels.total[0]-before)
     assert jumps == [0]*5+[200]*3  # the state estimation then stops the robot
+
+
+def test_an_esp32_that_sends_only_unreadable_data_is_reset():
+    dog = Watchdog(0.)
+    assert [t for t in range(20) if dog.reset_due(float(t), False)] == [3, 6, 9]  # then it gives up
+    dog = Watchdog(0.)
+    dog.reset_due(1., True)
+    assert not any(dog.reset_due(float(t), False) for t in range(2, 60))  # never during a drive
+
+
+def test_reset_does_not_choose_upload_mode():
+    class Port:
+        def __init__(self):
+            object.__setattr__(self, "seen", [])
+
+        def __setattr__(self, name, value):
+            self.seen.append((name, value))
+
+        def reset_input_buffer(self):
+            pass
+    port = Port()
+    reset_esp32(port)
+    assert port.seen == [("dtr", False), ("rts", True), ("rts", False)]
 
 
 def test_wheels_refuse_bad_settings_and_commands():

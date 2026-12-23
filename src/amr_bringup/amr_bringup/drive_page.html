@@ -55,8 +55,8 @@ th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line)
   <div id="answer" role="status"></div>
   <details><summary>Tuning</summary>
     <div id="tune"></div>
-    <div class="row"><button id="reset">Back to normal values</button><button id="power" aria-pressed="false">Full motor power</button></div>
-    <p class="hint">Changed values have a yellow border and are used from the next Prepare. Full motor power keeps nothing back for steering.</p>
+    <div class="row"><button id="reset">Back to normal values</button><button id="power" aria-pressed="false">No steering reserve</button></div>
+    <p class="hint">Changed values have a yellow border and are used from the next Prepare. The motors always get as much of the battery as they need. No steering reserve only removes the protection that slows the robot when a motor is already at full power, so it can leave the lane.</p>
   </details>
 </section>
 <section>
@@ -79,7 +79,7 @@ const tunable={
  hybrid:[['allowed_e_y','Allowed sideways error, m','Smaller steers harder'],['allowed_e_psi_deg','Allowed angle error, deg','Smaller straightens faster'],['allowed_turn_rate','Allowed turning, rad/s','Larger steers harder']],
  speed_loop:[['base_lookahead','Look-ahead, m','Shorter steers harder'],['lookahead_time','Extra look-ahead, s','Longer is smoother at speed'],['max_lookahead','Longest look-ahead, m','']]};
 const common=[['max_acceleration','Speeding up, m/s²','Larger starts faster, may slip'],['max_braking','Braking, m/s²','Larger stops shorter'],['max_turn_rate','Fastest turn, rad/s',''],['top_speed_share','Share of top speed used','Lower keeps more for steering']];
-let now={task:'task1',control:'hybrid',speed:1,distance:'',tune:{hybrid:{},speed_loop:{}},full_power:false}, normal={}, last={}, shownRows='';
+let lost=false, now={task:'task1',control:'hybrid',speed:1,distance:'',tune:{hybrid:{},speed_loop:{}},full_power:false}, normal={}, last={}, shownRows='';
 try{now={...now,...JSON.parse(localStorage.robot||'{}')}}catch(e){}
 const keep=()=>localStorage.robot=JSON.stringify(now);
 const press=(box,value)=>{for(const b of box.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.v)===String(value))};
@@ -126,7 +126,7 @@ function rows(list){
     cell(has(r.speed_mps)?`${r.speed_mps} m/s`:'');cell(has(r.distance_m)?`${r.distance_m} m`:'');cell(has(r.seconds)?`${r.seconds} s`:'');
     cell(has(r.off_centre_cm)?`${r.off_centre_cm} cm`:'',r.off_centre_cm>4?'bad':'');cell(has(r.lane_percent)?`${r.lane_percent}%`:'',r.lane_percent<80?'bad':'');
     cell(r.volts?`${r.volts[0]} / ${r.volts[1]} V`:'');
-    cell((r.finished?'Finished':t.result?`Stopped: ${r.why}`:t.problem||'Did not drive')+(tuned?`. ${tuned}`:'')+(s.full_power?'. Full power':''),r.finished?'free':'free bad');
+    cell((r.finished?'Finished':t.result?`Stopped: ${r.why}`:t.problem||'Did not drive')+(tuned?`. ${tuned}`:'')+(s.full_power?'. No steering reserve':''),r.finished?'free':'free bad');
     const td=document.createElement('td'), i=document.createElement('input'); td.className='free'; i.type='text'; i.className='note'; i.value=t.note||''; i.setAttribute('aria-label',`Note for drive ${t.number}`);
     i.onchange=()=>send('/note',{number:t.number,note:i.value}); td.append(i); tr.append(td); return tr}));
 }
@@ -143,8 +143,9 @@ function update(s){
   $('log').textContent=s.log.join('\n')||'None'; rows(s.trials);
 }
 async function tick(){
-  try{const c=new AbortController(), t=setTimeout(()=>c.abort(),3000); update(await (await fetch('/state',{signal:c.signal})).json()); clearTimeout(t)}
-  catch(e){$('message').textContent='No connection to the robot'; $('start').disabled=$('prepare').disabled=true}
+  try{if(lost){normal=await (await fetch('/defaults')).json();drawTune();lost=false}
+    const c=new AbortController(), t=setTimeout(()=>c.abort(),3000); update(await (await fetch('/state',{signal:c.signal})).json()); clearTimeout(t)}
+  catch(e){lost=true;$('message').textContent='No connection to the robot'; $('start').disabled=$('prepare').disabled=true}
   setTimeout(tick,300)}
 function camera(){
   const p=$('picture'), off=()=>{p.style.display='none';$('none').style.display='';};
