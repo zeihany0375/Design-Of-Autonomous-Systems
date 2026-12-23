@@ -3,6 +3,7 @@
 from http.server import ThreadingHTTPServer
 import json
 from pathlib import Path
+import signal
 import sys
 import threading
 import time
@@ -80,7 +81,9 @@ def test_a_drive_closes_itself_and_is_listed(page):
     assert Trials(page.folder/"trials.json").rows[0]["note"] == "touched left"
 
 
-def test_stop_is_quick(page):
+@pytest.mark.parametrize("how", [signal.SIG_DFL, signal.SIG_IGN], ids=["terminal", "background"])
+def test_stop_is_quick(page, how):
+    before = signal.signal(signal.SIGINT, how)  # the page may have been started in the background
     page.post("/launch", dict(speed=.5, distance=10))
     page.until(lambda s: s["ready"])
     page.post("/start")
@@ -88,6 +91,7 @@ def test_stop_is_quick(page):
     begin = time.monotonic()
     page.post("/stop")
     page.robot.process.wait(3)
+    signal.signal(signal.SIGINT, before)
     assert time.monotonic()-begin < 1.5
     page.until(lambda s: s["phase"] == "off")
 

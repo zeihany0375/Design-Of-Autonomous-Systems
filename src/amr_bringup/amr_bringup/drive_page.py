@@ -26,6 +26,8 @@ from amr_bringup.drive_report import report
 
 PORT = 8090
 HOME = Path("~/.ros/mct443s").expanduser()
+# A program started in the background ignores the interrupt signal, and so would everything it starts.
+HEAR_INTERRUPT = ["env", "--default-signal=INT"]
 LAUNCH = ["ros2", "launch", "amr_bringup", "robot.launch.py"]
 CONTROLLERS = ("speed_loop", "hybrid")
 WAITING, FOLLOW, CHANGE, HOLD, FINISHED = range(5)
@@ -126,7 +128,7 @@ class Robot:
             self.forget()
             self.log.clear()
             self.settings, self.arguments, self.began, self.drove = wanted, arguments, time.time(), False
-            self.process = subprocess.Popen([*self.command, *arguments], stdin=subprocess.DEVNULL, text=True,
+            self.process = subprocess.Popen([*HEAR_INTERRUPT, *self.command, *arguments], stdin=subprocess.DEVNULL, text=True,
                                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, errors="replace",
                                             start_new_session=True)
             self.phase, self.message = "starting", "Starting. Do not touch the robot."
@@ -171,7 +173,7 @@ class Robot:
     @staticmethod
     def insist(process):
         """robot.launch.py ends its nodes by itself. If it hangs, end everything it started."""
-        for wait, name in ((12, signal.SIGTERM), (5, signal.SIGKILL)):
+        for wait, name in ((8, signal.SIGTERM), (4, signal.SIGKILL)):
             try:
                 process.wait(wait)
                 return
@@ -288,7 +290,9 @@ class Link:
         return "Driving."
 
     def stop(self):
-        """Closing the launch makes the ESP32 brake at once. /stop alone would slow down gently."""
+        """Two ways at once: closing the launch makes the ESP32 brake hard, and /stop slows down if that fails."""
+        if self.stop_service.service_is_ready():
+            self.stop_service.call_async(self.Trigger.Request())
         self.robot.close("Stopped by you.")
         return "Stopped by you."
 
@@ -310,8 +314,7 @@ def draw(image, info):
     rpy = geometry["camera"]["rpy_deg"]
     camera = GroundCamera(np.reshape(info.k, (3, 3)), rotation(rpy), [x, y, z+geometry["robot"]["wheel_radius_m"]],
                           np.array(info.d))
-    evidence = {}
-    picture = overlay(frame, detect(frame, camera, config, evidence), evidence, camera, config, text=False)
+    picture = overlay(frame, detect(frame, camera, config), {}, camera, config, text=False)
     if abs((rpy[0]+180) % 360-180) > 90:
         picture = cv2.rotate(picture, cv2.ROTATE_180)
     return cv2.imencode(".jpg", picture, [cv2.IMWRITE_JPEG_QUALITY, 70])[1].tobytes()
@@ -399,6 +402,7 @@ def main():
                 if robot.phase == "off":
                     break
                 time.sleep(.1)
+        os._exit(0)  # the ROS thread would complain when Python ends normally
 
 
 if __name__ == "__main__":
