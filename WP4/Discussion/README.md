@@ -21,6 +21,10 @@ Needs Simulink, Simscape and Simscape Multibody.
 and replacing its certificate. In AVG open Menu > Settings > General > Exceptions > Add exception > Website / Domain,
 add `127.0.0.1`, then restart MATLAB.
 
+**Sensor errors, Kalman filter and lane check** are off by default. Switch them on at the top of
+`MATLAB/1_Robot_Model_and_Controller/lib/localizationSettings.m`, or for one session with `sl_opt.ekf = true` (also
+`sensor_errors`, `camera_loss`, `lane_check`) after opening the model. The file marks which values are assumed.
+
 ## Tests (MATLAB)
 
 Open a file in `MATLAB/2_Tests/` and press Run.
@@ -30,6 +34,7 @@ Open a file in `MATLAB/2_Tests/` and press Run.
 | `GearSweep.m` | which total gear ratio is fastest |
 | `ControllerTest.m` | feed-forward + scheduled LQR, **no** delays and **no** latency compensator, own motor values |
 | `CompareControllers.m` | LQR only, FF + fixed LQR, FF + scheduled LQR, full C1; then camera delay with and without the compensator |
+| `CompareFilter.m` | C1 with sensor errors, without and with the Kalman filter; check that the other lane is free |
 | `RunAllTests.m` | runs everything and saves the numbers in `Results/MATLAB` |
 
 ## Gazebo
