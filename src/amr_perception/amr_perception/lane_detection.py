@@ -53,9 +53,10 @@ class LaneDetection(Node):
                      QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT))
                       if self.declare_parameter("publish_debug", False).value else None)
         self.output = self.create_publisher(LaneInfo, "lane_info", 5)
+        # Keep only the newest picture. If one takes long, a queue would make all the following ones late.
         image = message_filters.Subscriber(
             self, Image, self.declare_parameter("image_topic", "/camera/image_raw").value,
-            qos_profile=qos_profile_sensor_data)
+            qos_profile=QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT))
         info = message_filters.Subscriber(
             self, CameraInfo, self.declare_parameter("info_topic", "/camera/camera_info").value,
             qos_profile=qos_profile_sensor_data)
