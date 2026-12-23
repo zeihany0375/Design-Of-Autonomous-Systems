@@ -2,7 +2,8 @@
 
 Start `ros2 launch amr_hardware vision_bench.launch.py`, then run this and open http://<pi>:8085.
 The page saves the view from several robot positions and calculates the camera tilt, sideways lean,
-yaw and height from them. It changes no file. Exits by itself after 20 minutes.
+yaw and height from them. It does not change the robot settings. Saved positions stay in
+~/.ros/mct443s/camera_positions.json until "Start again". Exits 20 minutes after the page is closed.
 """
 import json
 import os
@@ -10,6 +11,7 @@ import signal
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 import cv2
 from cv_bridge import CvBridge
@@ -37,7 +39,14 @@ UPSIDE_DOWN = abs((RPY[0] + 180) % 360 - 180) > 90
 
 changed = threading.Condition()
 state = dict(frame=None, k=None, jpeg=None, seq=0, tapes=None, text='Waiting for the camera', ok=False)
-saved = []
+STORE = Path.home() / '.ros/mct443s/camera_positions.json'
+saved = [np.array(p) for p in json.loads(STORE.read_text())] if STORE.is_file() else []
+used = [time.monotonic()]
+
+
+def store():
+    STORE.parent.mkdir(parents=True, exist_ok=True)
+    STORE.write_text(json.dumps([np.array(p).tolist() for p in saved]))
 
 
 def on_image(image, info):
@@ -80,6 +89,7 @@ def save():
         if state['tapes'] is None:
             return 'Not saved: two clear tapes must be visible.'
         saved.append(state['tapes'])
+        store()
         return f'Position {len(saved)} saved.'
 
 
@@ -102,6 +112,7 @@ def calculate():
 def clear():
     with changed:
         saved.clear()
+        store()
     return 'Saved positions removed.'
 
 
@@ -109,11 +120,11 @@ PAGE = b'''<html><body style="margin:0;background:#111;color:#ddd;font-family:sa
 <div id=t style="padding:10px;font-size:19px"></div><img src="/stream" style="max-width:100%">
 <div style="padding:10px"><button onclick="go('save')">Save this position</button>
 <button onclick="go('calculate')">Calculate camera pose</button> <button onclick="go('clear')">Start again</button>
-<p id=m style="font-size:18px"></p></div>
+<span id=n></span><p id=m style="font-size:18px"></p></div>
 <script>
 async function go(a){m.textContent=await (await fetch('/'+a,{method:'POST'})).text()}
-async function tick(){try{const s=await (await fetch('/state')).json();t.textContent=s.text;
-t.style.color=s.ok?'#7f7':'#f77'}catch(e){t.textContent='No connection to the Pi'}setTimeout(tick,300)}tick()
+async function tick(){try{const s=await (await fetch('/state')).json();t.textContent=s.text;n.textContent=s.saved+' saved';
+t.style.color=s.ok?'#7f7':'#f77'}catch(e){t.textContent='No connection. Is detect_view.py still running on the Pi?'}setTimeout(tick,300)}tick()
 </script></body></html>'''
 
 
@@ -140,7 +151,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == '/state':
             with changed:
-                body = json.dumps(dict(text=state['text'], ok=bool(state['ok'])))
+                used[0] = time.monotonic()
+                body = json.dumps(dict(text=state['text'], ok=bool(state['ok']), saved=len(saved)))
             self.send(body.encode(), 'application/json')
         elif self.path == '/stream':
             self.send_response(200)
@@ -173,8 +185,16 @@ threading.Thread(target=rclpy.spin, args=(node,), daemon=True).start()
 threading.Thread(target=look, daemon=True).start()
 for name in (signal.SIGTERM, signal.SIGINT):
     signal.signal(name, lambda *a: os._exit(0))  # rclpy would swallow it
-timer = threading.Timer(SECONDS, lambda: os._exit(0))
-timer.daemon = True
-timer.start()
-print(f'Open http://<address of the Pi>:{PORT} in a browser. Ctrl+C to stop.', flush=True)
+
+
+def stop_when_unused():
+    while time.monotonic() - used[0] < SECONDS:
+        time.sleep(5)
+    print('Stopped: the page was not open for 20 minutes. Saved positions are kept.', flush=True)
+    os._exit(0)
+
+
+threading.Thread(target=stop_when_unused, daemon=True).start()
+print(f'Open http://<address of the Pi>:{PORT} in a browser. Ctrl+C to stop. '
+      f'{len(saved)} positions saved earlier.', flush=True)
 ThreadingHTTPServer(('0.0.0.0', PORT), Handler).serve_forever()
