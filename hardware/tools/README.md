@@ -10,6 +10,7 @@ They are not part of the robot software. Each stops by itself after 10 minutes (
 | `imu_view.py` | 8082 | `imu_bench.launch.py` running | Heading dial and yaw rate in the robot frame; keep the robot still for the first 3 s (gyro bias) |
 | `calib_view.py <folder>` | 8083 | `vision_camera` running with `-p collect_calibration:=true` | Chessboard capture for `calibrate_vision fit`: live view with the detected board, outlines of saved poses, a Save button that stores the raw frame only when the full board is detected. Preview runs at ~5 Hz on purpose (the fanless Pi overheats at 30 Hz); saved frames are full quality |
 | `lane_view.py <calibration.yaml> [--h m] [--tilt deg] [--yaw deg]` | 8084 | `vision_camera` running with the calibration | Live view with a projected floor grid (0.1 m steps) and the edges of a 0.40 m lane for the given camera height/tilt/yaw (changeable in the page). `/snapshot.png` gives the raw frame |
+| `detect_view.py` | 8085 | `vision_bench.launch.py` running | What the robot's lane detection sees, with its result in numbers. Save the view from 3 or more robot positions to calculate the camera tilt, sideways lean, yaw and height for `robot_geometry.yaml` |
 | `tape_pose.py [--lane m]` | - | `lane_view.py` running, robot in a straight taped lane | Measures camera height, pitch, yaw and lateral offset from the two tape lines; writes `tape_fit.png` showing the pixels used |
 
 ```bash

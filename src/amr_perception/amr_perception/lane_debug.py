@@ -4,7 +4,7 @@ import cv2
 import numpy as np
 
 
-def overlay(image, result, evidence, camera, config):
+def overlay(image, result, evidence, camera, config, text=True):
     output = (cv2.cvtColor(image, cv2.COLOR_GRAY2BGR) if image.ndim == 2 else image.copy())
     if "roi" in evidence:
         top, bottom = evidence["roi"]
@@ -31,6 +31,8 @@ def overlay(image, result, evidence, camera, config):
             cv2.line(output, a, b, (0, 210, 255), 1)
             cv2.line(output, c, d, (255, 0, 255), 2)
             cv2.circle(output, marker, 4, (255, 0, 255), -1)
+    if not text:
+        return output
     status = (f"{len(result.lanes)} lane(s), observed" if result.valid else result.reason)
     cv2.putText(output, status, (8, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 0, 0), 2)
     return output

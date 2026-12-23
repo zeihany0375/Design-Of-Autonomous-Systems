@@ -9,6 +9,7 @@ from scipy.spatial.transform import Rotation
 import yaml
 
 from amr_hardware.calibration import load_info
+from amr_hardware.camera_pose import find_tapes, solve
 from amr_hardware.geometry import load_geometry, sensor_pose
 from amr_perception.core.lane import GroundCamera, LaneConfig, detect
 
@@ -20,18 +21,20 @@ INFO = load_info(ROOT/"hardware/calibration/imx219_full_20261222.yaml", (640, 48
 K, D = np.reshape(INFO.k, (3, 3)), np.array(INFO.d)
 
 
-def ground_camera(pitch=0., yaw=0.):
-    """The camera in robot_geometry.yaml, with an error in degrees added."""
+def ground_camera(pitch=0., yaw=0., lean=0., higher=0.):
+    """The camera in robot_geometry.yaml, with an error in degrees (or metres) added."""
     geometry = load_geometry(CONFIG/"robot_geometry.yaml", ["camera"])
     geometry["camera"]["rpy_deg"][1] += pitch
     geometry["camera"]["rpy_deg"][2] += yaw
+    geometry["camera"]["rpy_deg"][0] += lean
+    geometry["camera"]["xyz_from_axle_m"][2] += higher
     pose = sensor_pose(geometry, "camera")
     return GroundCamera(K, Rotation.from_quat(pose[3:]).as_matrix(), pose[:3], D)
 
 
-def photo(centre=0., turned=0., tapes=(.2, -.2), noise=5.):
+def photo(centre=0., turned=0., tapes=(.2, -.2), noise=5., camera=None):
     """Raw image of straight tapes. centre is the lane centre to the left of the robot, in metres."""
-    fine, camera = 3, ground_camera()
+    fine, camera = 3, camera or ground_camera()
     u, v = np.meshgrid((np.arange(640*fine)+.5)/fine-.5, (np.arange(480*fine)+.5)/fine-.5)
     rays = cv2.undistortPoints(np.column_stack((u.ravel(), v.ravel())).reshape(-1, 1, 2), K, D).reshape(-1, 2)
     rays = np.column_stack((rays, np.ones(len(rays)))) @ camera.rotation.T
@@ -59,13 +62,31 @@ def test_finds_the_lane_on_the_correct_side(centre, turned):
     assert found[0].heading_error_rad == pytest.approx(turned, abs=.015)
 
 
-@pytest.mark.parametrize("pitch", [-.5, .5])
-def test_survives_a_small_tilt_error(pitch):
-    found = lanes(photo(), ground_camera(pitch))
-    assert len(found) == 1 and abs(found[0].center_y_m) < .02
+@pytest.mark.parametrize("error", [dict(pitch=-1.), dict(pitch=1.), dict(pitch=.5, lean=-1.6), dict(pitch=.5, lean=1.6)])
+@pytest.mark.parametrize("centre", [-.05, 0., .05])
+def test_survives_small_camera_angle_errors(error, centre):
+    """Bumps tilt this short robot. The lane may shift a little but must not disappear."""
+    found = lanes(photo(centre, camera=ground_camera(**error)), ground_camera())
+    assert len(found) == 1 and abs(found[0].center_y_m-centre) < .035
 
 
 def test_overlay_draws_floor_points_where_the_camera_sees_them():
     camera = ground_camera()
     floor = np.array([[.6, .1], [.8, -.2], [1.2, .2]])
     np.testing.assert_allclose(camera.ground(camera.pixels(floor, 0.), LANE), floor, atol=.02)
+
+
+def test_camera_pose_from_several_robot_positions():
+    geometry = load_geometry(CONFIG/"robot_geometry.yaml", ["camera"])
+    present = geometry["camera"]["rpy_deg"]
+    true = ground_camera(pitch=.6, lean=-1.7, yaw=.8, higher=.003)
+    places = [(0, 0), (.05, .01), (-.05, -.01), (.03, 0), (-.03, 0)]
+    pictures = [find_tapes(photo(c, t, camera=true), K, D, LANE, present, .056) for c, t in places]
+    assert all(pictures)
+    pose = solve(pictures, K, present, .056, .4)
+    assert (pose.rpy_deg[0]-(present[0]-1.7)+180) % 360-180 == pytest.approx(0, abs=.25)
+    assert pose.rpy_deg[1:] == pytest.approx((present[1]+.6, present[2]+.8), abs=.25)
+    assert pose.height_m == pytest.approx(.059, abs=.001)
+    assert pose.error_px < .5
+    with pytest.raises(ValueError, match="at least"):
+        solve(pictures[:2], K, present, .056, .4)

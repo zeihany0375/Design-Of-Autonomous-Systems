@@ -10,4 +10,8 @@
     lane_width: 0.40            # tape centre to tape centre
     tape_width: 0.018
     width_convention: center_to_center
+    # Wide limits, because a bump of 1 mm already tilts this short robot by about 0.5 deg.
+    # The next lane is 0.40 m away, so tapes still cannot be mixed up.
+    width_tolerance: 0.10
+    heading_tolerance: 0.25
     max_age_s: 0.25
