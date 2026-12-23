@@ -25,3 +25,12 @@ def test_every_tunable_setting_exists():
     from dataclasses import fields
     from amr_control.core.motion import Limits
     assert LAUNCH["LIMITS"] <= {f.name for f in fields(Limits)}
+
+
+def test_second_launch_is_refused(tmp_path):
+    only_one = runpy.run_path(str(Path(__file__).parents[1]/"launch/robot.launch.py"))["only_one"]
+    first = only_one(tmp_path/"lock")
+    with pytest.raises(RuntimeError, match="ALREADY RUNNING"):
+        only_one(tmp_path/"lock")
+    first.close()
+    only_one(tmp_path/"lock").close()

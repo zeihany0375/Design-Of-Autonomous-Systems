@@ -10,6 +10,7 @@ Before the first drive, use `ros2 run amr_hardware check_wheels` with the wheels
 """
 
 from datetime import datetime
+import fcntl
 from pathlib import Path
 import tempfile
 
@@ -31,6 +32,19 @@ RECORDED = ["/track_state", "/task_state", "/path_reference", "/lane_info", "/la
             "/joint_states", "/cmd_vel", "/wheel_command", "/motor_voltage", "/scan", "/diagnostics", "/rosout", "/tf", "/tf_static"]
 
 
+def only_one(name="~/.ros/mct443s/launch.lock"):
+    """Two launches would share the camera and the ESP32, and disturb a drive. Linux frees the lock when this one ends."""
+    path = Path(name).expanduser()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    lock = path.open("w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        lock.close()
+        raise RuntimeError("THE ROBOT IS ALREADY RUNNING in another window. Press Ctrl+C there, then launch again.") from None
+    return lock
+
+
 def include(path, **arguments):
     return IncludeLaunchDescription(PythonLaunchDescriptionSource(str(path)), launch_arguments=arguments.items())
 
@@ -46,6 +60,7 @@ def robot(context):
     def value(name):
         return LaunchConfiguration(name).perform(context)
 
+    context.extend_globals({"robot_lock": only_one()})  # keeps the lock for as long as the launch runs
     # These checks stop the launch before any node starts if something is not measured.
     geometry = load_geometry(value("geometry"), drive=True)
     calibration = Path(value("calibration")).expanduser()
