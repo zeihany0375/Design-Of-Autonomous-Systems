@@ -179,5 +179,53 @@ def gear():
          "4_Gear_Ratio_Test/GearRatioTest_BothTasks.png")
 
 
+def kalman():
+    f = "5_Kalman_Filter"
+    s = read(f"{f}/data/filter_all_runs.csv")
+    names = ["no filter", "filter, team values", "filter, heading noise matched"]
+    colours = [ORANGE, BLUE, AQUA]
+    for n in (1, 2):
+        d = [read(f"{f}/data/task{n}_variant{v}_seed1.csv") for v in (1, 2, 3)]
+        end = d[1]["t_s"][np.argmax(d[1]["x_m"] >= 10)]
+        fig, axes = plt.subplots(3, 2, figsize=(11, 10.5))
+        a = axes[0, 0]
+        a.fill_between(d[1]["t_s"], -2e3 * d[1]["sigma_y_m"], 2e3 * d[1]["sigma_y_m"], color=BLUE, alpha=0.15, lw=0, label="2-sigma band of the filter")
+        a.plot(d[1]["t_s"], 1e3 * (d[1]["y_est_m"] - d[1]["y_true_same_time_m"]), color=BLUE, lw=1.2, label="estimated y - true y")
+        a.set(title="Error of the filter in y (team values)", ylabel="[mm]", ylim=(-30, 30))
+        a.legend(fontsize=9)
+        a = axes[0, 1]
+        for v in (1, 2):
+            a.plot(d[v]["t_s"], d[v]["gyro_offset_est_radps"], color=colours[v], label=names[v])
+        a.axhline(0.018, color=INK, ls="--", lw=1.2, label="true offset 0.018")
+        a.set(title="Gyro offset: estimated and true", ylabel="[rad/s]", ylim=(-0.005, 0.03))
+        a.legend(fontsize=9)
+        for a, v in ((axes[1, 0], 0), (axes[1, 1], 1)):
+            a.plot(d[v]["t_s"], d[v]["V_R_V"], color=colours[v], lw=0.9)
+            a.set(title=f"Right motor voltage, {names[v]}", ylabel="[V]", ylim=(-11.5, 11.5))
+        for a in axes[:2].flat:
+            a.set(xlabel="time [s]", xlim=(0, end))
+        for a, key, label in ((axes[2, 0], "ey_peak_mm", "Largest sideways error of each run [mm]"), (axes[2, 1], "T_finish_s", "Time to 10 m of each run [s]")):
+            for v in (1, 2, 3):
+                r = s[(s["task"] == n) & (s["variant"] == v)]
+                a.plot(r[key], np.full(len(r), v) + np.linspace(-0.2, 0.2, len(r)), "o", ms=5, alpha=0.7, color=colours[v - 1])
+                a.plot([r[key].mean()] * 2, [v - 0.33, v + 0.33], color=INK, lw=2, label="mean" if v == 1 else None)
+            a.set_yticks((1, 2, 3), ["no filter", "filter,\nteam values", "filter, heading\nnoise matched"])
+            a.invert_yaxis()
+            a.grid(axis="y", visible=False)
+            a.set(title=label)
+            a.legend(fontsize=9)
+        save(fig, f"KALMAN FILTER - {TASK[n]}", "CompareFilter.m, simulation: sensor errors and lost pictures on, same noise for every variant\n"
+             "time plots: seed 1, dots: 20 seeds", f"{f}/KalmanFilter_Task{n}.png")
+    fig, axes = plt.subplots(2, 1, figsize=(11, 6.6))
+    for a, k, name in ((axes[0], 0, "lane check OFF: changes lane and hits the box"), (axes[1], 1, "lane check ON: stops before the boxes")):
+        d = read(f"{f}/data/box_in_both_lanes_check{k}.csv")
+        track(a, 2, [(3.9, -0.3, 0.2, 0.2), (3.9, 0.1, 0.2, 0.2)])
+        a.plot(d["x_m"], d["y_m"], color=BLUE, label="robot (axle centre)")
+        a.plot(d["x_m"][-1], d["y_m"][-1], "o", color=BLUE)
+        a.set_title(name)
+        a.legend(loc="upper right", ncol=4, fontsize=9)
+    save(fig, "LANE CHECK - box in both lanes at 4 m", "CompareFilter.m, simulation: sensor errors, lost pictures and filter on, seed 1", f"{f}/LaneCheck_BothLanesBlocked.png")
+
+
 if __name__ == "__main__":
-    simscape(), controller_test(), comparison(), gear()
+    simscape(), controller_test(), comparison(), gear(), kalman()

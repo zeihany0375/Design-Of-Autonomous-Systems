@@ -12,6 +12,10 @@ Task 1 = straight 10 m lane. Task 2 = lane changes around two obstacles.
 | `3_Controller_Comparison/ControllerComparison_Task1.png`, `ControllerComparison_Task2.png` | four controllers on the same robot, camera delay 50 ms |
 | `3_Controller_Comparison/CameraDelayTest_Task2.png` | 50 to 200 ms camera delay, latency compensator on and off |
 | `4_Gear_Ratio_Test/GearRatioTest_BothTasks.png` | total gear ratio 1:5 to 1:30 |
+| `5_Kalman_Filter/KalmanFilter_Task1.png`, `KalmanFilter_Task2.png` | C1 with sensor errors, without and with the Kalman filter, 20 noise seeds |
+| `5_Kalman_Filter/LaneCheck_BothLanesBlocked.png` | box in both lanes, lane check off and on |
+
+`5_Kalman_Filter` is simulation with partly assumed sensor errors, not a result of the real robot.
 
 The numbers are in the `data/` folder next to each plot. To redo them: `RunAllTests` in MATLAB, then in WSL
 `python3 Results/MATLAB/make_plots.py`.
