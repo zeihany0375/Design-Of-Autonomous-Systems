@@ -121,7 +121,7 @@ class Planner:
             return self.plan(State.FINISHED, 0.)
         if position is None or not position.valid:
             return self.plan(State.HOLD, 0., position.reason if position else "no position on the track")
-        if position.x >= self.finish_x-.02:
+        if position.x >= self.finish_x-.05:  # it may stop a little short
             self.finished = True
             return self.plan(State.FINISHED, 0., f"finished after {position.x:.2f} m")
         if lanes is None:

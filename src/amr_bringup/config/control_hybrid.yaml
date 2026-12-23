@@ -3,11 +3,13 @@
   ros__parameters:
     mode: hybrid
     rate_hz: 100.0
-    allowed_e_y: 0.02           # m. Largest acceptable errors set the LQR gains (Bryson's rule)
+    allowed_e_y: 0.015          # m. Largest acceptable errors set the LQR gains (Bryson's rule)
     allowed_e_psi_deg: 4.0
-    allowed_turn_rate: 0.6      # rad/s
-    max_acceleration: 0.5
-    max_braking: 0.8
+    allowed_turn_rate: 0.8      # rad/s
+    # Chosen in simulation with the motors as measured on 2026-12-24 (drives at 1.0 to 1.4 m/s)
+    max_acceleration: 1.0       # m/s^2
+    max_braking: 1.5
+    top_speed_share: 0.97       # of the top speed the robot finds. Lower keeps more for steering
     max_turn_rate: 2.0
     max_wheel_speed: 70.0
     actuation_delay: 0.03
