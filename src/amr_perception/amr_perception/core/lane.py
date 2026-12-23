@@ -106,7 +106,7 @@ def dark_mask(gray, config):
     return np.where((gray <= limit[:, None]) | thin, 255, 0).astype(np.uint8)
 
 
-def preprocess(image, config):
+def grey(image):
     if not isinstance(image, np.ndarray) or image.dtype != np.uint8 or not image.size:
         raise ValueError("expected a nonempty uint8 image")
     if image.ndim == 2:
@@ -115,6 +115,11 @@ def preprocess(image, config):
         gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
     else:
         raise ValueError("expected mono8 or BGR8 image")
+    return gray
+
+
+def preprocess(image, config):
+    gray = grey(image)
     top, bottom = int(gray.shape[0] * config.roi_top), int(gray.shape[0] * config.roi_bottom)
     if top == bottom:
         raise ValueError("empty image ROI")
@@ -273,6 +278,10 @@ def estimate(left, right, config):
     return LaneEstimate(left_y, right_y, (left_y+right_y)/2, float(np.arctan((left[0]+right[0])/2)))
 
 
+def faint_result(lanes, config):
+    return LaneResult(config.lookahead_m, tuple(sorted(lanes, key=lambda lane: lane.center_y_m, reverse=True)))
+
+
 def faint_lanes(gray, camera, config):
     """Uneven floor tilts the robot by about 0.5 deg. If the lane is not found, it is searched as if tilted back."""
     found = find_faint_lanes(gray, camera, config)
@@ -286,19 +295,18 @@ def faint_lanes(gray, camera, config):
 
 def detect(image, camera, config=LaneConfig(), evidence=None):
     try:
+        lanes = faint_lanes(grey(image), camera, config) if config.faint_tape else ()
+        if lanes and evidence is None:
+            return faint_result(lanes, config)
         gray, roi, raw, mask = preprocess(image, config)
     except ValueError as error:
         return LaneResult(config.lookahead_m, reason=str(error))
     if config.threshold_mode == "auto":  # objects behind the track must not join with the tape
         mask = np.where(camera.near_floor(mask.shape, config), mask, 0).astype(np.uint8)
     samples = [] if evidence is not None else None
-    lanes = faint_lanes(gray, camera, config) if config.faint_tape else ()
+    result = detect_mask(mask, camera, config, samples)
     if lanes:
-        result = LaneResult(config.lookahead_m, tuple(sorted(lanes, key=lambda lane: lane.center_y_m, reverse=True)))
-        if evidence is not None:
-            detect_mask(mask, camera, config, samples)
-    else:
-        result = detect_mask(mask, camera, config, samples)
+        result = faint_result(lanes, config)
     if evidence is not None:
         evidence.update(gray=gray, roi=roi, raw=raw, mask=mask, candidates=samples)
     return result

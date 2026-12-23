@@ -18,7 +18,7 @@ import numpy as np
 class FaintConfig:
     near: float = 0.26              # m, nearest and furthest distance from the lens that is used
     far: float = 1.29
-    min_rows: int = 18              # a line must be visible at this many of the distances
+    min_rows: int = 9               # a line must be visible at this many of the used distances
     clip: float = 0.12              # one very dark spot counts no more than this
     score: float = 0.010            # least mean contrast of the weaker tape. Bare granite reaches 0.004
     min_width: float = 0.72         # tape widths, mean of both tapes. Joints between tiles and other thin lines are narrower
@@ -31,8 +31,9 @@ class FaintConfig:
 
 CELL = .003                                        # m, across the lane
 SIDE = np.arange(-.72, .7201, CELL)                # m, floor places to the left (+) and right
-SLOPES = np.tan(np.radians(np.arange(-12., 12.1, .5)))
-OFFSETS = np.arange(-.54, .5401, CELL)             # m, line position at the look-ahead distance
+SLOPES = np.tan(np.radians(np.arange(-10., 10.1, .5)))
+SHIFT = .006                                       # m
+OFFSETS = np.arange(-.54, .5401, SHIFT)            # m, line position at the look-ahead distance
 STEP = np.tan(np.radians(.5))
 WIDTH_ROWS = 7
 
@@ -44,6 +45,7 @@ class FloorView:
         lens = camera.origin[0]
         # Equal ratios of distance: about the same number of image rows for each step.
         self.x = lens+np.exp(np.arange(np.log(faint.near), np.log(faint.far), .02))
+        self.x = self.x[:len(self.x)//2*2]
         floor = np.stack(np.meshgrid(self.x, SIDE, indexing="ij"), -1).reshape(-1, 2)
         rays = (np.column_stack((floor, np.full(len(floor), config.floor_z)))-camera.origin) @ camera.rotation
         flat = rays[:, :2]/np.maximum(rays[:, 2:], 1e-6)
@@ -58,10 +60,12 @@ class FloorView:
         grid = len(self.x), len(SIDE)
         self.pixels = np.where(seen[:, None], pixels, -10).astype(np.float32).reshape(*grid, 2)
         self.seen = seen.reshape(grid)
-        column = np.rint((OFFSETS[None, :, None]+SLOPES[:, None, None]*(self.x-config.lookahead_m)-SIDE[0])/CELL)
-        column = column.astype(np.int32)
-        self.inside = (column >= 0) & (column < len(SIDE))
-        self.cells = np.clip(column, 0, len(SIDE)-1)+np.arange(len(self.x), dtype=np.int32)*len(SIDE)
+        # For the sums along the lines, two neighbouring distances are averaged into one.
+        x = self.x.reshape(-1, 2).mean(1)
+        column = np.rint((OFFSETS+SLOPES[:, None]*(x[:, None, None]-config.lookahead_m)-SIDE[0])/CELL).astype(np.int32)
+        outside = len(x)*len(SIDE)       # one extra cell that is never visible
+        self.cells = np.where((column >= 0) & (column < len(SIDE)),
+                              column+np.arange(len(x), dtype=np.int32)[:, None, None]*len(SIDE), outside)
 
 
 @lru_cache(maxsize=8)
@@ -98,12 +102,11 @@ def stripe_filter(gray, view, tape_width):
 
 def line_scores(value, view, faint):
     """Mean contrast along each line [slope, offset]. -1 where too little of it is visible."""
-    known = np.isfinite(value)
-    clipped = np.where(known, np.clip(value, -faint.clip, faint.clip), 0.).astype(np.float32).ravel()
-    used = known.ravel()[view.cells] & view.inside
-    rows = used.sum(2)
-    total = np.where(used, clipped[view.cells], 0.).sum(2)
-    return np.where(rows >= faint.min_rows, total/np.maximum(rows, 1), -1.)
+    value = (value[::2]+value[1::2])/2
+    known = np.append(np.isfinite(value), False)
+    clipped = np.append(np.clip(np.nan_to_num(value), -faint.clip, faint.clip), 0.).astype(np.float32)
+    rows = known.astype(np.float32)[view.cells].sum(0)
+    return np.where(rows >= faint.min_rows, clipped[view.cells].sum(0)/np.maximum(rows, 1), -1.).astype(np.float32)
 
 
 def shifted(array, rows, columns):
@@ -117,10 +120,10 @@ def shifted(array, rows, columns):
 
 def lane_scores(score, width, faint):
     """Score of the weaker tape for each lane [slope, centre], and the best left and right line for it."""
-    best = np.full(score.shape, -1.)
+    best = np.full(score.shape, -1., np.float32)
     left_step, right_step = np.zeros((2, *score.shape, 2), int)
     for error in np.arange(-faint.spacing, faint.spacing+1e-6, .01):
-        half, turn = int(round((width+error)/2/CELL)), int(round(faint.spread*error/2/STEP))
+        half, turn = int(round((width+error)/2/SHIFT)), int(round(faint.spread*error/2/STEP))
         # Of two equally good lanes, take the one that needs less tilt.
         lane = np.minimum(shifted(score, turn, half), shifted(score, -turn, -half))-.02*abs(error)
         better = lane > best
