@@ -88,7 +88,7 @@ class Planner:
 
     def __post_init__(self):
         self.lane = self.target = self.config.start_lane
-        self.started = self.finished = False
+        self.started = self.finished = self.crossed = False
         self.x_change = 0.
         self.changes = 0
 
@@ -119,6 +119,11 @@ class Planner:
             return self.plan(State.WAITING, 0., "press start")
         if self.finished:
             return self.plan(State.FINISHED, 0.)
+        if position is not None and position.valid:
+            self.crossed = self.crossed or position.x >= self.config.course_length
+        elif self.crossed:  # the tape ends behind the line, so the position may get lost there
+            self.finished = True
+            return self.plan(State.FINISHED, 0., "finished, crossed the line")
         if position is None or not position.valid:
             return self.plan(State.HOLD, 0., position.reason if position else "no position on the track")
         if position.x >= self.finish_x-.05:  # it may stop a little short

@@ -97,6 +97,16 @@ def test_lost_sensors_stop_the_robot_and_it_continues_afterwards():
     assert planner.step(at(3.), [FREE, FREE]).state == State.FOLLOW
 
 
+def test_position_lost_behind_the_line_is_a_finish():
+    lost = Position(False, reason="no lane")
+    planner = ready(finish_overrun=.6)
+    assert planner.step(at(9.9), [FREE, FREE]).state == State.FOLLOW
+    assert planner.step(lost, [FREE, FREE]).state == State.HOLD  # before the line it only waits
+    assert planner.step(at(10.1), [FREE, FREE]).state == State.FOLLOW
+    assert planner.step(lost, [FREE, FREE]).state == State.FINISHED
+    assert planner.step(at(10.2), [FREE, FREE]).speed == 0.
+
+
 def test_finish_is_final():
     planner = ready()
     assert planner.step(at(10.14), [FREE, FREE]).state == State.FINISHED

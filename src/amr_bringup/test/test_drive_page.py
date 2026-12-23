@@ -116,6 +116,10 @@ def test_result_of_a_recording():
     messages["/task_state"] = [(3.98, Message(state=3, reason="no odometry"))]
     messages["/rosout"] = [(3.97, Message(level=30, name="state_estimation", msg="No position: implausible wheel increment"))]
     assert "implausible" in summary(messages)["why"] and not summary(messages)["finished"]
+    assert "line_seconds" not in result  # it ended at 4 m
+    for t, m in track:
+        m.x_m *= 3
+    assert summary(messages)["line_seconds"] == pytest.approx(10/3, abs=.01)
     messages["/wheel_command"] = []
     assert summary(messages) is None
 

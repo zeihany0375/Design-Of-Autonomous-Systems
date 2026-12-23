@@ -50,7 +50,7 @@ th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line)
     <button data-v="hybrid">LQR</button><button data-v="speed_loop">Pure pursuit</button></div></fieldset>
   <fieldset><legend><label for="speed">Speed, m/s</label></legend><div class="row" id="speeds"><input class="main" id="speed" type="number" step="0.05" min="0.05" max="3"></div></fieldset>
   <fieldset><legend><label for="distance">Distance, m</label></legend><div class="row" id="distances"><input class="main" id="distance" type="number" step="0.5" min="0.3" max="50" placeholder="full"></div>
-    <div class="hint">Empty means the full course: 10 m and 15 cm past the line.</div></fieldset>
+    <div class="hint">Empty means the full course: it crosses the 10 m line without braking and stops about 50 cm behind it.</div></fieldset>
   <div id="keys"><button id="prepare">1. Prepare</button><button id="start" disabled>2. Start</button><button id="stop">STOP (space bar)</button></div>
   <div id="answer" role="status"></div>
   <details><summary>Tuning</summary>
@@ -67,8 +67,8 @@ th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line)
 </section>
 <section class="wide">
   <h2>Drives</h2>
-  <div class="scroll"><table><thead><tr><th>No.</th><th>Time</th><th>Controller</th><th>Asked</th><th>Real speed</th><th>Distance</th><th>Time taken</th><th>Off centre</th><th>Lane seen</th><th>Motors L / R</th><th>Result</th><th>Your note</th></tr></thead><tbody id="rows"></tbody></table></div>
-  <p class="hint">Off centre is the largest value after the first metre. A tyre touches the tape at about 5 cm. Write in the note what you saw: touched left, swinging, slipped.</p>
+  <div class="scroll"><table><thead><tr><th>No.</th><th>Time</th><th>Controller</th><th>Asked</th><th>Real speed</th><th>Distance</th><th>10 m in</th><th>Until it stopped</th><th>Off centre</th><th>Lane seen</th><th>Motor power L / R</th><th>Result</th><th>Your note</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <p class="hint">Motor power 100% means fully on. Off centre is the largest value after the first metre. A tyre touches the tape at about 5 cm. Write in the note what you saw: touched left, swinging, slipped.</p>
 </section>
 <section class="wide"><h2>Warnings of this run</h2><pre id="log">None</pre></section>
 </main>
@@ -123,9 +123,9 @@ function rows(list){
     const r=t.result||{}, s=t.settings||{}, tr=document.createElement('tr'), tuned=Object.entries(s.tune||{}).map(([k,v])=>`${k} ${v}`).join(', ');
     const cell=(v,c)=>{const td=document.createElement('td');td.textContent=v;if(c)td.className=c;tr.append(td)}, has=v=>v!==undefined&&v!==null;
     cell(t.number);cell(t.time);cell((names[s.control]||'')+(s.task==='task2'?', task 2':''));cell(`${s.speed} m/s`);
-    cell(has(r.speed_mps)?`${r.speed_mps} m/s`:'');cell(has(r.distance_m)?`${r.distance_m} m`:'');cell(has(r.seconds)?`${r.seconds} s`:'');
+    cell(has(r.speed_mps)?`${r.speed_mps} m/s`:'');cell(has(r.distance_m)?`${r.distance_m} m`:'');cell(has(r.line_seconds)?`${r.line_seconds} s`:'');cell(has(r.seconds)?`${r.seconds} s`:'');
     cell(has(r.off_centre_cm)?`${r.off_centre_cm} cm`:'',r.off_centre_cm>4?'bad':'');cell(has(r.lane_percent)?`${r.lane_percent}%`:'',r.lane_percent<80?'bad':'');
-    cell(r.volts?`${r.volts[0]} / ${r.volts[1]} V`:'');
+    cell(r.volts?r.volts.map(v=>Math.round(v/10.6*100)+'%').join(' / '):''); // the ESP32 calls fully on 10.6 V
     cell((r.finished?'Finished':t.result?`Stopped: ${r.why}`:t.problem||'Did not drive')+(tuned?`. ${tuned}`:'')+(s.full_power?'. No steering reserve':''),r.finished?'free':'free bad');
     const td=document.createElement('td'), i=document.createElement('input'); td.className='free'; i.type='text'; i.className='note'; i.value=t.note||''; i.setAttribute('aria-label',`Note for drive ${t.number}`);
     i.onchange=()=>send('/note',{number:t.number,note:i.value}); td.append(i); tr.append(td); return tr}));

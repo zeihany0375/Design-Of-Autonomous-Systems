@@ -10,6 +10,7 @@ import numpy as np
 
 TOPICS = ("/track_state", "/task_state", "/lane_info", "/wheel_command", "/motor_voltage", "/rosout")
 FINISHED = 4
+LINE = 10.  # m, the finish line of the course
 
 
 def read(folder):
@@ -49,6 +50,9 @@ def summary(messages):
         result.update(distance_m=round(float(rows[-1, 0]), 2), speed_mps=round(float(np.median(cruise)), 2),
                       off_centre_cm=round(100*float(np.abs(off).max()), 1),
                       without_camera_m=round(float(rows[:, 3].max()), 2))
+        if rows[-1, 0] >= LINE:
+            times = [t for t, _ in track]
+            result["line_seconds"] = round(float(np.interp(LINE, rows[:, 0], times))-begin, 2)
     volts = [m.data for t, m in messages["/motor_voltage"] if begin <= t <= end and len(m.data) == 2]
     if volts:
         result["volts"] = [round(float(v), 1) for v in np.percentile(np.abs(volts), 75, axis=0)]
