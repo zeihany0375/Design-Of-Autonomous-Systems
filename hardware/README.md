@@ -90,7 +90,7 @@ Each step builds on the previous one. Owners to be agreed by the team.
 1. **IMU yaw sign.** Run `imu_bench.launch.py` and `hardware/tools/imu_view.py`, turn the robot 90 deg
    left by hand: the heading must read about +90 deg. If it reads -90, fix the mount rotation in
    `robot_geometry.yaml`. Also check the SCL/SDA pull-up voltage is 3.3 V.
-2. **Encoders and motors.** Done 2026-12-23 with `check_wheels` (M2 = left, M1 = right, both forward). Plugs swapped 2026-12-24: M1 = left, M2 = right, directions to be checked again.
+2. **Encoders and motors.** Done 2026-12-23 with `check_wheels` (M2 = left, M1 = right, both forward). Plugs swapped 2026-12-24: M1 = left, M2 = right, both forward.
    Still to do: compare odometry with a measured distance and a full turn.
 3. **Pi power and cooling.** See the health notes above, before driving.
 4. **Camera.** Calibration and pose are done and entered in `robot_geometry.yaml` (roll 180 because the
