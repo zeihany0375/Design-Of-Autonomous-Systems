@@ -56,9 +56,9 @@ th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line)
   <div id="answer" role="status"></div>
   <details><summary>Tuning</summary>
     <div id="tune"></div>
-    <div class="row"><button id="reset">Back to normal values</button><button id="power" aria-pressed="false">No steering reserve</button></div>
+    <div class="row"><button id="reset">Our tuned values</button><button id="old">Old values</button><button id="power" aria-pressed="false">No steering reserve</button></div>
     <p id="said" role="status"></p>
-    <p class="hint">Changed values have a yellow border and are used from the next Prepare. The motors always get as much of the battery as they need. No steering reserve only removes the protection that slows the robot when a motor is already at full power, so it can leave the lane.</p>
+    <p class="hint">The yellow button shows which set is selected. Values that differ from ours have a yellow border. Changes are used from the next Prepare. The motors always get as much of the battery as they need. No steering reserve only removes the protection that slows the robot when a motor is already at full power, so it can leave the lane.</p>
   </details>
 </section>
 <section>
@@ -81,6 +81,8 @@ const tunable={
  hybrid:[['allowed_e_y','Allowed sideways error, m','Smaller steers harder'],['allowed_e_psi_deg','Allowed angle error, deg','Smaller straightens faster'],['allowed_turn_rate','Allowed turning, rad/s','Larger steers harder']],
  speed_loop:[['base_lookahead','Look-ahead, m','Shorter steers harder'],['lookahead_time','Extra look-ahead, s','Longer is smoother at speed'],['max_lookahead','Longest look-ahead, m','']]};
 const common=[['max_acceleration','Speeding up, m/s²','Larger starts faster, may slip'],['max_braking','Braking, m/s²','Larger stops shorter'],['max_turn_rate','Fastest turn, rad/s',''],['top_speed_share','Share of top speed used','Lower keeps more for steering']];
+// The LQR values before tuning. Braking is left out: the old 0.8 brakes before the 10 m line.
+const old={allowed_e_y:.02,allowed_turn_rate:.6,max_acceleration:.5,top_speed_share:.92};
 let lost=false, now={task:'task1',control:'hybrid',speed:1,distance:'',tune:{hybrid:{},speed_loop:{}},full_power:false}, normal={}, last={}, shownRows='';
 try{now={...now,...JSON.parse(localStorage.robot||'{}')}}catch(e){}
 const keep=()=>localStorage.robot=JSON.stringify(now);
@@ -91,23 +93,27 @@ function drawTune(){
     const l=document.createElement('label'), i=document.createElement('input'), s=document.createElement('small'), mine=now.tune[now.control];
     l.append(label); i.type='number'; i.step='any'; i.id='tune_'+key; i.value=mine[key]??normal[now.control]?.[key]??'';
     const mark=()=>i.classList.toggle('changed',key in mine); mark();
-    i.oninput=()=>{const v=parseFloat(i.value); if(isNaN(v)||v===normal[now.control]?.[key])delete mine[key]; else mine[key]=v; mark(); keep(); $('said').textContent=''};
+    i.oninput=()=>{const v=parseFloat(i.value); if(isNaN(v)||v===normal[now.control]?.[key])delete mine[key]; else mine[key]=v; mark(); show(); $('said').textContent=''};
     s.textContent=hint; l.append(i,s); return l}));
 }
 function show(){
   press($('task'),now.task); press($('control'),now.control); press($('speeds'),now.speed); press($('distances'),now.distance);
   if(document.activeElement!==$('speed'))$('speed').value=now.speed;
   if(document.activeElement!==$('distance'))$('distance').value=now.distance;
+  const mine=now.tune[now.control], keys=Object.keys(mine), lqr=now.control==='hybrid';
+  $('reset').textContent=lqr?'Our tuned values':'Normal values'; $('old').hidden=!lqr;
+  $('reset').setAttribute('aria-pressed',!keys.length);
+  $('old').setAttribute('aria-pressed',keys.length===Object.keys(old).length&&keys.every(k=>mine[k]===old[k]));
   $('power').setAttribute('aria-pressed',now.full_power); keep();
 }
 function choices(box,list,key){for(const v of list){const b=document.createElement('button');b.dataset.v=v;b.textContent=v===''?'Full':v;b.onclick=()=>{now[key]=v;show()};box.append(b)}}
 choices($('speeds'),[.5,.8,1,1.2,1.3,1.4],'speed'); choices($('distances'),[3,5,''],'distance');
 $('speed').oninput=e=>{now.speed=parseFloat(e.target.value)||'';show()}; $('distance').oninput=e=>{now.distance=parseFloat(e.target.value)||'';show()};
 $('task').onclick=e=>{if(e.target.dataset.v){now.task=e.target.dataset.v;show()}};
-$('control').onclick=e=>{if(e.target.dataset.v){now.control=e.target.dataset.v;show();drawTune()}};
-$('reset').onclick=()=>{
-  const n=Object.keys(now.tune[now.control]).length+now.full_power; now.tune[now.control]={};now.full_power=false;show();drawTune();
-  $('said').textContent=n?`Done. ${n} changed setting${n>1?'s are':' is'} back to normal.`:'All values are already normal.'};
+$('control').onclick=e=>{if(e.target.dataset.v){now.control=e.target.dataset.v;show();drawTune();$('said').textContent=''}};
+const use=(set,text)=>{now.tune[now.control]={...set}; now.full_power=false; show(); drawTune(); $('said').textContent=text+' Used from the next Prepare.'};
+$('reset').onclick=()=>use({},now.control==='hybrid'?'Our tuned values are selected.':'The normal values are selected.');
+$('old').onclick=()=>use(old,'The old values are selected. Braking stays at the tuned value.');
 $('power').onclick=()=>{now.full_power=!now.full_power;show()};
 
 async function send(path,body={}){
