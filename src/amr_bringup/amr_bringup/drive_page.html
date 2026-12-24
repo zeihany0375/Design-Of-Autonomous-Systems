@@ -83,7 +83,7 @@ const tunable={
 const common=[['max_acceleration','Speeding up, m/s²','Larger starts faster, may slip'],['max_braking','Braking, m/s²','Larger stops shorter'],['max_turn_rate','Fastest turn, rad/s',''],['top_speed_share','Share of top speed used','Lower keeps more for steering']];
 // The LQR values before tuning. Braking is left out: the old 0.8 brakes before the 10 m line.
 const old={allowed_e_y:.02,allowed_turn_rate:.6,max_acceleration:.5,top_speed_share:.92};
-const lanes=[['trigger_clearance','Switch when the box is this near, m','Larger switches earlier'],['change_length','Longest lane change, m','Longer turns less. Shortened when the box is near'],['target_clear_distance','Free space needed in the other lane, m','Larger is more careful']];
+const lanes=[['trigger_clearance','Switch when the box is this near, m','Empty = calculated from the speed'],['change_length','Longest lane change, m','Empty = calculated from the speed. Shorter when the box is near'],['target_clear_distance','Free space needed in the other lane, m','Larger is more careful']];
 let lost=false, now={task:'task1',control:'hybrid',speed:1,distance:'',tune:{hybrid:{},speed_loop:{}},full_power:false}, normal={}, last={}, shownRows='';
 try{now={...now,...JSON.parse(localStorage.robot||'{}')}}catch(e){}
 now.tune.task2??={};
@@ -94,7 +94,7 @@ function drawTune(){
   const boxes=now.task==='task2'?lanes.map(x=>[...x,'task2']):[];
   $('tune').replaceChildren(...[...boxes,...tunable[now.control],...common].map(([key,label,hint,set=now.control])=>{
     const l=document.createElement('label'), i=document.createElement('input'), s=document.createElement('small'), mine=now.tune[set];
-    l.append(label); i.type='number'; i.step='any'; i.id='tune_'+key; i.value=mine[key]??normal[set]?.[key]??'';
+    l.append(label); i.type='number'; i.step='any'; i.id='tune_'+key; i.value=mine[key]??(normal[set]?.[key]||''); if(normal[set]?.[key]===0)i.placeholder='automatic';
     const mark=()=>i.classList.toggle('changed',key in mine); mark();
     i.oninput=()=>{const v=parseFloat(i.value); if(isNaN(v)||v===normal[set]?.[key])delete mine[key]; else mine[key]=v; mark(); show(); $('said').textContent=''};
     s.textContent=hint; l.append(i,s); return l}));

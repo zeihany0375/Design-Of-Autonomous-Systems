@@ -31,10 +31,16 @@ class PlannerConfig:
     speed: float = 0.25
     needs_obstacle_sensing: bool = True
     front: float = 0.207                # rear axle to front edge of the robot
-    change_length: float = 1.10         # longest distance used to move to the next lane
-    min_change_length: float = 1.10     # used when the obstacle is only seen at min_change_clearance
-    trigger_clearance: float = 1.25     # change lane when the obstacle is this close
-    min_change_clearance: float = 0.80  # closer than this there is no room to change
+    # 0 = calculated from the speed, see wanted_length() and trigger()
+    change_length: float = 0.           # longest distance used to move to the next lane
+    trigger_clearance: float = 0.       # change lane when the obstacle is this close
+    change_heading: float = 0.36        # rad, a normal change turns the robot no further than this
+    lateral_acceleration: float = 1.0   # m/s^2, sideways, for a normal change
+    max_lateral_acceleration: float = 1.8  # the same for a short change. Above it the robot slows down
+    reaction_time: float = 0.35         # s from the first echo of an obstacle to the start of the change
+    min_change_length: float = 1.10     # used when the obstacle is no further than short_change_clearance
+    short_change_clearance: float = 0.80
+    min_change_clearance: float = 0.65  # closer than this there is no room to change
     target_clear_distance: float = 1.60 # free length needed in the lane we move to
     pass_margin: float = 0.50           # the lane we move to is free this much further than the obstacle
     stop_clearance: float = 0.25        # emergency stop during a change
@@ -47,9 +53,32 @@ class PlannerConfig:
 
     def __post_init__(self):
         if (self.lane_count < 1 or not 0 <= self.start_lane < self.lane_count or
-                min(self.lane_spacing, self.course_length, self.speed, self.change_length, self.min_change_length) <= 0 or
-                not 0 < self.stop_clearance < self.min_change_clearance < self.trigger_clearance):
+                min(self.lane_spacing, self.course_length, self.speed, self.min_change_length, self.change_heading,
+                    self.lateral_acceleration, self.max_lateral_acceleration) <= 0 or
+                min(self.change_length, self.reaction_time) < 0 or
+                not 0 < self.stop_clearance < self.min_change_clearance <= self.short_change_clearance or
+                0 != self.trigger_clearance <= self.min_change_clearance):
             raise ValueError("invalid planner configuration")
+
+    # The path of a change (reference.py) is y = w*(10 s^3 - 15 s^4 + 6 s^5) with s = x/length. Its steepest
+    # slope is 1.875 w/length and its largest sideways acceleration 5.77 w v^2/length^2.
+    def wanted_length(self):
+        """Length of a change with enough room: gentle for the camera, and for the wheels at this speed."""
+        if self.change_length:
+            return self.change_length
+        turn = 1.875*self.lane_spacing/math.tan(self.change_heading)
+        return max(turn, self.speed*math.sqrt(5.77*self.lane_spacing/self.lateral_acceleration))
+
+    def trigger(self):
+        """Clearance at which the change starts: room for the wanted length and for the reaction time."""
+        if self.trigger_clearance:
+            return self.trigger_clearance
+        spare = max(self.wanted_length()-self.min_change_length, 0.)
+        return self.short_change_clearance+spare+self.speed*self.reaction_time
+
+    def change_speed(self, length):
+        """Fastest speed for a change of this length."""
+        return min(self.speed, length*math.sqrt(self.max_lateral_acceleration/(5.77*self.lane_spacing)))
 
 
 @dataclass(frozen=True)
@@ -68,6 +97,10 @@ class LaneView:
     state: int
     clearance: float        # infinity when nothing is there
     clear_distance: float
+
+    def after(self, distance):
+        """The same view after driving on, because a LiDAR result is up to 0.13 s old."""
+        return LaneView(self.state, max(self.clearance-distance, 0.), max(self.clear_distance-distance, 0.))
 
 
 @dataclass(frozen=True)
@@ -91,7 +124,7 @@ class Planner:
     def __post_init__(self):
         self.lane = self.target = self.config.start_lane
         self.started = self.finished = self.crossed = False
-        self.length = self.config.change_length  # of the current lane change
+        self.length = self.config.wanted_length()  # of the current lane change
         self.x_change = 0.
         self.changes = 0
 
@@ -151,22 +184,26 @@ class Planner:
         cfg, own = self.config, lanes[self.lane]
         # A close return stops the robot before the Bayes filter is sure about it.
         blocked = own.state == BLOCKED or own.state != CLEAR and own.clearance <= cfg.min_change_clearance
-        if blocked and own.clearance <= cfg.trigger_clearance:
+        if blocked and own.clearance <= cfg.trigger():
             target = self.free_neighbour(lanes)
             if target is not None and own.clearance >= cfg.min_change_clearance:
                 # Use the room there is: a longer change turns less, so the camera keeps the lane in view.
                 free = min(lanes[target].clearance, lanes[target].clear_distance)
-                spare = min(own.clearance-cfg.min_change_clearance, free-cfg.target_clear_distance)
-                self.length = min(cfg.change_length, cfg.min_change_length+spare)
+                spare = max(min(own.clearance-cfg.short_change_clearance, free-cfg.target_clear_distance), 0.)
+                self.length = min(cfg.wanted_length(), cfg.min_change_length+spare)
                 self.target, self.x_change = target, position.x
                 side = "left" if target > self.lane else "right"
-                return self.plan(State.CHANGE, cfg.speed, f"obstacle {own.clearance:.2f} m ahead, moving {side}")
+                return self.plan(State.CHANGE, cfg.change_speed(self.length), f"obstacle {own.clearance:.2f} m ahead, moving {side}")
             # Stop where a lane change is still possible, in case the other lane becomes free.
             reason = "no free lane beside the obstacle" if target is None else "too close to the obstacle"
             return self.plan(State.HOLD, cfg.speed, reason,
                              position.x+max(own.clearance-cfg.min_change_clearance-.05, 0.))
         if not blocked and own.clear_distance < cfg.min_visible:
             return self.plan(State.HOLD, 0., "the lane ahead is not visible to the LiDAR")
+        if own.state != CLEAR and own.clearance <= cfg.trigger():
+            # Perhaps an obstacle. Until the next scan tells, stay able to stop where a change is still possible.
+            return self.plan(State.FOLLOW, cfg.speed, "checking an obstacle",
+                             position.x+max(own.clearance-cfg.min_change_clearance-.05, 0.))
         return self.plan(State.FOLLOW, cfg.speed)
 
     def free_neighbour(self, lanes):
@@ -194,7 +231,7 @@ class Planner:
             return self.follow(position, lanes)
         if travelled > self.length+cfg.confirm_distance:
             return self.plan(State.HOLD, 0., "the camera has not confirmed the new lane")
-        return self.plan(State.CHANGE, cfg.speed)
+        return self.plan(State.CHANGE, cfg.change_speed(self.length))
 
     def plan(self, state, speed, reason="", x_stop=None):
         cfg, changing = self.config, self.target != self.lane

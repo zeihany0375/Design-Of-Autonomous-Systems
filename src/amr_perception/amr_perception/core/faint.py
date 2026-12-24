@@ -31,7 +31,8 @@ class FaintConfig:
 
 CELL = .003                                        # m, across the lane
 SIDE = np.arange(-.72, .7201, CELL)                # m, floor places to the left (+) and right
-SLOPES = np.tan(np.radians(np.arange(-10., 10.1, .5)))
+ANGLES = np.arange(-10., 10.1, .5)                 # deg, searched around the expected direction of the lane
+MAX_TURN, TURN_STEP = 25, 5                        # deg, expected directions are rounded to these steps
 SHIFT = .006                                       # m
 OFFSETS = np.arange(-.54, .5401, SHIFT)            # m, line position at the look-ahead distance
 STEP = np.tan(np.radians(.5))
@@ -41,7 +42,8 @@ WIDTH_ROWS = 7
 class FloorView:
     """Where each floor place is in the picture, for one camera pose."""
 
-    def __init__(self, camera, shape, config, faint):
+    def __init__(self, camera, shape, config, faint, turn=0):
+        self.slopes = np.tan(np.radians(ANGLES+turn))
         lens = camera.origin[0]
         # Equal ratios of distance: about the same number of image rows for each step.
         self.x = lens+np.exp(np.arange(np.log(faint.near), np.log(faint.far), .02))
@@ -62,22 +64,22 @@ class FloorView:
         self.seen = seen.reshape(grid)
         # For the sums along the lines, two neighbouring distances are averaged into one.
         x = self.x.reshape(-1, 2).mean(1)
-        column = np.rint((OFFSETS+SLOPES[:, None]*(x[:, None, None]-config.lookahead_m)-SIDE[0])/CELL).astype(np.int32)
+        column = np.rint((OFFSETS+self.slopes[:, None]*(x[:, None, None]-config.lookahead_m)-SIDE[0])/CELL).astype(np.int32)
         outside = len(x)*len(SIDE)       # one extra cell that is never visible
         self.cells = np.where((column >= 0) & (column < len(SIDE)),
                               column+np.arange(len(x), dtype=np.int32)[:, None, None]*len(SIDE), outside)
 
 
-@lru_cache(maxsize=8)
-def _view(k, rotation, origin, distortion, shape, config, faint):
+@lru_cache(maxsize=32)
+def _view(k, rotation, origin, distortion, shape, config, faint, turn):
     from .lane import GroundCamera
     camera = GroundCamera(np.reshape(k, (3, 3)), np.reshape(rotation, (3, 3)), origin, distortion)
-    return FloorView(camera, shape, config, faint)
+    return FloorView(camera, shape, config, faint, turn)
 
 
-def floor_view(camera, shape, config, faint):
+def floor_view(camera, shape, config, faint, turn=0):
     return _view(tuple(camera.k.ravel()), tuple(camera.rotation.ravel()), tuple(camera.origin),
-                 tuple(camera.distortion), shape, config, faint)
+                 tuple(camera.distortion), shape, config, faint, turn)
 
 
 def stripe_filter(gray, view, tape_width):
@@ -179,11 +181,17 @@ def stripe_width(plain, value, view, line):
     return .25*CELL*(right[0]-left[-1])
 
 
-def find_faint_lanes(gray, camera, config, faint=FaintConfig()):
-    """Lanes as pairs of lines (left, right), each (slope, intercept, first x, last x). Best lane first."""
-    view = floor_view(camera, gray.shape, config, faint)
+def find_faint_lanes(gray, camera, config, faint=FaintConfig(), direction=0.):
+    """Lanes as pairs of lines (left, right), each (slope, intercept, first x, last x). Best lane first.
+
+    ``direction`` is where the lane should point, seen from the robot (rad). During a lane change it is
+    far from straight ahead.
+    """
+    turn = int(np.clip(round(np.degrees(direction)/TURN_STEP)*TURN_STEP, -MAX_TURN, MAX_TURN))
+    view = floor_view(camera, gray.shape, config, faint, turn)
     plain, value = stripe_filter(gray, view, config.tape_width)
     width = config.lane_width+(config.tape_width if config.width_convention == "inner_edges" else 0)
+    width /= np.cos(np.radians(turn))  # measured across the robot, not across the lane
     best, left_step, right_step = lane_scores(line_scores(value, view, faint), width, faint)
     best[:, np.abs(OFFSETS) > faint.centre] = -1.
     lanes = []
@@ -191,7 +199,7 @@ def find_faint_lanes(gray, camera, config, faint=FaintConfig()):
         i, j = np.unravel_index(np.argmax(best), best.shape)
         if best[i, j] < faint.score:
             return lanes
-        lines = [refine(value, view, SLOPES[i+step[i, j, 0]], OFFSETS[j+step[i, j, 1]], config)
+        lines = [refine(value, view, view.slopes[i+step[i, j, 0]], OFFSETS[j+step[i, j, 1]], config)
                  for step in (left_step, right_step)]
         found = None not in lines
         if found:

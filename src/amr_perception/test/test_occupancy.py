@@ -67,10 +67,9 @@ def test_single_scan_is_not_enough_and_passed_obstacle_is_forgotten():
     def views(boxes): return [view_lane(cast((0., 0., 0.), boxes), np.eye(3), LIDAR, 0., 0., 0., CORRIDOR, SETTINGS)]
     for _ in range(5):
         assert lanes.update(views([]))[0].probability < .5
-    assert lanes.update(views([(1.5, 0., .2)]))[0].state == State.CLEAR
-    lanes.update(views([(1.5, 0., .2)]))
-    lanes.update(views([(1.5, 0., .2)]))
-    assert lanes.update(views([(1.5, 0., .2)]))[0].state == State.BLOCKED
+    first, second = (lanes.update(views([(1.5, 0., .2)]))[0] for _ in range(2))
+    assert first.state != State.BLOCKED and np.isnan(first.clearance)
+    assert second.state == State.BLOCKED and second.clearance > 1.  # at full speed every scan costs 0.1 m
     for _ in range(8):
         last = lanes.update(views([(-1., 0., .2)]))
     assert last[0].state == State.CLEAR
@@ -137,7 +136,7 @@ def test_one_bad_scan_does_not_hide_the_free_lane():
     good, bad = LaneView(False, False, float("nan"), 3.), LaneView(True, True, 0., 0.)
     for view in (good, good, good, good, bad):
         result = lanes.update([view])[0]
-    assert result.state == State.CLEAR and result.clear_distance == 3.
+    assert result.state != State.BLOCKED and np.isnan(result.clearance) and result.clear_distance == 3.
     for _ in range(3):
         result = lanes.update([bad])[0]
     assert result.clear_distance == 0. and result.state != State.CLEAR

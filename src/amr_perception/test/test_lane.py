@@ -103,3 +103,28 @@ def test_auto_threshold_finds_nothing_on_a_plain_floor():
     ground = GroundCamera(camera.intrinsics(rig), camera.optical_rotation(rig), rig.camera_xyz)
     noise = np.random.default_rng(1).normal(170, 12, (rig.height, rig.width)).clip(0, 255).astype(np.uint8)
     assert not detect(noise, ground, LaneConfig(threshold_mode="auto")).valid
+
+
+def floor_picture(ground, y, heading, tapes, contrast=.12, shape=(480, 640), seed=0):
+    """Faint tape on a speckled floor, seen by a robot at sideways position y with this heading."""
+    rows, cols = np.mgrid[:shape[0], :shape[1]]
+    points = ground.ground(np.column_stack((cols.ravel(), rows.ravel())),
+                           LaneConfig(floor_z=0., min_x=.16, max_x=5.), keep_invalid=True)
+    across = y+points[:, 0]*np.sin(heading)+points[:, 1]*np.cos(heading)
+    dark = np.any([np.abs(across-tape) < .009 for tape in tapes], axis=0)
+    noise = np.random.default_rng(seed).normal(0, 6, len(dark))
+    return (110*(1-contrast*dark)+noise).clip(0, 255).astype(np.uint8).reshape(shape)
+
+
+@pytest.mark.parametrize("side", [1, -1])
+def test_lane_is_found_in_the_middle_of_a_lane_change(side):
+    """The robot is between the lanes and turned by 20 deg. The search follows its expected direction."""
+    rig, heading = Rig(), side*.35
+    ground = GroundCamera(camera.intrinsics(rig), camera.optical_rotation(rig), [.158, 0., .056])
+    config = LaneConfig(threshold_mode="auto", floor_z=0., lookahead_m=.8, tape_width=.018, faint_tape=True)
+    image = floor_picture(ground, side*.2, heading, [side*t for t in (-.2, .2, .6)])
+    assert not detect(image, ground, config).valid
+    result = detect(image, ground, config, direction=-heading)
+    centre = (side*.2-.8*np.sin(heading))/np.cos(heading)  # of the lane the robot is entering
+    assert min(abs(lane.center_y_m-centre) for lane in result.lanes) < .02
+    assert result.lanes[0].heading_error_rad == pytest.approx(-heading, abs=.03)

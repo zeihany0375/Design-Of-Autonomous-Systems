@@ -22,7 +22,7 @@ def ready(**settings):
 
 
 def finish_change(planner, x, lane):
-    return planner.step(at(x+planner.config.change_length+.01, lane), [FREE, FREE])
+    return planner.step(at(x+planner.length+.01, lane), [FREE, FREE])
 
 
 def test_waits_for_start_and_for_sensors():
@@ -37,7 +37,7 @@ def test_waits_for_start_and_for_sensors():
 @pytest.mark.parametrize("x", [.5, 2.3, 6.1])
 def test_change_happens_where_the_obstacle_is_seen(x):
     planner = ready()
-    assert planner.step(at(x), [box(2.), FREE]).state == State.FOLLOW
+    assert planner.step(at(x), [box(2.5), FREE]).state == State.FOLLOW
     plan = planner.step(at(x), [box(1.2), FREE])
     assert plan.state == State.CHANGE and plan.target_lane == 1 and plan.x_start == x
 
@@ -50,7 +50,7 @@ def test_any_number_of_changes_in_the_direction_that_is_free():
         views[lane] = box(1.1)
         assert planner.step(at(x, lane), views).target_lane == 1-lane
         assert finish_change(planner, x, 1-lane).state == State.FOLLOW
-        x += 2.
+        x += 1.8
     assert planner.changes == 4
 
 
@@ -63,12 +63,12 @@ def test_middle_lane_picks_the_free_side(lane):
     assert planner.step(Position(True, 2., .4, 0., (.01, .98, .01)), views).target_lane == lane
 
 
-@pytest.mark.parametrize("other", [box(.9), LaneView(0, math.inf, .3), LaneView(CLEAR, math.inf, 1.)])
+@pytest.mark.parametrize("other", [box(.8), LaneView(0, math.inf, .3), LaneView(CLEAR, math.inf, 1.)])
 def test_does_not_enter_a_lane_that_is_blocked_or_not_visible(other):
     planner = ready()
     plan = planner.step(at(2.), [box(1.1), other])
     assert plan.state == State.HOLD and plan.target_lane == 0
-    assert 2. < plan.x_stop < 2.+1.1-.8+1e-9
+    assert 2. < plan.x_stop < 2.+1.1-.65+1e-9
     assert planner.step(at(2.1), [box(1.), FREE]).state == State.CHANGE  # continues when it becomes free
 
 
@@ -80,9 +80,34 @@ def test_too_close_to_change_means_stop():
 def test_change_needs_the_camera_to_confirm_it():
     planner = ready()
     planner.step(at(2.), [box(1.1), FREE])
-    assert planner.step(at(3.2, 1, since=.6), [FREE, FREE]).state == State.CHANGE
-    assert planner.step(at(3.7, 1, since=1.1), [FREE, FREE]).state == State.HOLD
-    assert planner.step(at(3.7, 1), [FREE, FREE]).state == State.FOLLOW
+    end = 2.+planner.length
+    assert planner.step(at(end+.1, 1, since=.6), [FREE, FREE]).state == State.CHANGE
+    assert planner.step(at(end+.6, 1, since=1.1), [FREE, FREE]).state == State.HOLD
+    assert planner.step(at(end+.6, 1), [FREE, FREE]).state == State.FOLLOW
+
+
+def test_faster_driving_starts_the_change_earlier():
+    slow, fast = (PlannerConfig(speed=v) for v in (.4, 1.6))
+    assert fast.trigger() > slow.trigger()+.5 and fast.wanted_length() > slow.wanted_length()
+    clearance = (slow.trigger()+fast.trigger())/2
+    assert ready(speed=.4).step(at(2.), [box(clearance), FREE]).state == State.FOLLOW
+    assert ready(speed=1.6).step(at(2.), [box(clearance), FREE]).state == State.CHANGE
+
+
+def test_obstacle_seen_late_gives_a_short_and_slower_change():
+    planner = ready(speed=1.6)
+    plan = planner.step(at(2.), [box(.7), FREE])
+    assert plan.state == State.CHANGE and plan.length == planner.config.min_change_length and .5 < plan.speed < 1.2
+
+
+def test_own_values_replace_the_calculated_ones():
+    config = PlannerConfig(speed=1.6, change_length=1.3, trigger_clearance=1.2)
+    assert (config.wanted_length(), config.trigger()) == (1.3, 1.2)
+
+
+def test_possible_obstacle_keeps_the_robot_able_to_stop():
+    plan = ready().step(at(2.), [LaneView(0, 1.2, 1.2), FREE])
+    assert plan.state == State.FOLLOW and plan.speed > 0 and 2. < plan.x_stop < 2.6
 
 
 def test_wall_behind_the_finish_is_not_an_obstacle():

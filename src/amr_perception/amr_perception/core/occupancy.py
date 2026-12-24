@@ -28,6 +28,7 @@ class OccupancyConfig:
     hit_log_odds: float = 1.5       # added by a clear obstacle return
     weak_log_odds: float = 0.4      # added by a return with few points
     free_log_odds: float = -0.8     # added when the lane is seen to be free
+    min_log_odds: float = -1.5      # two clear returns after each other are enough for "blocked"
     max_log_odds: float = 3.0       # keeps the filter able to change its mind quickly
     blocked_probability: float = 0.75
     clear_probability: float = 0.25
@@ -35,7 +36,7 @@ class OccupancyConfig:
     clear_check_m: float = 1.2      # free stretch needed before a scan counts as "free"
 
     def __post_init__(self):
-        if (not self.free_log_odds < 0 < min(self.hit_log_odds, self.weak_log_odds, self.max_log_odds) or
+        if (not max(self.free_log_odds, self.min_log_odds) < 0 < min(self.hit_log_odds, self.weak_log_odds, self.max_log_odds) or
                 not 0 < self.clear_probability < self.blocked_probability < 1 or
                 not 0 < self.min_coverage <= 1 or self.clear_check_m <= 0):
             raise ValueError("invalid occupancy configuration")
@@ -102,9 +103,11 @@ class LaneOccupancyFilter:
         self.config = config
         self.log_odds = np.zeros(lane_count)
         self.clear = [deque(maxlen=3) for _ in range(lane_count)]
+        self.echo = [False]*lane_count
 
     def reset(self):
         self.log_odds[:] = 0.
+        self.echo = [False]*len(self.echo)
         for recent in self.clear:
             recent.clear()
 
@@ -119,12 +122,15 @@ class LaneOccupancyFilter:
                 self.log_odds[lane] += cfg.weak_log_odds
             elif view.clear_distance >= cfg.clear_check_m:
                 self.log_odds[lane] += cfg.free_log_odds
-            self.log_odds[lane] = np.clip(self.log_odds[lane], -cfg.max_log_odds, cfg.max_log_odds)
+            self.log_odds[lane] = np.clip(self.log_odds[lane], cfg.min_log_odds, cfg.max_log_odds)
             probability = float(1./(1.+np.exp(-self.log_odds[lane])))
             state = (State.BLOCKED if probability >= cfg.blocked_probability else
                      State.CLEAR if probability <= cfg.clear_probability else State.UNKNOWN)
             self.clear[lane].append(view.clear_distance)  # median, so one bad scan does not brake the robot
-            results.append(LaneResult(state, probability, view.clearance, float(np.median(self.clear[lane]))))
+            # An echo in one scan alone may be false, so the robot does not react to it yet.
+            clearance = view.clearance if self.echo[lane] else float("nan")
+            self.echo[lane] = view.weak
+            results.append(LaneResult(state, probability, clearance, float(np.median(self.clear[lane]))))
         return results
 
 

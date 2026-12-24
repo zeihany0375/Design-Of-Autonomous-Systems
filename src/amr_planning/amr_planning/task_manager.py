@@ -54,7 +54,9 @@ class TaskManager(Node):
                                 t.distance_since_camera_m, t.reason)
         lanes = None
         if self.fresh(self.occupancy, self.max_lidar_age) and self.occupancy.valid:
-            lanes = [LaneView(lane.state, lane.clearance_m if lane.clearance_valid else math.inf, lane.clear_distance_m)
+            driven = max(t.speed_mps*(seconds(t.header.stamp)-seconds(self.occupancy.header.stamp)), 0.) if t else 0.
+            lanes = [LaneView(lane.state, lane.clearance_m if lane.clearance_valid else math.inf,
+                              lane.clear_distance_m).after(driven)
                      for lane in self.occupancy.lanes]
         return position, lanes
 

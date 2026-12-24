@@ -2,7 +2,7 @@
 
 from dataclasses import asdict
 
-from amr_msgs.msg import LaneEstimate, LaneInfo
+from amr_msgs.msg import LaneEstimate, LaneInfo, TrackState
 import cv2
 from cv_bridge import CvBridge, CvBridgeError
 import message_filters
@@ -48,6 +48,8 @@ class LaneDetection(Node):
         self.listener = TransformListener(self.buffer, self)
         self.last_stamp = None
         self.expired = True
+        self.track = None
+        self.create_subscription(TrackState, "track_state", self.read_track, 5)
         debug_topic = self.declare_parameter("debug_topic", "debug/lane").value
         self.debug = (self.create_publisher(Image, debug_topic,
                      QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT))
@@ -78,6 +80,16 @@ class LaneDetection(Node):
         with self.sync.lock:
             for queue in self.sync.queues:
                 queue.clear()
+
+    def read_track(self, msg):
+        self.track = msg
+
+    def direction(self, stamp):
+        """Where the lane pointed, seen from the robot, when the picture was taken. 0 if not known."""
+        if self.track is None:
+            return 0.
+        gap = (Time.from_msg(self.track.header.stamp)-stamp).nanoseconds*1e-9
+        return self.track.yaw_rate_radps*gap-self.track.heading_rad if abs(gap) < .5 else 0.
 
     def invalid(self, reason):
         return LaneResult(self.config.lookahead_m, reason=reason)
@@ -141,7 +153,7 @@ class LaneDetection(Node):
                                   [t.x, t.y, t.z], coefficients)
             if trace:
                 trace("prepared", source)
-            result = detect(frame, camera, self.config, evidence if self.debug else None)
+            result = detect(frame, camera, self.config, evidence if self.debug else None, self.direction(stamp))
             if trace:
                 trace("core_done", source)
         except (ValueError, TransformException, CvBridgeError, cv2.error) as error:

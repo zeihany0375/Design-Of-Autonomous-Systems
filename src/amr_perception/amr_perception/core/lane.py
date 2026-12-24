@@ -282,20 +282,21 @@ def faint_result(lanes, config):
     return LaneResult(config.lookahead_m, tuple(sorted(lanes, key=lambda lane: lane.center_y_m, reverse=True)))
 
 
-def faint_lanes(gray, camera, config):
+def faint_lanes(gray, camera, config, direction=0.):
     """Uneven floor tilts the robot by about 0.5 deg. If the lane is not found, it is searched as if tilted back."""
-    found = find_faint_lanes(gray, camera, config)
+    found = find_faint_lanes(gray, camera, config, direction=direction)
     if not found and config.faint_tilt_deg:
         c, s = np.cos(np.radians(config.faint_tilt_deg)), np.sin(np.radians(config.faint_tilt_deg))
         turn = np.array([[c, 0, -s], [0, 1, 0], [s, 0, c]])
         found = find_faint_lanes(gray, GroundCamera(camera.k, turn @ camera.rotation, camera.origin,
-                                                    camera.distortion), config)
+                                                    camera.distortion), config, direction=direction)
     return tuple(estimate(*lines, config) for lines in found)
 
 
-def detect(image, camera, config=LaneConfig(), evidence=None):
+def detect(image, camera, config=LaneConfig(), evidence=None, direction=0.):
+    """``direction`` is where the lane should point, seen from the robot, in rad."""
     try:
-        lanes = faint_lanes(grey(image), camera, config) if config.faint_tape else ()
+        lanes = faint_lanes(grey(image), camera, config, direction) if config.faint_tape else ()
         if lanes and evidence is None:
             return faint_result(lanes, config)
         gray, roi, raw, mask = preprocess(image, config)

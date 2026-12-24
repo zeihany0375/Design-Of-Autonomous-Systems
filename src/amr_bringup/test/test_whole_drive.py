@@ -74,7 +74,7 @@ def run(task, boxes, steering, seed=0, limit=90.):
     controller = MotionController(steering, Limits(**SIZE["motion_controller"]))
     pose = np.array([0., rng.normal(0, .02), rng.normal(0, .03)])
     bias, slip = rng.normal(0, .003), rng.normal(0, .01)
-    commands, images, lanes, trace = deque([(0., 0.)]*3), deque(), None, []
+    commands, images, scans, lanes, trace = deque([(0., 0.)]*3), deque(), deque(), None, []
     v = w = 0.
     tracker.start(0.)
     for i in range(1, int(limit/DT)):
@@ -95,13 +95,16 @@ def run(task, boxes, steering, seed=0, limit=90.):
         if i % 5 == 0:
             scan = scan_from(pose, boxes, rng)
             views = [view_lane(scan, np.eye(3), LIDAR, y, heading, k*LANE, corridor, settings_lidar) for k in range(count)]
-            lanes = [LaneView(int(r.state), r.clearance if r.clearance == r.clearance else np.inf, r.clear_distance)
-                     for r in occupancy.update(views)]
+            seen = [LaneView(int(r.state), r.clearance if r.clearance == r.clearance else np.inf, r.clear_distance)
+                    for r in occupancy.update(views)]
+            scans.append((now+.04, x, seen))
+        while scans and scans[0][0] <= now:
+            _, scanned_at, lanes = scans.popleft()
         position = Position(tracker.accepted > 5 and tracker.distance_since_camera < 1.5, x, y, heading,
                             tuple(tracker.belief.p), tracker.distance_since_camera)
         if now > 1.:
             planner.start(position, lanes)
-        plan = planner.step(position, lanes)
+        plan = planner.step(position, lanes and [lane.after(max(x-scanned_at, 0.)) for lane in lanes])
         command = controller.step(now, Track(now, position.valid, x, y, heading, v, w),
                                   Path(plan.x_start, plan.length, plan.y_from, plan.y_to, plan.speed, plan.x_stop))
         commands.append((command.speed, command.turn_rate))
@@ -147,6 +150,22 @@ def test_task2_in_a_long_hallway(monkeypatch):
     lidar = {k: v for k, v in robot.items() if k in ("no_return", "no_return_range")}
     monkeypatch.setitem(globals(), "scan_from", hallway)
     monkeypatch.setitem(SIZE, "lane_occupancy", {**SIZE["lane_occupancy"], **lidar, "min_echo_fraction": .01})
+    trace, planner = run(2, [(4., 0.), (8., LANE)], CONTROLLERS["lqr"])
+    assert planner.finished and planner.changes == 2 and trace[:, 5].min() > .03
+
+
+@pytest.mark.parametrize("speed,seen", [(1.2, 1.), (1.4, 1.), (1.4, 9.), (2., 9.)])
+def test_task2_fast_with_a_box_that_is_seen_late(monkeypatch, speed, seen):
+    """The low box of 2026-12-24 gave no echo before the robot was about 1 m away."""
+    original = scan_from
+
+    def late(pose, boxes, rng):
+        return original(pose, [b for i, b in enumerate(boxes) if i or b[0]-BOX/2-pose[0]-.158 < seen], rng)
+
+    monkeypatch.setitem(globals(), "scan_from", late)
+    monkeypatch.setitem(TASKS[2], "speed", speed)
+    monkeypatch.setitem(SIZE, "motion_controller", {**SIZE["motion_controller"], "max_wheel_speed": 70.,
+                                                    "max_acceleration": 1., "max_braking": 2., "max_turn_rate": 2.})
     trace, planner = run(2, [(4., 0.), (8., LANE)], CONTROLLERS["lqr"])
     assert planner.finished and planner.changes == 2 and trace[:, 5].min() > .03
 

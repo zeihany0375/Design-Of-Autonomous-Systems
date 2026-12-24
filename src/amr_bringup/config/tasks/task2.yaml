@@ -9,10 +9,11 @@
     finish_overrun: 1.00        # stop this far past the line: room for error in the measured distance
     speed: 0.25                 # m/s
     needs_obstacle_sensing: true
-    # The change is as long as the free space allows, between these two lengths (m). A short one turns
-    # about 34 deg and the camera loses the lane, a long one about 20 deg.
-    change_length: 2.00
+    # 0 = calculated from the speed (planner.py). At 0.8 m/s: 2.0 m long, starts 2.0 m before the obstacle.
+    # The change gets shorter when the obstacle is only seen from nearby.
+    change_length: 0.0          # m, longest lane change
+    trigger_clearance: 0.0      # m, start the change when the obstacle is this close
     min_change_length: 1.10
-    trigger_clearance: 2.10     # start the change when the obstacle is this close
-    min_change_clearance: 0.80  # closer than this there is no room to change
+    short_change_clearance: 0.80  # the shortest change has a good distance to the obstacle from here
+    min_change_clearance: 0.65  # closer than this there is no room to change
     target_clear_distance: 1.60 # free length needed in the lane we move to, for the shortest change
