@@ -55,7 +55,8 @@ def launch_arguments(wanted):
     for name, value in (wanted.get("tune") or {}).items():
         if not re.fullmatch(r"[a-z_]{1,40}", name):
             raise ValueError("unknown setting")
-        tune.append(f"{name}={number(value, 0., 1000., name):g}")
+        low = {"trigger_clearance": .9, "change_length": .5}.get(name, 0.)  # smaller cannot work
+        tune.append(f"{name}={number(value, low, 1000., name):g}")
     if tune:
         arguments.append("tune:="+",".join(tune))
     if wanted.get("full_power"):
@@ -73,6 +74,7 @@ def defaults():
     for control in CONTROLLERS:
         file = yaml.safe_load((folder/f"control_{control}.yaml").read_text())
         result[control] = {**limits, **asdict(PurePursuit()), **file["/**/motion_controller"]["ros__parameters"]}
+    result["task2"] = yaml.safe_load((folder/"tasks/task2.yaml").read_text())["/**"]["ros__parameters"]
     return result
 
 

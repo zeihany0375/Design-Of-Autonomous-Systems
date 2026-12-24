@@ -21,6 +21,14 @@ LIMITS = {"max_acceleration", "max_braking", "max_turn_rate", "max_wheel_speed",
           "actuation_delay", "max_speed_lead", "lag_time", "top_speed_share"}
 TUNABLE = {"speed_loop": LIMITS | {"base_lookahead", "lookahead_time", "max_lookahead"},
            "hybrid": LIMITS | {"allowed_e_y", "allowed_e_psi_deg", "allowed_turn_rate"}}
+LANE_CHANGE = {"change_length", "trigger_clearance", "target_clear_distance"}  # tunable in Task 2
+
+
+def split_tune(task, tune):
+    """The lane change settings go to the planner, everything else to the controller."""
+    items = [item for item in tune.replace(" ", "").split(",") if item]
+    planner = {k: float(v) for k, _, v in (item.partition("=") for item in items) if task == "task2" and k in LANE_CHANGE}
+    return planner, ",".join(item for item in items if item.partition("=")[0] not in planner)
 
 
 def controller_settings(control, tune, full_power):
@@ -57,8 +65,9 @@ def nodes(context):
         wanted.append(("amr_perception", "lane_occupancy"))
     if debug:
         wanted.append(("amr_perception", "obstacle_detection"))  # corridor markers for RViz
-    extra = {"amr_localization": {"publish_tf": True},
-             "amr_control": controller_settings(value("control"), value("tune"), value("full_power") == "true")}
+    lane_change, tune = split_tune(value("task"), value("tune"))
+    extra = {"amr_planning": lane_change, "amr_localization": {"publish_tf": True},
+             "amr_control": controller_settings(value("control"), tune, value("full_power") == "true")}
     return [Node(package=package, executable=name, name=name, output="screen",
                  parameters=[*map(str, files), settings | extra.get(package, {})])
             for package, name in wanted]

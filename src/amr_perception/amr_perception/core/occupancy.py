@@ -12,11 +12,15 @@ No obstacle position is stored. When a lane is no longer blocked in the scans, i
 probability falls again.
 """
 
+from collections import deque
 from dataclasses import dataclass, replace
 
 import numpy as np
 
 from .obstacle import Config, State, inspect
+
+
+REAR_MARGIN = .03  # m. Something at the rear right corner sticks out about 1 cm (drives of 2026-12-24)
 
 
 @dataclass(frozen=True)
@@ -69,7 +73,7 @@ def remove_own_body(scan, rotation, origin, body):
     rays = np.column_stack((np.cos(angles), np.sin(angles))) @ np.asarray(rotation)[:, :2].T
     with np.errstate(invalid="ignore"):
         x, y = (np.asarray(origin) + rays*ranges[:, None])[:, :2].T
-        own = (x > body.rear) & (x < body.front) & (y > body.right) & (y < body.left)
+        own = (x > body.rear-REAR_MARGIN) & (x < body.front) & (y > body.right) & (y < body.left)
     ranges[own] = 0.
     return replace(scan, ranges=ranges)
 
@@ -97,9 +101,12 @@ class LaneOccupancyFilter:
     def __init__(self, lane_count, config=OccupancyConfig()):
         self.config = config
         self.log_odds = np.zeros(lane_count)
+        self.clear = [deque(maxlen=3) for _ in range(lane_count)]
 
     def reset(self):
         self.log_odds[:] = 0.
+        for recent in self.clear:
+            recent.clear()
 
     def update(self, views):
         """Fuse one scan. ``views`` has one LaneView per lane."""
@@ -116,7 +123,8 @@ class LaneOccupancyFilter:
             probability = float(1./(1.+np.exp(-self.log_odds[lane])))
             state = (State.BLOCKED if probability >= cfg.blocked_probability else
                      State.CLEAR if probability <= cfg.clear_probability else State.UNKNOWN)
-            results.append(LaneResult(state, probability, view.clearance, view.clear_distance))
+            self.clear[lane].append(view.clear_distance)  # median, so one bad scan does not brake the robot
+            results.append(LaneResult(state, probability, view.clearance, float(np.median(self.clear[lane]))))
         return results
 
 

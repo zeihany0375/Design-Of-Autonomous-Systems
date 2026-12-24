@@ -83,24 +83,27 @@ const tunable={
 const common=[['max_acceleration','Speeding up, m/s²','Larger starts faster, may slip'],['max_braking','Braking, m/s²','Larger stops shorter'],['max_turn_rate','Fastest turn, rad/s',''],['top_speed_share','Share of top speed used','Lower keeps more for steering']];
 // The LQR values before tuning. Braking is left out: the old 0.8 brakes before the 10 m line.
 const old={allowed_e_y:.02,allowed_turn_rate:.6,max_acceleration:.5,top_speed_share:.92};
+const lanes=[['trigger_clearance','Switch when the box is this near, m','Larger switches earlier'],['change_length','Longest lane change, m','Longer turns less. Shortened when the box is near'],['target_clear_distance','Free space needed in the other lane, m','Larger is more careful']];
 let lost=false, now={task:'task1',control:'hybrid',speed:1,distance:'',tune:{hybrid:{},speed_loop:{}},full_power:false}, normal={}, last={}, shownRows='';
 try{now={...now,...JSON.parse(localStorage.robot||'{}')}}catch(e){}
+now.tune.task2??={};
 const keep=()=>localStorage.robot=JSON.stringify(now);
 const press=(box,value)=>{for(const b of box.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.v)===String(value))};
 
 function drawTune(){
-  $('tune').replaceChildren(...[...tunable[now.control],...common].map(([key,label,hint])=>{
-    const l=document.createElement('label'), i=document.createElement('input'), s=document.createElement('small'), mine=now.tune[now.control];
-    l.append(label); i.type='number'; i.step='any'; i.id='tune_'+key; i.value=mine[key]??normal[now.control]?.[key]??'';
+  const boxes=now.task==='task2'?lanes.map(x=>[...x,'task2']):[];
+  $('tune').replaceChildren(...[...boxes,...tunable[now.control],...common].map(([key,label,hint,set=now.control])=>{
+    const l=document.createElement('label'), i=document.createElement('input'), s=document.createElement('small'), mine=now.tune[set];
+    l.append(label); i.type='number'; i.step='any'; i.id='tune_'+key; i.value=mine[key]??normal[set]?.[key]??'';
     const mark=()=>i.classList.toggle('changed',key in mine); mark();
-    i.oninput=()=>{const v=parseFloat(i.value); if(isNaN(v)||v===normal[now.control]?.[key])delete mine[key]; else mine[key]=v; mark(); show(); $('said').textContent=''};
+    i.oninput=()=>{const v=parseFloat(i.value); if(isNaN(v)||v===normal[set]?.[key])delete mine[key]; else mine[key]=v; mark(); show(); $('said').textContent=''};
     s.textContent=hint; l.append(i,s); return l}));
 }
 function show(){
   press($('task'),now.task); press($('control'),now.control); press($('speeds'),now.speed); press($('distances'),now.distance);
   if(document.activeElement!==$('speed'))$('speed').value=now.speed;
   if(document.activeElement!==$('distance'))$('distance').value=now.distance;
-  const mine=now.tune[now.control], keys=Object.keys(mine), lqr=now.control==='hybrid';
+  const mine={...now.tune[now.control],...(now.task==='task2'?now.tune.task2:{})}, keys=Object.keys(mine), lqr=now.control==='hybrid';
   $('reset').textContent=lqr?'Our tuned values':'Normal values'; $('old').hidden=!lqr;
   $('reset').setAttribute('aria-pressed',!keys.length);
   $('old').setAttribute('aria-pressed',keys.length===Object.keys(old).length&&keys.every(k=>mine[k]===old[k]));
@@ -109,9 +112,9 @@ function show(){
 function choices(box,list,key){for(const v of list){const b=document.createElement('button');b.dataset.v=v;b.textContent=v===''?'Full':v;b.onclick=()=>{now[key]=v;show()};box.append(b)}}
 choices($('speeds'),[.5,.8,1,1.2,1.3,1.4],'speed'); choices($('distances'),[3,5,''],'distance');
 $('speed').oninput=e=>{now.speed=parseFloat(e.target.value)||'';show()}; $('distance').oninput=e=>{now.distance=parseFloat(e.target.value)||'';show()};
-$('task').onclick=e=>{if(e.target.dataset.v){now.task=e.target.dataset.v;show()}};
+$('task').onclick=e=>{if(e.target.dataset.v){now.task=e.target.dataset.v;show();drawTune()}};
 $('control').onclick=e=>{if(e.target.dataset.v){now.control=e.target.dataset.v;show();drawTune();$('said').textContent=''}};
-const use=(set,text)=>{now.tune[now.control]={...set}; now.full_power=false; show(); drawTune(); $('said').textContent=text+' Used from the next Prepare.'};
+const use=(set,text)=>{now.tune[now.control]={...set}; now.tune.task2={}; now.full_power=false; show(); drawTune(); $('said').textContent=text+' Used from the next Prepare.'};
 $('reset').onclick=()=>use({},now.control==='hybrid'?'Our tuned values are selected.':'The normal values are selected.');
 $('old').onclick=()=>use(old,'The old values are selected. Braking stays at the tuned value.');
 $('power').onclick=()=>{now.full_power=!now.full_power;show()};
@@ -122,7 +125,7 @@ async function send(path,body={}){
     const a=await r.json(); $('answer').textContent=a.error||a.message; return r.ok}
   catch(e){$('answer').textContent='No answer from the robot. Is the hotspot on?'; return false}
 }
-$('prepare').onclick=()=>last.phase==='starting'?send('/stop'):send('/launch',{...now,tune:now.tune[now.control]});
+$('prepare').onclick=()=>last.phase==='starting'?send('/stop'):send('/launch',{...now,tune:{...now.tune[now.control],...(now.task==='task2'?now.tune.task2:{})}});
 $('start').onclick=()=>send('/start'); $('stop').onclick=()=>send('/stop');
 addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT/.test(e.target.tagName)){e.preventDefault();if(!e.repeat)send('/stop')}});
 addEventListener('keyup',e=>{if(e.code==='Space'&&!/INPUT/.test(e.target.tagName))e.preventDefault()});

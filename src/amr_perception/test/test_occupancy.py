@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from amr_perception.core.obstacle import Config, Scan, State
-from amr_perception.core.occupancy import (LaneOccupancyFilter, OccupancyConfig, lane_corridor,
+from amr_perception.core.occupancy import (LaneOccupancyFilter, LaneView, OccupancyConfig, lane_corridor,
                                            remove_own_body, view_lane)
 
 SPACING = 0.40
@@ -117,6 +117,30 @@ def test_covered_lidar_and_own_body_are_not_free_space():
     angles = scan.angle_min+scan.angle_increment*np.arange(len(scan.ranges))
     scan.ranges[np.abs(angles) < .5] = .02  # a part of the robot in front of the LiDAR
     assert look_down(remove_own_body(scan, np.eye(3), LIDAR, BODY)).clear_distance == 0.
+
+
+def test_part_behind_the_robot_is_no_obstacle_when_it_turns():
+    """As on the robot: echoes 1 cm behind the rear right corner stopped it again and again."""
+    body = replace(BODY, front=.158, rear=-.036, left=.1435, right=-.1435)
+    scan = cast((0., 0., 0.), [])
+    angles = scan.angle_min+scan.angle_increment*np.arange(len(scan.ranges))
+    rays = np.column_stack((np.cos(angles), np.sin(angles)))
+    part = np.array([-.043, -.115])-LIDAR[:2]
+    scan.ranges[rays @ (part/np.linalg.norm(part)) > .9995] = np.linalg.norm(part)
+    cleaned = remove_own_body(scan, np.eye(3), LIDAR, body)
+    for heading in (-.15, 0., .15):
+        assert not view_lane(cleaned, np.eye(3), LIDAR, 0., heading, 0., lane_corridor(body, vars(body)), SETTINGS).weak
+
+
+def test_one_bad_scan_does_not_hide_the_free_lane():
+    lanes = LaneOccupancyFilter(1, SETTINGS)
+    good, bad = LaneView(False, False, float("nan"), 3.), LaneView(True, True, 0., 0.)
+    for view in (good, good, good, good, bad):
+        result = lanes.update([view])[0]
+    assert result.state == State.CLEAR and result.clear_distance == 3.
+    for _ in range(3):
+        result = lanes.update([bad])[0]
+    assert result.clear_distance == 0. and result.state != State.CLEAR
 
 
 def test_own_body_returns_are_ignored():

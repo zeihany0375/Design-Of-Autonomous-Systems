@@ -31,10 +31,12 @@ class PlannerConfig:
     speed: float = 0.25
     needs_obstacle_sensing: bool = True
     front: float = 0.207                # rear axle to front edge of the robot
-    change_length: float = 1.10         # distance used to move to the next lane
+    change_length: float = 1.10         # longest distance used to move to the next lane
+    min_change_length: float = 1.10     # used when the obstacle is only seen at min_change_clearance
     trigger_clearance: float = 1.25     # change lane when the obstacle is this close
     min_change_clearance: float = 0.80  # closer than this there is no room to change
     target_clear_distance: float = 1.60 # free length needed in the lane we move to
+    pass_margin: float = 0.50           # the lane we move to is free this much further than the obstacle
     stop_clearance: float = 0.25        # emergency stop during a change
     min_visible: float = 0.40           # stop if less than this is observed ahead
     settle_y: float = 0.05              # a change is complete inside these errors
@@ -45,7 +47,7 @@ class PlannerConfig:
 
     def __post_init__(self):
         if (self.lane_count < 1 or not 0 <= self.start_lane < self.lane_count or
-                min(self.lane_spacing, self.course_length, self.speed, self.change_length) <= 0 or
+                min(self.lane_spacing, self.course_length, self.speed, self.change_length, self.min_change_length) <= 0 or
                 not 0 < self.stop_clearance < self.min_change_clearance < self.trigger_clearance):
             raise ValueError("invalid planner configuration")
 
@@ -89,6 +91,7 @@ class Planner:
     def __post_init__(self):
         self.lane = self.target = self.config.start_lane
         self.started = self.finished = self.crossed = False
+        self.length = self.config.change_length  # of the current lane change
         self.x_change = 0.
         self.changes = 0
 
@@ -151,6 +154,10 @@ class Planner:
         if blocked and own.clearance <= cfg.trigger_clearance:
             target = self.free_neighbour(lanes)
             if target is not None and own.clearance >= cfg.min_change_clearance:
+                # Use the room there is: a longer change turns less, so the camera keeps the lane in view.
+                free = min(lanes[target].clearance, lanes[target].clear_distance)
+                spare = min(own.clearance-cfg.min_change_clearance, free-cfg.target_clear_distance)
+                self.length = min(cfg.change_length, cfg.min_change_length+spare)
                 self.target, self.x_change = target, position.x
                 side = "left" if target > self.lane else "right"
                 return self.plan(State.CHANGE, cfg.speed, f"obstacle {own.clearance:.2f} m ahead, moving {side}")
@@ -166,15 +173,16 @@ class Planner:
         """The neighbour lane that is free for the longest distance, or None."""
         options = [(min(lanes[i].clearance, lanes[i].clear_distance), i) for i in (self.lane-1, self.lane+1)
                    if 0 <= i < len(lanes)]
-        options = [(free, i) for free, i in options if free >= self.config.target_clear_distance]
+        needed = max(self.config.target_clear_distance, lanes[self.lane].clearance+self.config.pass_margin)
+        options = [(free, i) for free, i in options if free >= needed]
         return max(options)[1] if options else None
 
     def change(self, position, lanes):
         cfg = self.config
         travelled = position.x-self.x_change
-        if lanes[self.target].clearance < cfg.stop_clearance:
+        if lanes[self.target].state != CLEAR and lanes[self.target].clearance < cfg.stop_clearance:
             return self.plan(State.HOLD, 0., "obstacle in the lane being entered")
-        settled = (travelled >= cfg.change_length and
+        settled = (travelled >= self.length and
                    abs(position.y-self.target*cfg.lane_spacing) < cfg.settle_y and
                    abs(position.heading) < cfg.settle_heading and
                    position.since_camera <= cfg.settle_camera_distance and
@@ -184,12 +192,12 @@ class Planner:
             self.lane = self.target
             self.changes += 1
             return self.follow(position, lanes)
-        if travelled > cfg.change_length+cfg.confirm_distance:
+        if travelled > self.length+cfg.confirm_distance:
             return self.plan(State.HOLD, 0., "the camera has not confirmed the new lane")
         return self.plan(State.CHANGE, cfg.speed)
 
     def plan(self, state, speed, reason="", x_stop=None):
         cfg, changing = self.config, self.target != self.lane
         return Plan(state, self.lane, self.target, self.x_change if changing else 0.,
-                    cfg.change_length if changing else 0., self.lane*cfg.lane_spacing, self.target*cfg.lane_spacing,
+                    self.length if changing else 0., self.lane*cfg.lane_spacing, self.target*cfg.lane_spacing,
                     speed, self.finish_x if x_stop is None else min(x_stop, self.finish_x), reason)

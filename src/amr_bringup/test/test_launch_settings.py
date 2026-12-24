@@ -7,6 +7,12 @@ LAUNCH = runpy.run_path(str(Path(__file__).parents[1]/"launch/autonomy.launch.py
 settings = LAUNCH["controller_settings"]
 
 
+def test_lane_change_settings_go_to_the_planner():
+    tune = "trigger_clearance=1.8,allowed_e_y=0.01"
+    assert LAUNCH["split_tune"]("task2", tune) == ({"trigger_clearance": 1.8}, "allowed_e_y=0.01")
+    assert LAUNCH["split_tune"]("task1", tune) == ({}, tune)
+
+
 def test_tune_becomes_controller_parameters():
     assert settings("speed_loop", "base_lookahead=0.2, lookahead_time=0.1", False) == {
         "base_lookahead": .2, "lookahead_time": .1}

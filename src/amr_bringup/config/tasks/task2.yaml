@@ -6,10 +6,13 @@
     start_lane: 0               # 0 is the rightmost lane
     lane_spacing: 0.40
     course_length: 10.0
-    finish_overrun: 0.15        # drive this far past the line, then stop
+    finish_overrun: 1.00        # stop this far past the line: room for error in the measured distance
     speed: 0.25                 # m/s
     needs_obstacle_sensing: true
-    change_length: 1.10         # m driven while moving to the next lane
-    trigger_clearance: 1.25     # start the change when the obstacle is this close
+    # The change is as long as the free space allows, between these two lengths (m). A short one turns
+    # about 34 deg and the camera loses the lane, a long one about 20 deg.
+    change_length: 2.00
+    min_change_length: 1.10
+    trigger_clearance: 2.10     # start the change when the obstacle is this close
     min_change_clearance: 0.80  # closer than this there is no room to change
-    target_clear_distance: 1.60 # free length needed in the lane we move to
+    target_clear_distance: 1.60 # free length needed in the lane we move to, for the shortest change
