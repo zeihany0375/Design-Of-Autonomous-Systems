@@ -51,7 +51,7 @@ th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line)
     <button data-v="hybrid">LQR</button><button data-v="speed_loop">Pure pursuit</button></div></fieldset>
   <fieldset><legend><label for="speed">Speed, m/s</label></legend><div class="row" id="speeds"><input class="main" id="speed" type="number" step="0.05" min="0.05" max="3"></div></fieldset>
   <fieldset><legend><label for="distance">Distance, m</label></legend><div class="row" id="distances"><input class="main" id="distance" type="number" step="0.5" min="0.3" max="50" placeholder="full"></div>
-    <div class="hint">Empty means the full course: it crosses the 10 m line without braking and stops about 50 cm behind it.</div></fieldset>
+    <div class="hint">Empty means the full course: it crosses the 10 m line without braking and stops about 1 m behind it. Keep the floor there free.</div></fieldset>
   <div id="keys"><button id="prepare">1. Prepare</button><button id="start" disabled>2. Start</button><button id="stop">STOP (space bar)</button></div>
   <div id="answer" role="status"></div>
   <details><summary>Tuning</summary>

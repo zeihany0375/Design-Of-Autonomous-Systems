@@ -6,6 +6,6 @@
     start_lane: 0               # 0 is the rightmost lane
     lane_spacing: 0.40
     course_length: 10.0
-    finish_overrun: 0.50        # stop this far past the line. Enough to cross it at 1.4 m/s without braking
+    finish_overrun: 1.00        # stop this far past the line. At 1.4 m/s it brakes from 10.5 m: room for 5% error in the measured distance
     speed: 0.30                 # m/s
     needs_obstacle_sensing: false
