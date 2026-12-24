@@ -3,7 +3,7 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from amr_perception.core.lane import Boundary, GroundCamera, LaneConfig, detect, fit, pair
+from amr_perception.core.lane import Boundary, GroundCamera, LaneConfig, detect, fit, pair, prepare_directions
 from amr_test_fixtures import camera
 from amr_test_fixtures.lane_cases import expected_geometry, make_cases
 from amr_test_fixtures.model import Rig
@@ -114,6 +114,18 @@ def floor_picture(ground, y, heading, tapes, contrast=.12, shape=(480, 640), see
     dark = np.any([np.abs(across-tape) < .009 for tape in tapes], axis=0)
     noise = np.random.default_rng(seed).normal(0, 6, len(dark))
     return (110*(1-contrast*dark)+noise).clip(0, 255).astype(np.uint8).reshape(shape)
+
+
+def test_all_directions_are_prepared_before_driving():
+    from amr_perception.core import faint
+    rig = Rig()
+    ground = GroundCamera(camera.intrinsics(rig), camera.optical_rotation(rig), [.158, 0., .056])
+    config = LaneConfig(floor_z=0., lookahead_m=.8, faint_tape=True)
+    prepare_directions((480, 640, 3), ground, config)
+    built = faint._view.cache_info().misses
+    for direction in np.linspace(-.6, .6, 25):
+        detect(np.zeros((480, 640), np.uint8), ground, config, direction=direction)
+    assert faint._view.cache_info().misses == built
 
 
 @pytest.mark.parametrize("side", [1, -1])

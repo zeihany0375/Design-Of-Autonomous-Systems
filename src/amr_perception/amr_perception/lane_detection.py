@@ -18,7 +18,7 @@ from rclpy.time import Time
 from sensor_msgs.msg import CameraInfo, Image
 from tf2_ros import Buffer, TransformException, TransformListener
 
-from .core.lane import GroundCamera, LaneConfig, LaneResult, detect
+from .core.lane import GroundCamera, LaneConfig, LaneResult, detect, prepare_directions
 from .lane_debug import overlay
 from .transforms import rotation_matrix
 
@@ -49,6 +49,7 @@ class LaneDetection(Node):
         self.last_stamp = None
         self.expired = True
         self.track = None
+        self.prepared = False
         self.create_subscription(TrackState, "track_state", self.read_track, 5)
         debug_topic = self.declare_parameter("debug_topic", "debug/lane").value
         self.debug = (self.create_publisher(Image, debug_topic,
@@ -153,6 +154,9 @@ class LaneDetection(Node):
                                   [t.x, t.y, t.z], coefficients)
             if trace:
                 trace("prepared", source)
+            if not self.prepared:
+                self.prepared = True
+                prepare_directions(frame.shape, camera, self.config)
             result = detect(frame, camera, self.config, evidence if self.debug else None, self.direction(stamp))
             if trace:
                 trace("core_done", source)

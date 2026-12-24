@@ -6,7 +6,7 @@ from itertools import combinations
 import cv2
 import numpy as np
 
-from .faint import find_faint_lanes
+from .faint import MAX_TURN, TURN_STEP, find_faint_lanes
 
 
 @dataclass(frozen=True)
@@ -291,6 +291,13 @@ def faint_lanes(gray, camera, config, direction=0.):
         found = find_faint_lanes(gray, GroundCamera(camera.k, turn @ camera.rotation, camera.origin,
                                                     camera.distortion), config, direction=direction)
     return tuple(estimate(*lines, config) for lines in found)
+
+
+def prepare_directions(shape, camera, config):
+    """Fill the tables for every direction. Each takes the Pi 0.2 s, too long during a lane change."""
+    if config.faint_tape:
+        for turn in range(-MAX_TURN, MAX_TURN+1, TURN_STEP):
+            faint_lanes(np.zeros(shape[:2], np.uint8), camera, config, np.radians(turn))
 
 
 def detect(image, camera, config=LaneConfig(), evidence=None, direction=0.):
