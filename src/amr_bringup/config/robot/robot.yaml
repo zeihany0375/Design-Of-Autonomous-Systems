@@ -14,5 +14,6 @@
     left_margin: 0.04
     right_margin: 0.04
     horizon: 4.0
-    no_return: unknown          # the LD06 reports a lost beam and an empty direction the same way
+    no_return: "nan"            # the LD06 sends nan without an echo, as in a long hallway: free space ...
+    no_return_range: 3.0        # ... but only this far (m). Check with the real obstacles that dark ones are seen
     min_coverage: 0.6

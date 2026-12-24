@@ -135,6 +135,22 @@ def test_task2_with_boxes_at_random_places(steering, seed):
     assert np.abs(trace[settled, 1]-trace[settled, 4]*LANE).max() < .06
 
 
+def test_task2_in_a_long_hallway(monkeypatch):
+    """The course of the project description. The LD06 sends nan where nothing reflects."""
+    original = scan_from
+
+    def hallway(*args):
+        scan = original(*args)
+        return Scan(np.where(scan.ranges > 5.5, np.nan, scan.ranges), *list(vars(scan).values())[1:])
+
+    robot = yaml.safe_load((SOURCE/"amr_bringup/config/robot/robot.yaml").read_text())["/**/lane_occupancy"]["ros__parameters"]
+    lidar = {k: v for k, v in robot.items() if k in ("no_return", "no_return_range")}
+    monkeypatch.setitem(globals(), "scan_from", hallway)
+    monkeypatch.setitem(SIZE, "lane_occupancy", {**SIZE["lane_occupancy"], **lidar, "min_echo_fraction": .01})
+    trace, planner = run(2, [(4., 0.), (8., LANE)], CONTROLLERS["lqr"])
+    assert planner.finished and planner.changes == 2 and trace[:, 5].min() > .03
+
+
 def test_task2_without_boxes_stays_in_its_lane():
     trace, planner = run(2, [], CONTROLLERS["pure_pursuit"])
     assert planner.finished and planner.changes == 0

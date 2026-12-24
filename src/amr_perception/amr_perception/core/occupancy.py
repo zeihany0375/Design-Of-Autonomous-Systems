@@ -63,14 +63,14 @@ def lane_transform(rotation, origin, y, heading, lane_y):
 
 
 def remove_own_body(scan, rotation, origin, body):
-    """Drop returns from the robot's own structure."""
+    """Drop returns from the robot's own structure. Zero, because nothing is known behind it."""
     ranges = np.array(scan.ranges, dtype=float)
     angles = scan.angle_min + scan.angle_increment*np.arange(len(ranges))
     rays = np.column_stack((np.cos(angles), np.sin(angles))) @ np.asarray(rotation)[:, :2].T
     with np.errstate(invalid="ignore"):
         x, y = (np.asarray(origin) + rays*ranges[:, None])[:, :2].T
         own = (x > body.rear) & (x < body.front) & (y > body.right) & (y < body.left)
-    ranges[own] = np.nan
+    ranges[own] = 0.
     return replace(scan, ranges=ranges)
 
 

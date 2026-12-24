@@ -89,8 +89,38 @@ def test_missing_returns_are_unknown_not_free():
     assert LaneOccupancyFilter(1, SETTINGS).update([view])[0].state == State.UNKNOWN
 
 
+def hallway(boxes=(), covered=False):
+    """The LD06 reports nan where the hallway is too long for an echo."""
+    scan = cast((0., 0., 0.), list(boxes))
+    angles = scan.angle_min+scan.angle_increment*np.arange(len(scan.ranges))
+    ranges = np.where(np.isfinite(scan.ranges), scan.ranges, np.where(np.abs(np.sin(angles)) > .3, 2., np.nan))
+    return replace(scan, ranges=np.full(len(ranges), np.nan) if covered else ranges)
+
+
+def look_down(scan):
+    return view_lane(scan, np.eye(3), LIDAR, 0., 0., 0., replace(CORRIDOR, no_return="nan"), SETTINGS)
+
+
+def test_long_hallway_without_echo_is_free_up_to_the_trusted_range():
+    view = look_down(hallway())
+    assert 2.4 < view.clear_distance <= 3. and not view.weak
+
+
+def test_box_in_a_long_hallway_is_seen():
+    view = look_down(hallway([(1.5, 0., .2)]))
+    assert view.strong and view.clear_distance <= view.clearance < 1.3
+
+
+def test_covered_lidar_and_own_body_are_not_free_space():
+    assert look_down(hallway(covered=True)).clear_distance == 0.
+    scan = hallway()
+    angles = scan.angle_min+scan.angle_increment*np.arange(len(scan.ranges))
+    scan.ranges[np.abs(angles) < .5] = .02  # a part of the robot in front of the LiDAR
+    assert look_down(remove_own_body(scan, np.eye(3), LIDAR, BODY)).clear_distance == 0.
+
+
 def test_own_body_returns_are_ignored():
     scan = cast((0., 0., 0.), [])
     scan.ranges[200:210] = .05
     cleaned = remove_own_body(scan, np.eye(3), LIDAR, BODY)
-    assert np.isnan(cleaned.ranges[200:210]).all() and np.isinf(cleaned.ranges[220])
+    assert (cleaned.ranges[200:210] == 0.).all() and np.isinf(cleaned.ranges[220])

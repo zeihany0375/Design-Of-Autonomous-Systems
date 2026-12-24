@@ -35,6 +35,10 @@ class Config:
     bands: int = 4
     max_clear_step_rad: float = .02618
     no_return: str = "unknown"
+    # For no_return "nan" (LD06): a beam without echo shows free space, but only this far, because a
+    # dark object further away may not reflect. Needs echoes on this fraction of the other beams.
+    no_return_range: float = 3.
+    min_echo_fraction: float = .3
     stale_s: float = .30
 
     def __post_init__(self):
@@ -42,11 +46,11 @@ class Config:
         if (not np.isfinite(values).all() or not self.rear < self.front or
                 not self.right < self.left or min(self.left_margin, self.right_margin) < 0 or
                 min(self.horizon, self.fixed_gap, self.gap_base, self.gap_scale, self.max_gap,
-                    self.association_m, self.max_clear_step_rad, self.stale_s) <= 0 or
+                    self.association_m, self.max_clear_step_rad, self.stale_s, self.no_return_range) <= 0 or
                 min(self.strong_points, self.weak_scans, self.clear_scans, self.bands) < 1 or
                 self.bands > 64 or not 0 < self.coverage_fraction <= 1 or self.unknown_gap_rad < 0 or
                 self.gap_mode not in ("fixed", "range") or
-                self.no_return not in ("unknown", "inf", "max", "inf_or_max")):
+                self.no_return not in ("unknown", "nan", "inf", "max", "inf_or_max")):
             raise ValueError("invalid obstacle configuration")
 
     @property
@@ -237,11 +241,14 @@ def inspect_geometry(scan, ranges, rays, origin, planar, config, *, grouping_poi
     if config.no_return in ("max", "inf_or_max"):
         no_return |= at_max
     hit &= ~at_max
+    reach = scan.range_max
+    if config.no_return == "nan" and hit.mean() >= config.min_echo_fraction:  # a covered LiDAR sees nothing
+        no_return, reach = np.isnan(ranges), min(reach, config.no_return_range)
     indices = np.flatnonzero(hit)
     points = origin[indices] + rays[indices]*ranges[indices, None]
     free = np.full(n, -np.inf)
     free[:len(ranges)] = np.where(hit, np.nextafter(ranges, 0),
-                                  np.where(no_return, scan.range_max, -np.inf))
+                                  np.where(no_return, reach, -np.inf))
     if timing is not None:
         timing("point_transform")
     overlap = inside(points, config.footprint)
