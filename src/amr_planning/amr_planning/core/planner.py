@@ -36,7 +36,8 @@ class PlannerConfig:
     trigger_clearance: float = 0.       # change lane when the obstacle is this close
     change_heading: float = 0.36        # rad, a normal change turns the robot no further than this
     lateral_acceleration: float = 1.0   # m/s^2, sideways, for a normal change
-    max_lateral_acceleration: float = 1.8  # the same for a short change. Above it the robot slows down
+    max_lateral_acceleration: float = 1.0  # the same for a short change, which is driven slower. The motion
+    # controller has the same limit. With more here, it would brake and speed up twice during the change
     reaction_time: float = 0.35         # s from the first echo of an obstacle to the start of the change
     min_change_length: float = 1.10     # used when the obstacle is no further than short_change_clearance
     short_change_clearance: float = 0.80

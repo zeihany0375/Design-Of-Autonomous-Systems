@@ -33,6 +33,8 @@ class OccupancyConfig:
     blocked_probability: float = 0.75
     clear_probability: float = 0.25
     min_coverage: float = 0.6       # fraction of beams needed to call a stretch observed
+    sure_points: int = 5            # this many echoes of one object are enough in a single scan ...
+    sure_clearance: float = 0.3     # ... but not so close (m), where parts of the robot itself may show up
     clear_check_m: float = 1.2      # free stretch needed before a scan counts as "free"
 
     def __post_init__(self):
@@ -50,6 +52,7 @@ class LaneView:
     weak: bool
     clearance: float       # front edge to the nearest return, NaN if none
     clear_distance: float  # observed free distance ahead
+    sure: bool = False     # no second scan needed
 
 
 @dataclass(frozen=True)
@@ -95,7 +98,8 @@ def view_lane(scan, rotation, origin, y, heading, lane_y, corridor, config):
     clear = corridor.horizon*seen/corridor.bands
     if nearest:
         clear = min(clear, clearance)
-    return LaneView(any(c.strong for c in hits), bool(hits), clearance, clear)
+    sure = bool(nearest) and nearest.strong and nearest.count >= config.sure_points and clearance > config.sure_clearance
+    return LaneView(any(c.strong for c in hits), bool(hits), clearance, clear, sure)
 
 
 class LaneOccupancyFilter:
@@ -116,7 +120,9 @@ class LaneOccupancyFilter:
         cfg = self.config
         results = []
         for lane, view in enumerate(views):
-            if view.strong:
+            if view.sure:
+                self.log_odds[lane] = max(self.log_odds[lane]+cfg.hit_log_odds, cfg.hit_log_odds)
+            elif view.strong:
                 self.log_odds[lane] += cfg.hit_log_odds
             elif view.weak:
                 self.log_odds[lane] += cfg.weak_log_odds
@@ -128,7 +134,7 @@ class LaneOccupancyFilter:
                      State.CLEAR if probability <= cfg.clear_probability else State.UNKNOWN)
             self.clear[lane].append(view.clear_distance)  # median, so one bad scan does not brake the robot
             # An echo in one scan alone may be false, so the robot does not react to it yet.
-            clearance = view.clearance if self.echo[lane] else float("nan")
+            clearance = view.clearance if self.echo[lane] or view.sure else float("nan")
             self.echo[lane] = view.weak
             results.append(LaneResult(state, probability, clearance, float(np.median(self.clear[lane]))))
         return results

@@ -3,8 +3,8 @@
   ros__parameters:
     mode: hybrid
     rate_hz: 100.0
-    allowed_e_y: 0.015          # m. Largest acceptable errors set the LQR gains (Bryson's rule)
-    allowed_e_psi_deg: 4.0
+    allowed_e_y: 0.030          # m. Largest acceptable errors set the LQR gains (Bryson's rule)
+    allowed_e_psi_deg: 6.0      # 0.015 m and 4 deg made the steering swing 3 times a second (24 Dec, drives 39-42)
     allowed_turn_rate: 0.8      # rad/s
     # Chosen in simulation with the motors as measured on 2026-12-24 (drives at 1.0 to 1.4 m/s)
     max_acceleration: 1.0       # m/s^2

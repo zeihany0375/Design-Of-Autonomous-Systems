@@ -62,9 +62,22 @@ def test_space_hidden_behind_a_box_is_not_called_free():
     assert results[1].clear_distance < 1.
 
 
+def test_solid_object_is_enough_in_one_scan_but_not_beside_the_robot():
+    good = LaneView(False, False, float("nan"), 3.)
+    for clearance, sure in ((.9, True), (.05, False)):
+        lanes = LaneOccupancyFilter(1, SETTINGS)
+        for _ in range(5):
+            lanes.update([good])
+        view = view_lane(cast((0., 0., 0.), [(clearance+BODY.front+.1, 0., .2)]), np.eye(3), LIDAR, 0., 0., 0., CORRIDOR, SETTINGS)
+        result = lanes.update([view])[0]
+        assert (result.state == State.BLOCKED) == sure and np.isnan(result.clearance) != sure
+
+
 def test_single_scan_is_not_enough_and_passed_obstacle_is_forgotten():
     lanes = LaneOccupancyFilter(1, SETTINGS)
-    def views(boxes): return [view_lane(cast((0., 0., 0.), boxes), np.eye(3), LIDAR, 0., 0., 0., CORRIDOR, SETTINGS)]
+    def views(boxes):  # few echoes, as from a thin or dark object
+        view = view_lane(cast((0., 0., 0.), boxes), np.eye(3), LIDAR, 0., 0., 0., CORRIDOR, SETTINGS)
+        return [replace(view, sure=False)]
     for _ in range(5):
         assert lanes.update(views([]))[0].probability < .5
     first, second = (lanes.update(views([(1.5, 0., .2)]))[0] for _ in range(2))
