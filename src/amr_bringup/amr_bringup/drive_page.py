@@ -321,6 +321,7 @@ def draw(image, info):
 
 
 def handler(robot, link, page, first):
+    """`page` and `first` are read for every request, so a refresh shows an installed update."""
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
             pass
@@ -337,11 +338,11 @@ def handler(robot, link, page, first):
         def do_GET(self):
             path = self.path.split("?")[0]
             if path == "/":
-                self.send(page, "text/html; charset=utf-8")
+                self.send(page(), "text/html; charset=utf-8")
             elif path == "/state":
                 self.send(robot.state())
             elif path == "/defaults":
-                self.send(first)
+                self.send(first())
             elif path == "/camera.jpg":
                 link.asked = time.monotonic()
                 self.send(link.picture or b"", "image/jpeg", 200 if link.picture else 404)
@@ -383,8 +384,8 @@ def main():
     robot = Robot(Trials())
     link = Link(robot)
     threading.Thread(target=rclpy.spin, args=(link.node,), daemon=True).start()
-    page = Path(__file__).with_name("drive_page.html").read_bytes()
-    server = ThreadingHTTPServer(("0.0.0.0", PORT), handler(robot, link, page, defaults()))
+    page = Path(__file__).with_name("drive_page.html").read_bytes
+    server = ThreadingHTTPServer(("0.0.0.0", PORT), handler(robot, link, page, defaults))
     server.daemon_threads = True
 
     def leave(*_):

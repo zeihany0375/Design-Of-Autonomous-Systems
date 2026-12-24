@@ -42,7 +42,7 @@ def page(tmp_path, monkeypatch):
     robot = Robot(Trials(tmp_path/"trials.json"), FAKE, tmp_path)
     link = Link(robot)
     threading.Thread(target=rclpy.spin, args=(link.node,), daemon=True).start()
-    server = ThreadingHTTPServer(("127.0.0.1", 0), handler(robot, link, b"page", {}))
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler(robot, link, lambda: b"page", dict))
     threading.Thread(target=server.serve_forever, daemon=True).start()
 
     def post(path, body=None, headers=None):
