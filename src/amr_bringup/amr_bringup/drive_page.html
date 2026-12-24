@@ -26,7 +26,7 @@ input[type=number].main{width:110px;font-size:20px;font-weight:600}
 #keys{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0}
 #keys button{min-height:64px;font-size:20px;font-weight:700;color:#fff;border:0}
 #prepare{background:#24303b}#start{background:var(--go)}#stop{background:var(--stop);grid-column:1/-1;min-height:80px!important}
-#answer{min-height:24px;font-weight:600}
+#answer{min-height:24px;font-weight:600}#said{margin:8px 0 0;font-weight:600}
 #view{background:#15191d;color:#cfd5da;border-radius:6px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center;text-align:center}
 #view img{width:100%;display:none}
 body.driving{padding-bottom:110px}body.driving #stop{position:fixed;z-index:3;left:16px;right:16px;bottom:12px;min-height:90px!important}
@@ -56,6 +56,7 @@ th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line)
   <details><summary>Tuning</summary>
     <div id="tune"></div>
     <div class="row"><button id="reset">Back to normal values</button><button id="power" aria-pressed="false">No steering reserve</button></div>
+    <p id="said" role="status"></p>
     <p class="hint">Changed values have a yellow border and are used from the next Prepare. The motors always get as much of the battery as they need. No steering reserve only removes the protection that slows the robot when a motor is already at full power, so it can leave the lane.</p>
   </details>
 </section>
@@ -89,7 +90,7 @@ function drawTune(){
     const l=document.createElement('label'), i=document.createElement('input'), s=document.createElement('small'), mine=now.tune[now.control];
     l.append(label); i.type='number'; i.step='any'; i.id='tune_'+key; i.value=mine[key]??normal[now.control]?.[key]??'';
     const mark=()=>i.classList.toggle('changed',key in mine); mark();
-    i.oninput=()=>{const v=parseFloat(i.value); if(isNaN(v)||v===normal[now.control]?.[key])delete mine[key]; else mine[key]=v; mark(); keep()};
+    i.oninput=()=>{const v=parseFloat(i.value); if(isNaN(v)||v===normal[now.control]?.[key])delete mine[key]; else mine[key]=v; mark(); keep(); $('said').textContent=''};
     s.textContent=hint; l.append(i,s); return l}));
 }
 function show(){
@@ -103,7 +104,9 @@ choices($('speeds'),[.5,.8,1,1.2,1.3,1.4],'speed'); choices($('distances'),[3,5,
 $('speed').oninput=e=>{now.speed=parseFloat(e.target.value)||'';show()}; $('distance').oninput=e=>{now.distance=parseFloat(e.target.value)||'';show()};
 $('task').onclick=e=>{if(e.target.dataset.v){now.task=e.target.dataset.v;show()}};
 $('control').onclick=e=>{if(e.target.dataset.v){now.control=e.target.dataset.v;show();drawTune()}};
-$('reset').onclick=()=>{now.tune[now.control]={};now.full_power=false;show();drawTune()};
+$('reset').onclick=()=>{
+  const n=Object.keys(now.tune[now.control]).length+now.full_power; now.tune[now.control]={};now.full_power=false;show();drawTune();
+  $('said').textContent=n?`Done. ${n} changed setting${n>1?'s are':' is'} back to normal.`:'All values are already normal.'};
 $('power').onclick=()=>{now.full_power=!now.full_power;show()};
 
 async function send(path,body={}){
