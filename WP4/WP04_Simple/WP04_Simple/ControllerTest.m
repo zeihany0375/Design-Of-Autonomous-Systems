@@ -20,8 +20,8 @@ Ts = 0.01;              % controller sample time [s]
 dt = 0.001;             % simulation step [s]
 
 %% 2. Robot parameters (WP02 Parameter.m, identical to the team URDF)
-m = 1.457;  I_A = 0.005405;  d = 0.044607;   % mass, yaw inertia about COM, COM ahead of axle
-b = 0.1885; r = 0.0325;      I_w = 2.5786e-5; % track width, wheel radius, wheel inertia
+m = 1.8;  I_A = 0.005405;  d = 0.044607;   % mass, yaw inertia about COM, COM ahead of axle
+b = 0.26; r = 0.0325;      I_w = 2.5786e-5; % track width, wheel radius, wheel inertia
 L = 0.1253; g = 9.81;                         % axle -> caster
 % ---- Motor: GA25-370 12 V 280 rpm (gearbox 1:21.3), supplier datasheet at 12 V ----
 mot.V = 12;  mot.rpm_nl = 282;  mot.I_nl = 0.05;            % no-load speed [rpm] and current [A]
